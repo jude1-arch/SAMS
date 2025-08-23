@@ -25,6 +25,7 @@ session_start();
 <body>
 
 <div class="container-fluid">
+	<!---left --->
     <div class="row vh-100">
         <!-- Left Side (Form) -->
         <div class="col-md-6 d-flex flex-column justify-content-center align-items-center">
