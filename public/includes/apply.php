@@ -1,6 +1,5 @@
 <?php
 include('config.php');
-session_start();
 
 if (!isset($_SESSION['account_id'])) {
     echo "
@@ -43,7 +42,7 @@ $middle_name = $_POST['middle_name'];
 $last_name = $_POST['last_name'];
 $year_level = $_POST['year_level'];
 $sex = $_POST['sex'];
-$birthdate = $_POST['birthdate']; 
+$birthdate = $_POST['birthdate'];
 $age = $_POST['age'];
 $marital_status = $_POST['marital_status'];
 $religion = $_POST['religion'];
@@ -115,16 +114,34 @@ $dupCheck->close();
 
 // Validate required fields
 $requiredFields = compact(
-    'id_number', 'first_name', 'middle_name', 'last_name', 'year_level',
-    'sex', 'birthdate', 'age', 'marital_status', 'religion', 'contact_number',
-    'citizenship', 'sibling_order', 'indigenous_affiliation', 'monthlyincome_parents',
-    'address', 'status', 'campus_id', 'department_id', 'program_id', 'account_id',
-    'scholarship_id', 'setting_id'
+    'id_number',
+    'first_name',
+    'middle_name',
+    'last_name',
+    'year_level',
+    'sex',
+    'birthdate',
+    'age',
+    'marital_status',
+    'religion',
+    'contact_number',
+    'citizenship',
+    'sibling_order',
+    'indigenous_affiliation',
+    'monthlyincome_parents',
+    'address',
+    'status',
+    'campus_id',
+    'department_id',
+    'program_id',
+    'account_id',
+    'scholarship_id',
+    'setting_id'
 );
 
 foreach ($requiredFields as $key => $value) {
-   if (empty($value)) {
-    echo "
+    if (empty($value)) {
+        echo "
     <!DOCTYPE html>
     <html lang='en'>
     <head>
@@ -146,8 +163,8 @@ foreach ($requiredFields as $key => $value) {
         </script>
     </body>
     </html>";
-    exit;
-   }
+        exit;
+    }
 }
 
 if (!isset($_FILES['documents'])) {
@@ -200,11 +217,22 @@ try {
             Year_level=?, Sex=?, birthdate=?, Age=?,
             department_id=?, program_id=?
             WHERE ID=?");
-        $updateStmt->bind_param("sssssssssssiiii",
-            $marital_status, $religion, $contact_number, $citizenship, $sibling_order,
-            $indigenous_affiliation, $monthlyincome_parents, $address,
-            $year_level, $sex, $birthdate, $age,
-            $department_id, $program_id,
+        $updateStmt->bind_param(
+            "sssssssssssiiii",
+            $marital_status,
+            $religion,
+            $contact_number,
+            $citizenship,
+            $sibling_order,
+            $indigenous_affiliation,
+            $monthlyincome_parents,
+            $address,
+            $year_level,
+            $sex,
+            $birthdate,
+            $age,
+            $department_id,
+            $program_id,
             $applicant_id
         );
         if (!$updateStmt->execute()) {
@@ -220,12 +248,29 @@ try {
             Indigenous_Affiliation, MonthlyIncome_Parents, Address,
             Status, campus_id, department_id, program_id, account_id
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssssssississssssiiii",
-            $id_number, $first_name, $middle_name, $last_name,
-            $year_level, $sex, $birthdate, $age,
-            $marital_status, $religion, $contact_number, $citizenship,
-            $sibling_order, $indigenous_affiliation, $monthlyincome_parents,
-            $address, $status, $campus_id, $department_id, $program_id, $account_id
+        $stmt->bind_param(
+            "sssssssississssssiiii",
+            $id_number,
+            $first_name,
+            $middle_name,
+            $last_name,
+            $year_level,
+            $sex,
+            $birthdate,
+            $age,
+            $marital_status,
+            $religion,
+            $contact_number,
+            $citizenship,
+            $sibling_order,
+            $indigenous_affiliation,
+            $monthlyincome_parents,
+            $address,
+            $status,
+            $campus_id,
+            $department_id,
+            $program_id,
+            $account_id
         );
         if (!$stmt->execute()) {
             throw new Exception("Applicant Insert Error: " . $stmt->error);
@@ -252,7 +297,7 @@ try {
         throw new Exception("Scholarship document requirements not found.");
     }
     $docRow = mysqli_fetch_assoc($req);
-    $requiredDocs = array_map('trim', explode(',', $docRow['required_document']));
+    $requiredDocs = array_map('trim', explode('|', $docRow['required_document']));
 
     foreach ($requiredDocs as $docName) {
         if (!isset($_FILES['documents']['name'][$docName]) || empty($_FILES['documents']['name'][$docName])) {
@@ -302,16 +347,14 @@ try {
                 confirmButtonText: 'OK',
                 confirmButtonColor: '#3085d6'
             }).then(() => {
-                window.location = '../main.php';
+                window.location = '/';
             });
         </script>
     </body>
     </html>";
-
 } catch (Exception $e) {
     mysqli_rollback($conn);
     echo "<script>alert('Error: " . addslashes($e->getMessage()) . "'); window.history.back();</script>";
 }
 
 mysqli_close($conn);
-?>
