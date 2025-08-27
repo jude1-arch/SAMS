@@ -1,0 +1,16 @@
+@media (max-width: 768px) {
+  .form-container {
+    padding: 1rem;
+    margin: 0;
+  }
+
+  .logo {
+    width: 50% !important;
+  }
+}
+
+.tooltip-inner {
+  text-align: left !important;
+  max-width: max-content !important;
+  white-space: normal;
+}
