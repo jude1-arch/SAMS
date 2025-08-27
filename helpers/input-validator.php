@@ -16,7 +16,7 @@
  *      - 'hasAllowedValues' : bool
  *      - 'allowedValues' : array[] string/int
  */
-function validateField($value, $type = 'string', $required = false, $fieldName, $options = [])
+function validateField($value, $type = 'string', $required = false, $fieldName = '', $options = [])
 {
     $value = trim($value ?? '');
     $maxLen = $options['maxLen'] ?? 255;
