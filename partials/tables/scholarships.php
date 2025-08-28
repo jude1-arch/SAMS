@@ -10,12 +10,12 @@
             <th>Sponsor</th>
             <?php if ($is_head_admin): ?>
                 <th>Campus</th>
-            <? endif ?>
+            <?php endif ?>
             <th>Offer</th>
             <th>Status</th>
             <?php if (!$is_head_admin): ?>
                 <th>Action</th>
-            <? endif ?>
+            <?php endif ?>
         </tr>
     </thead>
     <tbody id="scholarshipBody">
