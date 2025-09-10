@@ -1,0 +1,115 @@
+<?php
+
+namespace Core\Controllers;
+
+use Core\Middlewares\GuestAuthGuard;
+use Core\Middlewares\RateLimiter;
+use Core\Renderer;
+use Core\Repositories\AdminProfileRepo;
+use Core\Repositories\StudentRepo;
+use Core\Services\AuthService;
+
+
+class AuthController
+{
+    public function login()
+    {
+        $guestGuard = new GuestAuthGuard();
+        if (!$guestGuard->check()) {
+            header("Location: " . (isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : BASE_URL));
+            exit;
+        }
+
+        $csrfController = new CsrfController();
+        $csrfToken = $csrfController->generateCsrfToken();
+        Renderer::view("auth/login", [
+            "title" => "Login",
+            "csrfToken" => $csrfToken['csrfToken'],
+        ], 'public-layout', ["auth/login/index"]);
+    }
+
+    public function activate()
+    {
+        $guestGuard = new GuestAuthGuard();
+        if (!$guestGuard->check()) {
+            header("Location: " . (isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : BASE_URL));
+            exit;
+        }
+
+        $csrfController = new CsrfController();
+        $csrfToken = $csrfController->generateCsrfToken();
+        Renderer::view("auth/activate", [
+            "title" => "Activate Account",
+            "csrfToken" => $csrfToken['csrfToken'],
+        ], 'public-layout', ["auth/activate/index"]);
+    }
+
+    public function submitLogin()
+    {
+        $csrfToken = $_POST['_csrf_token'] ?? null;
+
+        $csrfController = new CsrfController();
+        $csrfController->validateCsrfToken($csrfToken);
+        $newCsrfToken = $csrfController->generateCsrfToken()['csrfToken'];
+        header("X-CSRF-Token: $newCsrfToken");
+
+        $identifier = getClientIp();
+        $rateLimiter = new RateLimiter();
+        $rateLimiter->allow($identifier);
+
+        $username = trim($_POST['username']);
+        $password = trim($_POST['password']);
+        $fieldErrors = [];
+        if (empty($username) || empty($password)) {
+            if (empty($username)) {
+                $fieldErrors['username-err'] = "Username is required";
+            }
+            if (empty($password)) {
+                $fieldErrors['password-err'] = "Password is required";
+            }
+            http_response_code(422);
+            echo json_encode([
+                "success" => false,
+                "error" => "Validation error. Please check your form and try again",
+                "field_errors" => $fieldErrors,
+            ]);
+            exit;
+        }
+        $authService = new AuthService();
+
+        $ipAddress = getClientIp();
+        $user = $authService->validateByUsername($username, $ipAddress);
+
+        $hashedPassword = $user->password;
+        $authService->validateByPassword($password, $hashedPassword, $user->id);
+        $userRole = $user->role;
+        if ($userRole === 'student') {
+            $studentRepo = new StudentRepo();
+            $profile = $studentRepo->findOneById($user->student_id);
+            $redirectTo = BASE_URL . "/scholarships";
+        } else {
+            $adminProfileRepo = new AdminProfileRepo();
+            $profile = $adminProfileRepo->findOneByUserId($user->id);
+            $redirectTo = BASE_URL . "/admin/dashboard";
+        }
+        $authService->generateSession($user->username, $user->id, $profile->first_name, $profile->middle_name, $profile->last_name, $userRole, $user->campus_id, $user->campus);
+        $csrfController->removeCsrfToken();
+        echo json_encode([
+            "success" => true,
+            "message" => "Logged in successfully",
+            "redirectTo" => $redirectTo
+        ]);
+    }
+
+    public function logout()
+    {
+        $authService = new AuthService();
+        $userRole = session('user,role');
+        $authService->logout();
+        $redirectTo = BASE_URL . "/auth/login";
+        if ($userRole === 'student') {
+            $redirectTo = BASE_URL;
+        }
+        header("Location: $redirectTo");
+    }
+}

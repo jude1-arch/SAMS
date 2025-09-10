@@ -1,0 +1,82 @@
+<script src="<?= BASE_URL ?>/assets/vendor/chartjs/chart.umd.js" type="module"></script>
+<script src="<?= BASE_URL ?>/assets/vendor/gridjs/gridjs.umd.js" type="module"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    const baseUrl = "<?= BASE_URL ?>"
+</script>
+<script type="module">
+    import {
+        resetErrDisplay
+    } from "<?= BASE_URL ?>/assets/js/utils/form.js"
+    resetErrDisplay()
+
+    const dropdownButton = document.getElementById("userMenuButton");
+    const dropdownMenu = document.getElementById("userDropdown");
+
+    function closeMenu() {
+        dropdownMenu.classList.add("hidden");
+        dropdownButton.setAttribute("aria-expanded", "false");
+    }
+
+    dropdownButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = dropdownButton.getAttribute("aria-expanded") === "true";
+        dropdownButton.setAttribute("aria-expanded", String(!isOpen));
+        dropdownMenu.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!dropdownMenu.classList.contains("hidden")) {
+            const within = e.target.closest("#userMenu");
+            if (!within) closeMenu();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+    });
+
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#A52A2A',
+                    secondary: '#FFD700',
+                }
+            }
+        }
+    }
+</script>
+<?php if (session('user') && getCurrentPath($_SERVER) !== '/admin/dashboard'): ?>
+    <script type="module">
+        import {
+            clearForm
+        } from '<?= BASE_URL ?>/assets/js/utils/form.js'
+        window.openDrawer = function(drawerId, title) {
+            document.querySelector(`#${drawerId}Title`).innerText = title;
+            document.querySelector(`#${drawerId}Overlay`).classList.remove('hidden');
+            document.querySelector(`#${drawerId}Panel`).classList.remove('translate-x-full');
+        }
+
+        window.closeDrawer = function(drawerId) {
+            document.querySelector(`#${drawerId}Overlay`).classList.add('hidden');
+            document.querySelector(`#${drawerId}Panel`).classList.add('translate-x-full');
+            clearForm(document.querySelector(`#${drawerId}Panel form`))
+        }
+        document.querySelectorAll('[id$="Overlay"]').forEach(el => {
+            el.addEventListener('click', () => {
+                closeDrawer(el.dataset.id)
+            });
+        })
+    </script>
+<?php endif ?>
+<?php if (isset($js) && count($js) > 0):
+    foreach ($js as $file): ?>
+        <script src="<?= $file ?>" type="module"></script>
+<?php endforeach;
+endif; ?>
+</body>
+
+</html>

@@ -1,0 +1,60 @@
+@import url("./spinner.css");
+
+* {
+  font-family: "Overpass", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.hero-left {
+  background-image: url("/assets/images/jpg-csu-andrews-infront-campus.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.hero-right {
+  background-image: url("/assets/images/jpg-csu-andrews-campus.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.login-hero-container > div {
+  height: calc(100vh - 150px);
+}
+
+.home-gradient-pattern {
+  background-image: linear-gradient(to bottom, rgba(34, 132, 230, 0.5), #fff);
+
+  height: 250px;
+  width: 250px;
+}
+.home-hero-bg {
+  background-image: url("/assets/images/jpg-hero-image.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: fixed;
+  height: 100vh;
+  width: 100%;
+  z-index: -1;
+  left: 0;
+  top: 0;
+}
+
+.gridjs-tbody .gridjs-tr:nth-child(even) td {
+  background-color: #f9f9f9;
+}
+
+.gridjs-tbody .gridjs-tr td {
+  transition-duration: 300ms;
+}
+
+.gridjs-tbody .gridjs-tr:nth-child(odd) td {
+  background-color: #fff;
+}
+
+.gridjs-tbody .gridjs-tr:hover td {
+  background-color: #f7f7f7;
+}
