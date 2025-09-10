@@ -1,0 +1,5 @@
+.htaccess
+uploads/*
+logs/*
+tailwind.config.js
+rate-limits/*

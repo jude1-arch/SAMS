@@ -1,0 +1,85 @@
+<?php
+
+use Core\Controllers\AuthController;
+use Core\Controllers\CampusController;
+use Core\Controllers\CsrfController;
+use Core\Controllers\DashboardController;
+use Core\Controllers\DepartmentController;
+use Core\Controllers\HomeController;
+use Core\Controllers\ProgramController;
+use Core\Controllers\ScholarshipController;
+use Core\Controllers\Student\ScholarshipController as StudentScholarshipController;
+use Core\Controllers\SemesterController;
+use Core\Controllers\Student\MyApplicationController;
+use Core\Router;
+
+$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$router = new Router();
+
+// Student Routes
+$router->get('/', [HomeController::class, 'home']);
+
+// Authentication Routes
+// Login
+$router->get("/auth/login", [AuthController::class, 'login']);
+$router->post("/auth/login", [AuthController::class, 'submitLogin']);
+// Activate
+$router->get("/auth/activate-account", [AuthController::class, 'activate']);
+
+// Admin Routes
+$router->get("/admin/dashboard", [DashboardController::class, 'dashboard']);
+$router->get("/admin/master-files/campuses", [CampusController::class, 'index']);
+$router->get("/admin/master-files/departments", [DepartmentController::class, 'index']);
+$router->get("/admin/master-files/programs", [ProgramController::class, 'index']);
+$router->get("/admin/master-files/semesters", [SemesterController::class, 'index']);
+$router->get("/admin/master-files/scholarship-listings", [ScholarshipController::class, 'index']);
+
+// API Admin routes
+// Campuses
+$router->get("/api/admin/campuses", [CampusController::class, 'getCampuses']);
+$router->get("/api/admin/campuses/{id}", [CampusController::class, 'getCampusById']);
+$router->post("/api/admin/campuses", [CampusController::class, 'createCampus']);
+$router->put("/api/admin/campuses/{id}", [CampusController::class, 'updateCampus']);
+$router->delete("/api/admin/campuses/{id}", [CampusController::class, 'deleteCampus']);
+// Departments
+$router->get("/api/admin/departments", [DepartmentController::class, 'getDepartments']);
+$router->get("/api/admin/departments/{id}", [DepartmentController::class, 'getDepartmentById']);
+$router->post("/api/admin/departments", [DepartmentController::class, 'createDepartment']);
+$router->put("/api/admin/departments/{id}", [DepartmentController::class, 'updateDepartment']);
+$router->delete("/api/admin/departments/{id}", [DepartmentController::class, 'deleteDepartment']);
+// Programs
+$router->get("/api/admin/programs", [ProgramController::class, 'getPrograms']);
+$router->get("/api/admin/programs/{id}", [ProgramController::class, 'getProgramById']);
+$router->post("/api/admin/programs", [ProgramController::class, 'createProgram']);
+$router->put("/api/admin/programs/{id}", [ProgramController::class, 'updateProgram']);
+$router->delete("/api/admin/programs/{id}", [ProgramController::class, 'deleteProgram']);
+// Semesters
+$router->get("/api/admin/semesters", [SemesterController::class, 'getSemesters']);
+$router->get("/api/admin/semesters/{id}", [SemesterController::class, 'getSemesterById']);
+$router->post("/api/admin/semesters", [SemesterController::class, 'createSemester']);
+$router->put("/api/admin/semesters/{id}", [SemesterController::class, 'updateSemester']);
+$router->patch("/api/admin/semesters/{id}", [SemesterController::class, 'activateSemester']);
+// Scholarships
+$router->get("/api/admin/scholarships", [ScholarshipController::class, 'getScholarships']);
+$router->get("/api/admin/scholarships/{id}", [ScholarshipController::class, 'getScholarshipById']);
+$router->post("/api/admin/scholarships", [ScholarshipController::class, 'createScholarship']);
+$router->put("/api/admin/scholarships/{id}", [ScholarshipController::class, 'updateScholarship']);
+$router->patch("/api/admin/scholarships/{id}", [ScholarshipController::class, 'activateScholarship']);
+$router->delete("/api/admin/scholarships/{id}", [ScholarshipController::class, 'deactivateScholarship']);
+
+// Student Routes
+// Scholarships
+$router->get("/scholarships", [StudentScholarshipController::class, 'index']);
+$router->get("/scholarships/{id}", [StudentScholarshipController::class, 'details']);
+$router->get("/scholarships/{id}/apply", [StudentScholarshipController::class, 'apply']);
+$router->post("/applications/{id}", [StudentScholarshipController::class, 'submitNewApplication']);
+// My Applications
+$router->get("/my-applications", [MyApplicationController::class, 'index']);
+$router->get("/my-applications/{id}", [MyApplicationController::class, 'details']);
+
+$router->get("/auth/logout", [AuthController::class, 'logout']);
+
+
+$router->post("/csrf", [CsrfController::class, 'generateCsrfToken']);
+
+$router->dispatch($_SERVER['REQUEST_METHOD'], parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
