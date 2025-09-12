@@ -140,7 +140,7 @@
     </div>
     <div class="step hidden">
         <div class="flex flex-wrap">
-            <div class="w-max mb-4 p-4 rounded-md bg-primary/10 text-primary">Upload files in JPEG, PNG, or PDF format. File size must not exceed 5 MB.</div>
+            <div class="w-max mb-4 p-4 rounded-md bg-primary/10 text-primary">Upload the required documents below. Only JPEG, PNG, or PDF files are allowed, with a maximum size of 5 MB each.</div>
         </div>
         <div class="h-[1px] w-full bg-gray-200 mb-4"></div>
         <?php foreach (explode('|', $scholarshipDetail->requirements) as $key => $req): ?>
@@ -158,6 +158,9 @@
         </div>
     </div>
     <div class="step hidden">
+        <div class="flex flex-wrap">
+            <div class="w-max mb-4 p-4 rounded-md bg-primary/10 text-primary">Almost done! Please review your details, then click Submit to finish your application.</div>
+        </div>
         <div class="h-[1px] w-full bg-gray-200"></div>
         <h3 class="text-xl text-neutral-600 my-4">Personal Information</h3>
         <div class="flex flex-wrap -mx-2 space-y-6 mb-4">

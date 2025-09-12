@@ -1,4 +1,4 @@
-<div id="home-backdrop" class="home-hero-bg h-[384px]"></div>
+<div id="home-backdrop" class="home-hero-bg h-[384px]" style="background-image: url('<?= BASE_URL ?>/assets/images/jpg-hero-image.jpg');"></div>
 <div class="-z-50 mx-auto">
     <div class="px-6 pb-16">
         <?php

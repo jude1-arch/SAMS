@@ -1,7 +1,7 @@
 <footer class="border-t bg-background">
     <div class="container mx-auto px-6 pb-8 pt-12 md:pb-2">
         <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            <div class="space-y-4"><a href="/" class="inline-block"><img src="<?= BASE_URL ?>/assets/images/png-csu-logo.png" alt="CSU Logo" class="h-auto w-24"></a>
+            <div class="space-y-4"><a href="<?= BASE_URL ?>" class="inline-block"><img src="<?= BASE_URL ?>/assets/images/png-csu-logo.png" alt="CSU Logo" class="h-auto w-24"></a>
                 <p class="leading-relaxed text-muted-foreground">
                     A scholarship platform of Cagayan State University, built to serve CSU students, empowering access to education and opportunity.
                 </p>

@@ -7,5 +7,6 @@
  */
 function getCurrentPath($server)
 {
-    return str_replace(".php", "", strtok($server['REQUEST_URI'], '?'));
+    $path = str_replace(".php", "", strtok($server['REQUEST_URI'], '?'));
+    return substr($path, strlen(getenv('PROJECT_ROOT')));
 }

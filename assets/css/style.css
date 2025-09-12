@@ -1,4 +1,5 @@
 @import url("./spinner.css");
+@import url("./animations.css");
 
 * {
   font-family: "Overpass", sans-serif;
@@ -7,14 +8,12 @@
 }
 
 .hero-left {
-  background-image: url("/assets/images/jpg-csu-andrews-infront-campus.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
 .hero-right {
-  background-image: url("/assets/images/jpg-csu-andrews-campus.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -31,7 +30,6 @@
   width: 250px;
 }
 .home-hero-bg {
-  background-image: url("/assets/images/jpg-hero-image.jpg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;

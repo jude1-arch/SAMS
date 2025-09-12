@@ -13,22 +13,22 @@ export const showAlert = ({
   let imageUrl = "";
   switch (icon) {
     case "error":
-      imageUrl = "/assets/images/gif-error-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-error-icon.gif`;
       break;
     case "info":
-      imageUrl = "/assets/images/gif-info-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-info-icon.gif`;
       break;
     case "warning":
-      imageUrl = "/assets/images/gif-warning-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-warning-icon.gif`;
       break;
     case "question":
-      imageUrl = "/assets/images/gif-question-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-question-icon.gif`;
       break;
     case "loading":
-      imageUrl = "/assets/images/gif-loading-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-loading-icon.gif`;
       break;
     default:
-      imageUrl = "/assets/images/gif-success-icon.gif";
+      imageUrl = `${baseUrl}/assets/images/gif-success-icon.gif`;
   }
   return Swal.fire({
     title,

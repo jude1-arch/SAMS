@@ -1,9 +1,9 @@
 <?php
 $applicationsCount = count($myApplications);
 if ($applicationsCount === 0) {
-    $label = "You haven’t applied for any scholarships yet. Start exploring and submit your first application!";
+    $label = "You haven't applied for any scholarships yet. Start exploring and submit your first application!";
 } else {
-    $label = "You have " . $applicationsCount . ($applicationsCount > 1 ? " scholarships" : " scholarships") . ' submitted scholarship applications';
+    $label = "You've submitted " . $applicationsCount . ($applicationsCount > 1 ? " scholarship applications" : " scholarship application") . '. Keep an eye on their status!';
 }
 
 ?>
@@ -43,7 +43,7 @@ if ($applicationsCount === 0) {
                 </div>
             </div>
         <?php endif ?>
-        <div class="flex flex-col gap-2 <?= ($applicationsCount > 0) ? "items-start" : "items-center" ?> justify-center">
+        <div class="flex flex-col gap-2 mb-2 <?= ($applicationsCount > 0) ? "items-start" : "items-center" ?> justify-center">
             <?php if ($applicationsCount > 0): ?>
                 <p class="text-sm text-primary"><?= $label ?></p>
             <?php else: ?>
@@ -59,11 +59,19 @@ if ($applicationsCount === 0) {
                 <a href="<?= BASE_URL ?>/my-applications/<?= $app->id ?>" class="block h-full">
                     <div class="rounded-lg border text-card-foreground shadow-sm group relative flex h-full flex-col overflow-hidden border-border/50 bg-card transition-all duration-300 cursor-pointer hover:scale-[1.02] hover:border-primary/30 hover:shadow-lg">
                         <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-muted to-muted/50">
-                            <img src="<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg" alt="CSU Logo" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                            <img src="<?= BASE_URL . $app->display_image_path ?>" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg';" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                            <?php
+                            $pillColor = "bg-secondary";
+                            if ($app->status === 'Approved') {
+                                $pillColor = 'bg-green-600 text-white';
+                            } else if ($app->status === 'Rejected') {
+                                $pillColor = 'bg-primary text-white';
+                            }
+                            ?>
                             <div class="absolute left-2 top-2">
-                                <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $scholar->type === 'Academic' ? 'bg-secondary hover:bg-secondary/80' : 'bg-sky-400 hover:bg-sky-200' ?>">
-                                    <?= $app->type ?>
+                                <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $pillColor ?>">
+                                    <?= $app->status ?>
                                 </div>
                             </div>
                         </div>

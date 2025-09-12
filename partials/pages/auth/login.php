@@ -1,5 +1,5 @@
 <div class="bg-white flex h-screen items-center justify-center">
-    <a href="/" class="fixed top-3 left-3 text-blue-600 w-max z-20 flex items-center gap-2"><i class="fi fi-rr-house-chimney"></i> <span class="hover:underline decoration-dashed underline-offset-8 mb-1">Go back homepage</span></a>
+    <a href="<?= BASE_URL ?>" class="fixed top-3 left-3 text-blue-600 w-max z-20 flex items-center gap-2"><i class="fi fi-rr-house-chimney"></i> <span class="hover:underline decoration-dashed underline-offset-8 mb-1">Go back homepage</span></a>
     <div class="w-full lg:w-1/2 h-full relative p-8 flex items-center justify-center">
         <div class="p-8 flex flex-col items-center">
             <img src="<?= BASE_URL ?>/assets/images/png-csu-logo.png" width="100" alt="CSU Logo">
@@ -43,7 +43,7 @@
     </div>
 
     <div class="hidden lg:flex lg:w-1/2 items-center justify-center h-full">
-        <div class="hero-right h-full w-full flex items-end justify-center">
+        <div class="hero-right h-full w-full flex items-end justify-center" style="background-image: url('<?= BASE_URL ?>/assets/images/jpg-csu-andrews-campus.jpg');">
             <div class="bg-white/90 p-8 font-bold text-3xl text-center text-primary w-full flex flex-col items-center gap-4 shadow-lg">
                 <span>Cagayan State University - Andrews Campus</span>
                 <span>Scholarship Portal</span>

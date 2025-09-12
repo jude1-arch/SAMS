@@ -2,12 +2,26 @@
 
 namespace Core;
 
+use Core\Repositories\InAppNotificationRepo;
 use Exception;
 
 class Renderer
 {
     public static function view(string $view, array $data = [], string $layout = 'layout', array $rawJsFiles = [])
     {
+        $globalVars = [];
+        $userId = session('user,id');
+        if ($userId) {
+            $notifRepo = new InAppNotificationRepo();
+            $notifications = $notifRepo->findAllByUserId($userId);
+            $unreadCount = $notifRepo->countUnreadByUserId($userId);
+            $globalVars['inAppNotifications'] = [
+                "notifications" => $notifications,
+                "total" => count($notifications),
+                "unreadCount" => $unreadCount
+            ];
+        }
+        $data = array_merge($globalVars, $data);
         extract($data);
         $viewFile = BASE_PATH . "/partials/pages/{$view}.php";
         $jsFiles = [];

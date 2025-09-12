@@ -4,16 +4,19 @@ namespace Core\Controllers\Student;
 
 use Core\Middlewares\StudentAuthGuard;
 use Core\Renderer;
+use Core\Repositories\ApplicationRepo;
 use Core\Repositories\ScholarshipRepo;
 
 class MyApplicationController
 {
     private $userRole = null;
     private $campusId = 0;
+    private $studentIdNo = 0;
     public function __construct()
     {
         $this->userRole = session('user,role');
         $this->campusId = session('user,campus_id');
+        $this->studentIdNo = session('user,studentIdNo');
     }
 
     public function index()
@@ -24,10 +27,13 @@ class MyApplicationController
             exit;
         }
 
+        $applicationRepo = new ApplicationRepo();
+        $applications = $applicationRepo->studentVFindAllByStudentIdNo($this->studentIdNo);
+
         $title = "Scholarships";
         Renderer::view("my-applications/index", [
             "title" => $title,
-            "myApplications" => []
+            "myApplications" => $applications
         ], 'student-layout', ['scroll']);
     }
 
@@ -39,15 +45,15 @@ class MyApplicationController
             header("Location: " . BASE_URL . "/auth/login");
             exit;
         }
-        $scholarshipRepo = new ScholarshipRepo();
-        $scholarshipDetail = $scholarshipRepo->studentVFindOneById($id);
-        if (!$scholarshipDetail) {
+        $applicationRepo = new ApplicationRepo();
+        $applicationDetail = $applicationRepo->studentVFindOneById($id);
+        if (!$applicationDetail) {
             errorPage(404);
         }
-        $title = $scholarshipDetail->name;
-        Renderer::view("my-applications", [
+        $title = $applicationDetail->name;
+        Renderer::view("my-applications/details", [
             "title" => $title,
-            "scholarshipDetail" => $scholarshipDetail
+            "applicationDetail" => $applicationDetail
         ], 'student-layout', ['scroll']);
     }
 }

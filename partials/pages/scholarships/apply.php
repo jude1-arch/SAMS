@@ -13,31 +13,27 @@ $activeTab = $_GET['tab'] ?? 'tab1';
                 </aside>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto bg-white rounded shadow mb-8 p-8">
-            <div class="flex mb-6">
-                <div class="flex-1">
-                    <h2 class="text-xl font-semibold mb-2 step-bar-title text-neutral-600">Profile</h2>
-                    <div class="flex-1 h-2 mx-1 rounded bg-primary/10 step-bar"></div>
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-xl font-semibold mb-2 step-bar-title text-neutral-600">Upload Requirements</h2>
-                    <div class="flex-1 h-2 mx-1 rounded bg-primary/10 step-bar"></div>
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-xl font-semibold mb-2 step-bar-title text-neutral-600">Final Review & Submit</h2>
-                </div>
+        <div class="max-w-7xl mx-auto bg-white rounded shadow mb-8 overflow-hidden">
+            <div class="flex p-12 pb-4 justify-center items-center">
+                <div class="step-pill duration-300 rounded-full font-bold h-[35px] px-4 bg-blue-600 text-white flex items-center justify-center">Profile</div>
+                <div class="step-line duration-300 h-[6px] w-1/4 border-b-4 -mt-1 border-neutral-600 border-dotted after:block after:w-0 after:h-[6px] after:bg-blue-400"></div>
+                <div class="step-pill duration-300 rounded-full font-bold h-[35px] px-4 bg-transparent border border-neutral-600 text-neutral-600 flex items-center justify-center">Upload</div>
+                <div class="step-line duration-300 h-[6px] w-1/4 border-b-4 -mt-1 border-neutral-600 border-dotted after:block after:w-0 after:h-[6px] after:bg-blue-400"></div>
+                <div class="step-pill duration-300 rounded-full font-bold h-[35px] px-4 bg-transparent border border-neutral-600 text-neutral-600 flex items-center justify-center">Submit</div>
             </div>
-            <?php
-            partials("pages/scholarships/components/apply-form", [
-                "scholarshipDetail" => $scholarshipDetail,
-                "studentProfile" => $studentProfile,
-                "civilStatuses" => $civilStatuses,
-                "religions" => $religions,
-                "indigenousAffilations" => $indigenousAffilations,
-                "parentMonthlyIncomes" => $parentMonthlyIncomes,
-                "siblingOrders" => $siblingOrders
-            ]);
-            ?>
+            <div class="p-8 pt-4">
+                <?php
+                partials("pages/scholarships/components/apply-form", [
+                    "scholarshipDetail" => $scholarshipDetail,
+                    "studentProfile" => $studentProfile,
+                    "civilStatuses" => $civilStatuses,
+                    "religions" => $religions,
+                    "indigenousAffilations" => $indigenousAffilations,
+                    "parentMonthlyIncomes" => $parentMonthlyIncomes,
+                    "siblingOrders" => $siblingOrders
+                ]);
+                ?>
+            </div>
         </div>
         <?php
         partials("pages/home/components/footer");

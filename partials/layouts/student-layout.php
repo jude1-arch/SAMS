@@ -9,7 +9,7 @@ if ($userProfile) {
 partials("layouts/student-head", ['title' => $title ?? null]);
 ?>
 <main class="">
-    <?php partials("layouts/student-navbar", ["avatar" => $avatar ?? ""]) ?>
+    <?php partials("layouts/student-navbar", ["avatar" => $avatar ?? "", "inAppNotifications" => $inAppNotifications ?? []]) ?>
     <?php include $viewFile ?>
 </main>
 <?php

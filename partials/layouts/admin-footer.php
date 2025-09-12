@@ -38,6 +38,28 @@
         if (e.key === "Escape") closeMenu();
     });
 
+    const notifBtn = document.getElementById("notifBtn");
+    const notifDropdown = document.getElementById("notifDropdown");
+
+    notifBtn.addEventListener("click", () => {
+        notifDropdown.classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+        if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+            const within = e.target.closest("#notifBtn");
+            if (!within) notifDropdown.classList.add("hidden");
+        }
+    });
+
+    const notifBell = document.getElementById("notifBell")
+    const shakeBell = () => {
+        notifBell.classList.add("bell-shake");
+        setTimeout(() => notifBell.classList.remove("bell-shake"), 600);
+    }
+    if (parseInt(notifBell.dataset.count) > 0) {
+        setInterval(shakeBell, 2000)
+    }
+
     tailwind.config = {
         theme: {
             extend: {

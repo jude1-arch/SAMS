@@ -1,44 +1,80 @@
+<?php
+$status = $applicationDetail->status;
+$alertColor = "";
+$message = "";
+$shortMessage = "";
+$appliedOn = "Applied on " . date('F j, Y \a\t h:i A', strtotime($applicationDetail->created_at));
+if ($status === "Pending") {
+    $alertColor = "bg-secondary/10 text-neutral-800";
+    $message = "Your scholarship application is currently <b>under review</b>. The campus admin is carefully evaluating your submitted requirements. Please check back regularly for updates, and make sure your contact details are up to date.";
+} else if ($status === "Approved") {
+    $alertColor = "bg-green-200 text-green-800";
+    $message = "Congratulations! Your scholarship application has been approved. You may now proceed with the next steps and look forward to receiving further instructions from your campus administrator.";
+} else {
+    $alertColor = "bg-amber-200 text-amber-900";
+    $message = "We regret to inform you that your scholarship application has been declined. While this opportunity may not be available, we encourage you to explore other scholarships that may suit your qualifications and goals.";
+}
+?>
 <div class="-z-50 mx-auto">
     <div class="mx-auto" style="min-height: calc(100vh - 435px);">
         <div class="hero-section relative h-80 sm:h-72 md:h-80 bg-gradient-radiant">
-            <img src="<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg" class="absolute w-full h-full object-cover object-center opacity-50" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg'">
-            <div class="relative container mx-auto px-4 h-full flex items-end pb-6 sm:pb-8 max-w-7xl">
-                <div class="ml-auto hidden sm:block sm:pb-2">
-                    <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-red-700 shadow-sm active:scale-[0.98] hover:shadow-md h-11 rounded-md px-8 w-full sm:w-auto">
-                        Apply Now
-                    </button>
-                </div>
-            </div>
+            <img src="<?= BASE_URL . $applicationDetail->display_image_path ?>" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg';" class="absolute w-full h-full object-cover object-center opacity-50" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg'">
         </div>
         <div class="container mx-auto px-4 py-8 sm:py-12 max-w-7xl">
+            <div class="flex flex-wrap">
+                <div class="w-max mb-4 p-4 rounded-md <?= $alertColor ?>"><?= $message ?></div>
+            </div>
             <div class="grid lg:grid-cols-3 gap-6 lg:gap-8">
+                <aside>
+                    <div class="sticky top-24 space-y-4 sm:space-y-6 order-first lg:order-last">
+                        <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                            <div class="p-6 pt-6">
+                                <h3 class="font-semibold mb-2">Quick Actions</h3>
+                                <div class="space-y-3">
+                                    <a href="<?= BASE_URL ?>/my-applications" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
+                                        <i class="fi fi-rr-task-checklist pt-1 text-sm"></i>
+                                        My Applications
+                                    </a>
+                                    <a href="<?= BASE_URL ?>/scholarships" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
+                                        <i class="fi fi-rr-rocket-lunch pt-1 text-sm"></i>
+                                        Explore Scholarships
+                                    </a>
+                                    <a href="<?= BASE_URL ?>/profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
+                                        <i class="fi fi-rr-user pt-1 text-sm"></i>
+                                        My Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
                 <div class="lg:col-span-2 space-y-6 sm:space-y-8">
                     <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
                         <div class="flex flex-col space-y-1.5 p-6">
                             <div class="flex items-start justify-between relative">
                                 <div class="flex flex-col">
                                     <div class="flex items-center gap-3">
-                                        <div class="font-semibold tracking-tight text-2xl max-w-[620px]"><?= $scholarshipDetail->name . ' ' . $scholarshipDetail->name ?></div>
+                                        <div class="font-semibold tracking-tight text-2xl max-w-[620px]"><?= $applicationDetail->name . ' ' . $applicationDetail->name ?></div>
                                     </div>
                                     <div class="text-sm text-green-600 flex gap-2 items-center">
                                         <i class="fi fi-rr-calendar-clock pt-1.5 text-base"></i>
-                                        <span class="text-right block">Deadline on <?= date('F j, Y', strtotime($scholarshipDetail->deadline)) ?></span>
+                                        <span class="text-right block"><?= $appliedOn ?></span>
                                     </div>
                                     <div class="text-xs text-neutral-500 flex gap-2 items-center">
-                                        <span class="text-right block"><?= $scholarshipDetail->ay ?></span>
+                                        <span class="text-right block"><?= $applicationDetail->ay ?></span>
                                     </div>
                                 </div>
-                                <div class="absolute right-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $scholarshipDetail->type === 'Academic' ? 'bg-secondary hover:bg-secondary/80' : 'bg-sky-400 hover:bg-sky-200' ?>">
-                                    <?= $scholarshipDetail->type ?>
+                                <div class="absolute right-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $applicationDetail->is_renewal === 1 ? 'bg-secondary' : 'bg-sky-400' ?>">
+                                    <?= $applicationDetail->is_renewal ? 'Renewal' : 'New Application' ?>
                                 </div>
                             </div>
                         </div>
                         <div class="p-6 pt-0 space-y-4">
-                            <div class="text-sm text-left text-neutral-500"><?= $scholarshipDetail->description ?></div>
+                            <div class="text-sm text-left text-neutral-500"><?= $applicationDetail->description ?></div>
                             <div>
                                 <h3 class="font-semibold mb-2">Details</h3>
                                 <div class="prose prose-sm max-w-none dark:prose-invert text-muted-foreground prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-em:text-foreground prose-blockquote:text-muted-foreground prose-ol:text-muted-foreground prose-ul:text-muted-foreground prose-a:text-primary hover:prose-a:text-primary/80 prose-li:text-muted-foreground prose-code:text-muted-foreground prose-pre:bg-muted/50 prose-pre:text-muted-foreground text-sm">
-                                    <p class="text-wrap text-justify"><?= $scholarshipDetail->details ?></p>
+                                    <p class="text-wrap text-justify"><?= $applicationDetail->details ?></p>
                                 </div>
                             </div>
                             <div class="grid gap-4 sm:grid-cols-2">
@@ -48,7 +84,7 @@
                                         <span class="font-medium">Amount</span>
                                     </div>
                                     <p class="text-sm text-muted-foreground">
-                                        <span class="text-lg font-semibold">&#8369;<?= number_format(floatval($scholarshipDetail->amount)) ?></span>
+                                        <span class="text-lg font-semibold">&#8369;<?= number_format(floatval($applicationDetail->amount)) ?></span>
                                     </p>
                                 </div>
                                 <div class="rounded-lg border p-4">
@@ -58,7 +94,7 @@
                                     </div>
                                     <?php
                                     $offerType = "Government Based";
-                                    if ($scholarshipDetail->offer_type === 'Private') {
+                                    if ($applicationDetail->offer_type === 'Private') {
                                         $offerType = "Private Based";
                                     }
                                     ?>
@@ -72,7 +108,7 @@
                                         <span class="font-medium">Requirements</span>
                                     </div>
                                     <ul class="list-none pl-6 space-y-1">
-                                        <?php foreach (explode("|", $scholarshipDetail->requirements) as $req): ?>
+                                        <?php foreach (explode("|", $applicationDetail->requirements) as $req): ?>
                                             <li class="text-sm flex items-center gap-3"><i class="fi fi-rr-progress-complete pt-1 text-green-600"></i> <?= $req ?></li>
                                         <?php endforeach ?>
                                     </ul>
@@ -82,41 +118,18 @@
                                 <p class="text-sm text-muted-foreground mb-2">Sponsored By</p>
                                 <div class="flex items-center gap-3">
                                     <div>
-                                        <p class="font-medium"><?= $scholarshipDetail->sponsor ?></p>
+                                        <p class="font-medium"><?= $applicationDetail->sponsor ?></p>
                                     </div>
                                 </div>
                             </div>
                             <div class="pt-4 border-t">
-                                <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-red-700 shadow-sm active:scale-[0.98] hover:shadow-md h-11 rounded-md px-8 w-full">
-                                    Apply Now
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <aside>
-                    <div class="sticky top-24 space-y-4 sm:space-y-6 order-first lg:order-last">
-                        <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
-                            <div class="p-6 pt-6">
-                                <h3 class="font-semibold mb-2">Quick Actions</h3>
-                                <div class="space-y-3">
-                                    <a href="<?= BASE_URL ?>/scholarships" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
-                                        <i class="fi fi-rr-rocket-lunch pt-1 text-sm"></i>
-                                        Explore Scholarships
-                                    </a>
-                                    <a href="<?= BASE_URL ?>/my-applications" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
-                                        <i class="fi fi-rr-task-checklist pt-1 text-sm"></i>
-                                        My Applications
-                                    </a>
-                                    <a href="<?= BASE_URL ?>/profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
-                                        <i class="fi fi-rr-user pt-1 text-sm"></i>
-                                        My Profile
-                                    </a>
+                                <div class="max-w-7xl mx-auto mb-4 p-4 rounded-md <?= $alertColor ?>">
+                                    <?= $status ?>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </aside>
+                </div>
             </div>
         </div>
         <?php

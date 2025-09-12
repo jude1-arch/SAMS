@@ -3,6 +3,7 @@ http_response_code(404);
 $title = "404 - Page Not Found";
 $previousPage = "javascript:history.back()";
 ?>
+<!DOCTYPE html>
 
 <head>
     <meta charset="UTF-8">
@@ -11,10 +12,16 @@ $previousPage = "javascript:history.back()";
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/error.css">
+    <link rel="stylesheet" href="<?= getenv('BASE_URL') ?>/assets/css/error.css">
+
+    <link rel="icon" type="image/x-icon" href="<?= getenv('BASE_URL') ?>/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= getenv('BASE_URL') ?>/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= getenv('BASE_URL') ?>/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="<?= getenv('BASE_URL') ?>/apple-touch-icon.png">
+    <link rel="manifest" href="<?= getenv('BASE_URL') ?>/site.webmanifest">
 </head>
 <div class="error-container">
-    <div class="backdrop">
+    <div class="backdrop" style="background-image: url('<?= getenv('BASE_URL') ?>/assets/images/png-csu-logo.png');">
     </div>
     <div class="error">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 0 700 500">
