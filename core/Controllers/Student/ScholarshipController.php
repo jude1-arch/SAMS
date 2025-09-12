@@ -2,10 +2,8 @@
 
 namespace Core\Controllers\Student;
 
-use Core\Exceptions\UnableToProcessException;
 use Core\Middlewares\StudentAuthGuard;
 use Core\Renderer;
-use Core\Repositories\ApplicationRepo;
 use Core\Repositories\CivilStatusRepo;
 use Core\Repositories\IndigenousAffiliationRepo;
 use Core\Repositories\ParentMonthlyIncomeRepo;
@@ -14,6 +12,7 @@ use Core\Repositories\ScholarshipRepo;
 use Core\Repositories\SemesterRepo;
 use Core\Repositories\SiblingOrderRepo;
 use Core\Repositories\StudentRepo;
+use Core\Services\ApplicationService;
 
 class ScholarshipController
 {
@@ -34,7 +33,8 @@ class ScholarshipController
         }
 
         $scholarshipRepo = new ScholarshipRepo();
-        $scholarships = $scholarshipRepo->studentVFindAllByCampusId($this->campusId);
+        $studentIdNo = session('user,studentIdNo');
+        $scholarships = $scholarshipRepo->studentVFindAllByCampusId($this->campusId, $studentIdNo);
 
         $title = "Scholarships";
         Renderer::view("scholarships/index", [
@@ -209,12 +209,12 @@ class ScholarshipController
                 ]
             ]);
         } else if ($currentStep == 2) {
-            $applicationRepo = new ApplicationRepo();
+            $applicationService = new ApplicationService();
             $studentRepo = new StudentRepo();
             $semesterRepo = new SemesterRepo();
             $activeSemId = $semesterRepo->getIdOfActive();
             $studentProfile = $studentRepo->findProfileByUsername(session('user,username'));
-            $apply = $applicationRepo->create(
+            $applicationService->submitApplication(
                 $studentProfile->id_number,
                 $studentProfile->first_name,
                 $studentProfile->middle_name,
@@ -236,7 +236,8 @@ class ScholarshipController
                 $studentProfile->program,
                 $id,
                 $activeSemId,
-                $requirements
+                $requirements,
+                $this->campusId
             );
             echo json_encode([
                 "success" => true,

@@ -3,12 +3,11 @@ import { apiErrorHandler } from "./utils/api.js";
 import { resetErrDisplay } from "./utils/form.js";
 document.addEventListener("DOMContentLoaded", () => {
   const steps = document.querySelectorAll(".step");
+  const stepPills = document.querySelectorAll(".step-pill");
+  const stepLines = document.querySelectorAll(".step-line");
   const nextBtns = document.querySelectorAll(".nextBtn");
   const finalApplyButton = document.getElementById("final-apply-button");
   const prevBtns = document.querySelectorAll(".prevBtn");
-  const stepBars = document.querySelectorAll(".step-bar");
-  const stepBarTitles = document.querySelectorAll(".step-bar-title");
-  const requirementFields = document.querySelectorAll(".requirement-field");
   const applyScholarshipForm = document.getElementById(
     "apply-scholarship-form"
   );
@@ -16,12 +15,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const showStep = (step) => {
     steps.forEach((s, i) => s.classList.toggle("hidden", i !== step));
-    stepBars.forEach((bar, i) =>
-      bar.classList.toggle("bg-neutral-400", i < step)
-    );
-    stepBarTitles.forEach((title, i) =>
-      title.classList.toggle("text-neutral-400", i < step)
-    );
+    stepLines.forEach((line, i) => {
+      if (i < step) {
+        line.classList.remove("after:w-0");
+        line.classList.add("animate-step");
+      } else {
+        line.classList.remove("animate-step");
+        line.classList.add("after:w-0");
+      }
+    });
+    stepPills.forEach((title, i) => {
+      if (i < step) {
+        title.classList.remove("bg-blue-600");
+        title.classList.add("bg-blue-400");
+      } else if (i === step) {
+        title.classList.remove(
+          "bg-transparent",
+          "text-neutral-600",
+          "border-neutral-600",
+          "bg-blue-400"
+        );
+        title.classList.add("bg-blue-600", "text-white");
+      } else {
+        title.classList.remove("bg-blue-600", "text-white");
+        title.classList.add(
+          "bg-transparent",
+          "text-neutral-600",
+          "border-neutral-600"
+        );
+      }
+    });
   };
 
   const submitForm = async () => {
@@ -60,7 +83,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   nextBtns.forEach((btn) =>
     btn.addEventListener("click", async () => {
-      console.log("clicked");
       const { step, data } = await submitForm();
       if (step == 2 && data) {
         document.querySelector("[data-parent='contact-number']").innerText =

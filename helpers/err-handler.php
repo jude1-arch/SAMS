@@ -5,6 +5,7 @@ use Core\Exceptions\TooManyFailedLoginsException;
 use Core\Exceptions\InvalidCredentialsException;
 use Core\Exceptions\NotFoundException;
 use Core\Exceptions\PageExpiredException;
+use Core\Exceptions\RestrictedScholarshipApplicationException;
 use Core\Exceptions\TooManyRequestsException;
 use Core\Exceptions\UnableToProcessException;
 
@@ -36,7 +37,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
  * Handler ng mga Exception errors
  */
 set_exception_handler(function (Throwable $e) {
-    if ($e instanceof TooManyFailedLoginsException || $e instanceof TooManyRequestsException || $e instanceof DuplicateEntryException  || $e instanceof NotFoundException  || $e instanceof UnableToProcessException) {
+    if ($e instanceof TooManyFailedLoginsException || $e instanceof TooManyRequestsException || $e instanceof DuplicateEntryException  || $e instanceof NotFoundException  || $e instanceof UnableToProcessException  || $e instanceof RestrictedScholarshipApplicationException) {
         http_response_code($e->getCode());
         echo json_encode(['error' => $e->getMessage()]);
     } elseif ($e instanceof InvalidCredentialsException) {

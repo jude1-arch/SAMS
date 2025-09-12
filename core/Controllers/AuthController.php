@@ -82,6 +82,7 @@ class AuthController
 
         $hashedPassword = $user->password;
         $authService->validateByPassword($password, $hashedPassword, $user->id);
+
         $userRole = $user->role;
         if ($userRole === 'student') {
             $studentRepo = new StudentRepo();
@@ -92,7 +93,7 @@ class AuthController
             $profile = $adminProfileRepo->findOneByUserId($user->id);
             $redirectTo = BASE_URL . "/admin/dashboard";
         }
-        $authService->generateSession($user->username, $user->id, $profile->first_name, $profile->middle_name, $profile->last_name, $userRole, $user->campus_id, $user->campus);
+        $authService->generateSession($user->username, $user->id, $profile->first_name, $profile->middle_name, $profile->last_name, $userRole, $user->campus_id ?? null, $user->campus ?? null, $profile->id_number ?? null);
         $csrfController->removeCsrfToken();
         echo json_encode([
             "success" => true,

@@ -34,7 +34,7 @@ class AuthService
         }
     }
 
-    public function generateSession(string $username, int $userId, string $firstName, string|null $middleName, string $lastName, string $role, int|null $campusId, string|null $campus)
+    public function generateSession(string $username, int $userId, string $firstName, string|null $middleName, string $lastName, string $role, int|null $campusId, string|null $campus, string|null $studentIdNo)
     {
         session([
             'user' => [
@@ -47,6 +47,8 @@ class AuthService
                 ],
                 "campus_id" => $campusId,
                 "role" => $role,
+                "campus" => $campus,
+                "studentIdNo" => $studentIdNo,
                 "session_token" => password_hash($userId, PASSWORD_BCRYPT)
             ]
         ]);

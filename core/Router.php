@@ -5,6 +5,12 @@ namespace Core;
 class Router
 {
     private array $routes = [];
+    private string $projectRoot = '';
+
+    public function __construct(string $projectRoot = '')
+    {
+        $this->projectRoot = rtrim($projectRoot, '/');
+    }
 
     public function add(string $method, string $pattern, callable|array $handler): void
     {
@@ -41,6 +47,9 @@ class Router
 
     public function dispatch(string $method, string $uri): void
     {
+        if (!empty($this->projectRoot) && strpos($uri, $this->projectRoot) === 0) {
+            $uri = substr($uri, strlen($this->projectRoot));
+        }
         foreach ($this->routes as $route) {
             if ($route['method'] !== strtoupper($method)) continue;
 

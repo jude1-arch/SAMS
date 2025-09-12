@@ -1,9 +1,10 @@
 <?php
 $scholarshipsCount = count($scholarships);
+$campus = session('user,campus');
 if ($scholarshipsCount === 0) {
     $label = "Currently, there are no scholarships available under your campus. Stay tuned for updates!";
 } else {
-    $label = "Good news! " . $scholarshipsCount . ($scholarshipsCount > 1 ? " scholarships" : " scholarships") . ' available for your campus';
+    $label = "Good news! " . $scholarshipsCount . ($scholarshipsCount > 1 ? " scholarships" : " scholarships") . ' available for ' . $campus . ' campus';
 }
 
 ?>
@@ -52,19 +53,40 @@ if ($scholarshipsCount === 0) {
             <?php endif ?>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            <?php foreach ($scholarships as $scholar): ?>
-                <a href="<?= BASE_URL ?>/scholarships/<?= $scholar->id ?>" class="block h-full">
+            <?php foreach ($scholarships as $key => $scholar): ?>
+                <?php
+                $futureDate = new DateTime($scholar->deadline);
+                $today = new DateTime("today");
+
+                $interval = $today->diff($futureDate);
+                $isThreeDaysOrLessAway = $interval->days <= 3;
+                $isDeadline = $interval->invert;
+                $isDeadlineToday = $interval->days === 0;
+                $badgeColor = "bg-green-600 hover:bg-green-200 text-white";
+                $message = "Open";
+                if ($isDeadline) {
+                    $badgeColor = "bg-gray-400 hover:bg-gray-200";
+                    $message = "Closed";
+                } else if ($isDeadlineToday) {
+                    $badgeColor = "bg-primary hover:bg-primary/50 text-white";
+                    $message = "Deadline today";
+                } else if ($isThreeDaysOrLessAway) {
+                    $badgeColor = "bg-amber-500 hover:bg-amber/80 text-neutral-800";
+                    $message = $interval->days . ($interval->days < 2 ? " day" : " days") . " before the deadline";
+                }
+                ?>
+                <a href="<?= BASE_URL ?>/scholarships/<?= $scholar->id ?>" class="block h-full <?= $isDeadline ? "grayscale" : "" ?>">
                     <div class="rounded-lg border text-card-foreground shadow-sm group relative flex h-full flex-col overflow-hidden border-border/50 bg-card transition-all duration-300 cursor-pointer hover:scale-[1.02] hover:border-primary/30 hover:shadow-lg">
                         <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-muted to-muted/50">
-                            <img src="<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg" alt="CSU Logo" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                            <img src="<?= BASE_URL . $scholar->display_image_path ?>" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg';" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 <?= $isDeadline ? "opacity-50" : "" ?>">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
                             <div class="absolute left-2 top-2">
-                                <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $scholar->type === 'Academic' ? 'bg-secondary hover:bg-secondary/80' : 'bg-sky-400 hover:bg-sky-200' ?>">
-                                    <?= $scholar->type ?>
+                                <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $badgeColor ?>">
+                                    <?= $message ?>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex flex-1 flex-col space-y-3 p-4">
+                        <div class="flex flex-1 flex-col space-y-3 p-4 <?= $isDeadline ? "opacity-40" : "" ?>">
                             <div class="flex items-start gap-3">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-start gap-1.5">

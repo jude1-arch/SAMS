@@ -24,8 +24,42 @@ $currentPath = getCurrentPath($_SERVER);
                 </a>
             </nav>
         <?php endif ?>
-        <div>
+        <div class="flex items-center gap-8">
             <?php if (session('user,role') === 'student'): ?>
+                <div class="relative mt-2">
+                    <button id="notifBtn" class="relative focus:outline-none">
+                        <i id="notifBell" data-count="<?= $inAppNotifications['unreadCount'] ?>" class="fi fi-rr-bell text-2xl block"></i>
+                        <?php if (!empty($inAppNotifications) && $inAppNotifications['unreadCount'] > 0): ?>
+                            <span
+                                class="absolute h-[22px] w-[22px] -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 border border-white">
+                                <?= $inAppNotifications['unreadCount'] ?>
+                            </span>
+                        <?php endif; ?>
+                    </button>
+                    <div id="notifDropdown"
+                        class="hidden absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                        <div class="p-3 border-b font-semibold text-neutral-700">Notifications</div>
+
+                        <ul class="max-h-60 overflow-y-auto">
+                            <?php if (!empty($inAppNotifications['notifications'])): ?>
+                                <?php foreach ($inAppNotifications['notifications'] as $notif): ?>
+                                    <li class="hover:bg-gray-50">
+                                        <a href="<?= BASE_URL . htmlspecialchars($notif->link) ?>"
+                                            class="block px-4 py-2 text-sm text-gray-700 <?= $notif->is_read === 0 ? "font-black" : "font-normal" ?>">
+                                            <div class="flex">
+                                                <?= htmlspecialchars($notif->title) ?>
+                                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                            </div>
+                                            <div class="text-xs text-gray-500"><?= htmlspecialchars($notif->message) ?></div>
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <li class="px-4 py-3 text-sm text-gray-500">No new notifications</li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                </div>
                 <div class="relative">
                     <button
                         id="userMenuButton"

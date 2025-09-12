@@ -1,5 +1,6 @@
 <?php
 
+use Core\Controllers\ApplicationController;
 use Core\Controllers\AuthController;
 use Core\Controllers\CampusController;
 use Core\Controllers\CsrfController;
@@ -14,7 +15,7 @@ use Core\Controllers\Student\MyApplicationController;
 use Core\Router;
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$router = new Router();
+$router = new Router(PROJECT_ROOT);
 
 // Student Routes
 $router->get('/', [HomeController::class, 'home']);
@@ -33,7 +34,7 @@ $router->get("/admin/master-files/departments", [DepartmentController::class, 'i
 $router->get("/admin/master-files/programs", [ProgramController::class, 'index']);
 $router->get("/admin/master-files/semesters", [SemesterController::class, 'index']);
 $router->get("/admin/master-files/scholarship-listings", [ScholarshipController::class, 'index']);
-
+$router->get("/admin/scholarship-management/applications", [ApplicationController::class, 'index']);
 // API Admin routes
 // Campuses
 $router->get("/api/admin/campuses", [CampusController::class, 'getCampuses']);
@@ -66,6 +67,8 @@ $router->post("/api/admin/scholarships", [ScholarshipController::class, 'createS
 $router->put("/api/admin/scholarships/{id}", [ScholarshipController::class, 'updateScholarship']);
 $router->patch("/api/admin/scholarships/{id}", [ScholarshipController::class, 'activateScholarship']);
 $router->delete("/api/admin/scholarships/{id}", [ScholarshipController::class, 'deactivateScholarship']);
+// Applications
+$router->get("/api/admin/applications", [ApplicationController::class, 'getApplications']);
 
 // Student Routes
 // Scholarships

@@ -5,7 +5,7 @@ $role = str_replace("_", " ", session('user,role'));
 $fullname = implode(" ", [$userProfile['firstName'], $userProfile['middleName'], $userProfile['lastName']]);
 $avatar = substr($userProfile['firstName'], 0, 1) . substr($userProfile['lastName'], 0, 1);
 $campus = session('user,campus');
-partials("layouts/admin-navbar", ['avatar' => $avatar]);
+partials("layouts/admin-navbar", ['avatar' => $avatar, "inAppNotifications" => $inAppNotifications]);
 partials("layouts/admin-sidebar", ['fullname' => $fullname, 'role' => $role, 'avatar' => $avatar, 'campus' => $campus]);
 
 ?>

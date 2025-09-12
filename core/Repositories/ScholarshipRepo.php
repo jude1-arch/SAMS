@@ -101,7 +101,7 @@ class ScholarshipRepo extends Database
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function studentVFindAllByCampusId(int $campusId)
+    public function studentVFindAllByCampusId(int $campusId, string $studentIdNo = "")
     {
         $sql = "SELECT
                     id,
@@ -109,13 +109,17 @@ class ScholarshipRepo extends Database
                     description,
                     sponsor,
                     `type`,
-                    offer_type
+                    offer_type,
+                    deadline,
+                    display_image_path
                 FROM scholarships
-                WHERE campus_id = :campusId AND is_active = 1
+                WHERE campus_id = :campusId AND is_active = 1 AND
+                id NOT IN (SELECT scholarship_id FROM applications WHERE student_id_no = :studentIdNo)
                 ORDER BY created_at DESC";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(":campusId", $campusId, PDO::PARAM_INT);
+        $stmt->bindValue(":studentIdNo", $studentIdNo, PDO::PARAM_STR);
         $stmt->execute();
         return $stmt->fetchAll();
     }
@@ -134,6 +138,7 @@ class ScholarshipRepo extends Database
                     a.is_renewable,
                     a.is_exclusive,
                     a.offer_type,
+                    a.display_image_path,
                     CONCAT(c.semester, ' semester, Academic Year ', c.start_year, '-', c.end_year) ay,
                     GROUP_CONCAT(
                         e.name
