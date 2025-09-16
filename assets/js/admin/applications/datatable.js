@@ -2,7 +2,16 @@ import { Grid, html } from "../../../vendor/gridjs/gridjs.umd.js";
 
 export const applicationGrid = new Grid({
   columns: [
-    { name: "Student ID Number" },
+    {
+      name: "Student ID Number",
+      formatter: (_, row) => {
+        const id = row.cells[7].data;
+        const data = row.cells[0].data;
+        return html(`
+              <a href="javascript:void(0)" class="text-blue-600" onclick="onClickViewApplication(${id})">${data}</a>
+          `);
+      },
+    },
     {
       name: "Fullname",
       width: "200px",
@@ -23,11 +32,6 @@ export const applicationGrid = new Grid({
       width: "200px",
     },
     {
-      name: "Uploaded Documents",
-      sort: false,
-      width: "250px",
-    },
-    {
       name: "Status",
       sort: false,
     },
@@ -46,14 +50,13 @@ export const applicationGrid = new Grid({
       width: "300px",
       sort: false,
       formatter: (_, row) => {
-        const id = row.cells[8].data;
-        const status = row.cells[7].data;
+        const id = row.cells[7].data;
         return html(`
             <div class="inline-flex items-center gap-2 flex-wrap w-full">
-                <button onclick="onClickEditScholarship(${id})" class="hover:bg-green-100 text-green-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
+                <button onclick="onClickActivate(${id})" class="hover:bg-green-100 text-green-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
                     <i class="fi fi-rr-check-circle leading-none pt-0.5 text-lg"></i> Approve
                 </button>
-                <button onclick="onClickEditScholarship(${id})" class="hover:bg-primary/10 text-primary duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
+                <button onclick="onClickReject(${id})" class="hover:bg-primary/10 text-primary duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
                     <i class="fi fi-rr-ban leading-none pt-0.5 text-lg"></i> Reject
                 </button>
             </div>
@@ -70,7 +73,6 @@ export const applicationGrid = new Grid({
         application.student_year_level,
         application.student_department,
         application.student_program,
-        null,
         application.status,
         application.application_type,
         application.id,
@@ -131,7 +133,16 @@ export const applicationGrid = new Grid({
 
 export const applicationViewGrid = new Grid({
   columns: [
-    { name: "Student ID Number" },
+    {
+      name: "Student ID Number",
+      formatter: (_, row) => {
+        const id = row.cells[8].data;
+        const data = row.cells[0].data;
+        return html(`
+              <a href="javascript:void(0)" class="text-blue-600" onclick="onClickViewApplication(${id})">${data}</a>
+          `);
+      },
+    },
     {
       name: "Fullname",
       width: "200px",
@@ -148,17 +159,9 @@ export const applicationViewGrid = new Grid({
     {
       name: "Department",
       sort: false,
-      formatter: (_, row) => {
-        const data = row.cells[4].data;
-        return html(`&#8369;${data}`);
-      },
     },
     {
       name: "Program",
-      sort: false,
-    },
-    {
-      name: "Uploaded Documents",
       sort: false,
     },
     {
@@ -176,7 +179,7 @@ export const applicationViewGrid = new Grid({
     },
   ],
   server: {
-    url: baseUrl + "/api/admin/scholarships",
+    url: baseUrl + "/api/admin/applications",
     then: (data) =>
       data.data.map((application) => [
         application.student_id_no,
@@ -185,7 +188,6 @@ export const applicationViewGrid = new Grid({
         application.campus,
         application.student_department,
         application.student_program,
-        null,
         application.status,
         application.application_type,
         application.id,
@@ -212,7 +214,7 @@ export const applicationViewGrid = new Grid({
   search: {
     server: {
       url: (prev, keyword) => {
-        const base = prev || baseUrl + "/api/admin/scholarships";
+        const base = prev || baseUrl + "/api/admin/applications";
         const url = new URL(base, window.location.origin);
         url.searchParams.set("search", keyword || "");
         return url.toString();
@@ -223,7 +225,7 @@ export const applicationViewGrid = new Grid({
     limit: 10,
     server: {
       url: (prev, page, limit) => {
-        const base = prev || baseUrl + "/api/admin/scholarships";
+        const base = prev || baseUrl + "/api/admin/applications";
         const url = new URL(base, window.location.origin);
         url.searchParams.set("page", page);
         url.searchParams.set("limit", limit);

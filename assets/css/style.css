@@ -56,3 +56,23 @@
 .gridjs-tbody .gridjs-tr:hover td {
   background-color: #f7f7f7;
 }
+.gridjs-table {
+  height: unset !important;
+}
+
+.gridjs-wrapper {
+  height: calc(100vh - 370px) !important;
+  overflow-y: auto !important;
+}
+
+.gridjs-tr {
+  max-height: 50px;
+  height: auto !important;
+}
+
+.gridjs-td, 
+.gridjs-th {
+  max-height: 50px;
+  height: auto;
+  padding: 8px 12px;
+}

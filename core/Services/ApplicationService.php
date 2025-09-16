@@ -2,9 +2,13 @@
 
 namespace Core\Services;
 
+use Core\Exceptions\NotFoundException;
 use Core\Exceptions\RestrictedScholarshipApplicationException;
+use Core\Exceptions\UnableToProcessException;
+use Core\Mailer;
 use Core\Repositories\ApplicationRepo;
 use Core\Repositories\InAppNotificationRepo;
+use Core\Repositories\StudentRepo;
 use Core\Repositories\UserRepo;
 use Exception;
 
@@ -48,7 +52,7 @@ class ApplicationService
         }
         $hasExclusiveApplication = $applicationRepo->existsByStudentIdNoAndIsExclusive($student_id_no);
         if ($hasExclusiveApplication) {
-            throw new RestrictedScholarshipApplicationException("You already have an approved scholarship for this semester that only allows one application. You cannot apply for another.");
+            throw new RestrictedScholarshipApplicationException("You already have an approved scholarship for this semester that only allows one application. You cannot apply for another yet.");
         }
         $applicationId = $applicationRepo->create(
             $student_id_no,
@@ -74,16 +78,9 @@ class ApplicationService
             $school_year_id,
             $requirements
         );
-        $inAppNotifRepo = new InAppNotificationRepo();
-        $userRepo = new UserRepo();
-        $userIds = $userRepo->getUserIdByCampusIdAndRole($campusId, 'campus_admin');
-        $inAppNotifTitle = "New Application";
         $studentFullname = join(" ", array_filter(session('user,profile')));
-        $inAppNotifMessage = "New scholarship application submitted by $studentFullname. Please review the application.";
-        $inAppNotifLink = "/admin/scholarship-management/applications?applicationId=" . $applicationId;
-        foreach ($userIds as $uid) {
-            $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $uid->id);
-        }
+        $this->sendNewInAppNotificationToAdmin($campusId, $studentFullname);
+        $this->sendEmailToStudent('submitted', $applicationId, $studentFullname);
     }
 
     public function getApplications(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
@@ -98,15 +95,117 @@ class ApplicationService
         ];
     }
 
+    public function getApplicationDetail(int $id)
+    {
+        $application = $this->applicationRepo->findOneById($id);
+        if (!$application) {
+            throw new NotFoundException('Application not found');
+        }
+        return $application;
+    }
+
     public function getApplicationsByCampusId(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, int $campusId)
     {
         $offset = $page * $limit;
         $applications = $this->applicationRepo->findAllPendingByCampusId($limit, $offset, $search, $sortColumn, $sortOrder, $campusId);
         $total = $this->applicationRepo->countPendingByCampusId($search, $campusId);
-
         return [
             "data" => $applications,
             "total" => $total
         ];
+    }
+
+    public function approveApplication(int $id)
+    {
+        $application = $this->applicationRepo->getStudentProfileByIdAndIsPending($id);
+        if (!$application) {
+            throw new NotFoundException('Application not found or it has been already approved/rejected.');
+        }
+        if ($this->applicationRepo->approve($id) <= 0) {
+            throw new UnableToProcessException();
+        }
+        $this->sendApprovedInAppNotificationToStudent($application->student_id_no, $id);
+        $studentFullname = join(" ", array_filter([$application->student_first_name, $application->student_middle_name, $application->student_last_name]));
+        $this->sendEmailToStudent('approved', $id, $studentFullname, $application->student_id_no);
+        return true;
+    }
+
+    public function rejectApplication(int $id, string $remarks)
+    {
+        $application = $this->applicationRepo->getStudentProfileByIdAndIsPending($id);
+        if (!$application) {
+            throw new NotFoundException('Application not found or it has been already approved/rejected.');
+        }
+        if ($this->applicationRepo->reject($id, $remarks) <= 0) {
+            throw new UnableToProcessException();
+        }
+        $this->sendRejectedInAppNotificationToStudent($application->student_id_no, $id);
+        $studentFullname = join(" ", array_filter([$application->student_first_name, $application->student_middle_name, $application->student_last_name]));
+        $this->sendEmailToStudent('rejected', $id, $studentFullname, $application->student_id_no, $remarks);
+        return true;
+    }
+
+    private function sendEmailToStudent($template, $applicationId, $fullname, $studentIdNo = null, $remarks = "")
+    {
+        try {
+            $studentRepo = new StudentRepo();
+            if (session('user,role') === 'student') {
+                $studentEmail = $studentRepo->getEmailByUserId(session('user,id'));
+            } else {
+                $studentEmail = $studentRepo->getEmailByUserStudentId($studentIdNo);
+            }
+            $mailer = new Mailer();
+            $subject = "Scholarship Application Status";
+            $data = [
+                "student_name" => $fullname,
+                "link" => BASE_URL . '/my-applications/' . $applicationId
+            ];
+            if ($template === "rejected") {
+                $data['remarks'] = $remarks;
+            }
+            $mailer->sendTemplate(
+                $studentEmail,
+                $subject,
+                $template,
+                $data
+            );
+        } catch (Exception $e) {
+            logError(join(" ", [$e->getMessage(), $e->getTraceAsString(), $e->getLine()]));
+        }
+    }
+
+    private function sendNewInAppNotificationToAdmin($campusId, $studentFullname)
+    {
+        $inAppNotifRepo = new InAppNotificationRepo();
+        $userRepo = new UserRepo();
+        $userIds = $userRepo->getUserIdByCampusIdAndRole($campusId, 'campus_admin');
+        $inAppNotifTitle = "New Application";
+        $inAppNotifMessage = "New scholarship application submitted by $studentFullname. Please review the application.";
+        $inAppNotifLink = "/admin/scholarship-management/applications";
+        foreach ($userIds as $uid) {
+            $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $uid->id);
+        }
+    }
+
+    private function sendApprovedInAppNotificationToStudent($application, $id)
+    {
+        $inAppNotifRepo = new InAppNotificationRepo();
+        $studentRepo = new StudentRepo();
+        $userId = $studentRepo->getUserIdByStudentId($application);
+        $inAppNotifTitle = "Application Approved";
+        $inAppNotifMessage = "Congratulations! You're scholarship application has been approved.";
+        $inAppNotifLink = "/my-applications/" . $id;
+        $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $userId);
+    }
+
+    private function sendRejectedInAppNotificationToStudent($application, $id)
+    {
+        $inAppNotifRepo = new InAppNotificationRepo();
+        $studentRepo = new StudentRepo();
+        $userId = $studentRepo->getUserIdByStudentId($application);
+        $inAppNotifTitle = "Application Rejected";
+        $inAppNotifMessage = "We regret to inform you that your scholarship application has been rejected.";
+        $inAppNotifLink = "/my-applications/" . $id;
+        $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $userId);
     }
 }

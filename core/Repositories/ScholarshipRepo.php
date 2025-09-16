@@ -465,4 +465,27 @@ class ScholarshipRepo extends Database
         $stmt->execute();
         return $stmt->rowCount();
     }
+
+    public function getAllActiveForRenewal()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT name, description, details, amount, sponsor, type, is_renewable, is_exclusive, is_active, offer_type, display_image_path, campus_id FROM scholarships WHERE is_active = 1 AND is_renewable = 1");
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchObject();
+    }
+
+
+    public function reCreateRenewalAndActive()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("  INSERT INTO scholarships 
+                                    (name, description, details, amount, sponsor, type, is_renewable, is_exclusive, is_active, offer_type, display_image_path, campus_id, semester_id)
+                                SELECT 
+                                    name, description, details, amount, sponsor, type, is_renewable, is_exclusive, is_active, offer_type, display_image_path, campus_id, (SELECT id FROM semesters WHERE is_active = 1 LIMIT 1)
+                                FROM scholarships
+                                WHERE is_active = 1 AND is_renewable = 1");
+        $stmt->execute();
+        return $db->lastInsertId();
+    }
 }

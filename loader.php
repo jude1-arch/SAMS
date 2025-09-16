@@ -2,12 +2,14 @@
 
 use Core\Controllers\ApplicationController;
 use Core\Controllers\AuthController;
+use Core\Controllers\BeneficiaryController;
 use Core\Controllers\CampusController;
 use Core\Controllers\CsrfController;
 use Core\Controllers\DashboardController;
 use Core\Controllers\DepartmentController;
 use Core\Controllers\HomeController;
 use Core\Controllers\ProgramController;
+use Core\Controllers\RejectedController;
 use Core\Controllers\ScholarshipController;
 use Core\Controllers\Student\ScholarshipController as StudentScholarshipController;
 use Core\Controllers\SemesterController;
@@ -26,6 +28,7 @@ $router->get("/auth/login", [AuthController::class, 'login']);
 $router->post("/auth/login", [AuthController::class, 'submitLogin']);
 // Activate
 $router->get("/auth/activate-account", [AuthController::class, 'activate']);
+$router->post("/auth/activate-account", [AuthController::class, 'submitActivation']);
 
 // Admin Routes
 $router->get("/admin/dashboard", [DashboardController::class, 'dashboard']);
@@ -35,6 +38,8 @@ $router->get("/admin/master-files/programs", [ProgramController::class, 'index']
 $router->get("/admin/master-files/semesters", [SemesterController::class, 'index']);
 $router->get("/admin/master-files/scholarship-listings", [ScholarshipController::class, 'index']);
 $router->get("/admin/scholarship-management/applications", [ApplicationController::class, 'index']);
+$router->get("/admin/scholarship-management/beneficiaries", [BeneficiaryController::class, 'index']);
+$router->get("/admin/scholarship-management/rejected", [RejectedController::class, 'index']);
 // API Admin routes
 // Campuses
 $router->get("/api/admin/campuses", [CampusController::class, 'getCampuses']);
@@ -69,7 +74,15 @@ $router->patch("/api/admin/scholarships/{id}", [ScholarshipController::class, 'a
 $router->delete("/api/admin/scholarships/{id}", [ScholarshipController::class, 'deactivateScholarship']);
 // Applications
 $router->get("/api/admin/applications", [ApplicationController::class, 'getApplications']);
-
+$router->get("/api/admin/applications/{id}", [ApplicationController::class, 'getApplicationDetail']);
+$router->patch("/api/admin/applications/{id}", [ApplicationController::class, 'approveApplication']);
+$router->put("/api/admin/applications/{id}", [ApplicationController::class, 'rejectApplication']);
+// Beneficiaries
+$router->get("/api/admin/beneficiaries", [BeneficiaryController::class, 'getBeneficiaries']);
+$router->get("/api/admin/beneficiaries/{id}", [BeneficiaryController::class, 'getBeneficiaryDetail']);
+// Rejected Applications
+$router->get("/api/admin/rejected", [RejectedController::class, 'getRejectedApplications']);
+$router->get("/api/admin/rejected/{id}", [RejectedController::class, 'getRejectedDetail']);
 // Student Routes
 // Scholarships
 $router->get("/scholarships", [StudentScholarshipController::class, 'index']);

@@ -21,13 +21,9 @@ export const getApplicationDetails = async (id) => {
     };
     apiErrorHandler(err, isAlert);
   }
-  return new Promise((res) => {
-    setTimeout(() => {
-      res({
-        data,
-      });
-    }, 500);
-  });
+  return {
+    data,
+  };
 };
 
 export const approveApplication = async (id) => {
@@ -59,10 +55,13 @@ export const approveApplication = async (id) => {
   };
 };
 
-export const rejectScholarship = async (id) => {
+export const rejectScholarship = async (id, remarks) => {
   let data = null;
   const res = await fetch(`${baseUrl}/api/admin/applications/${id}`, {
-    method: "DELETE",
+    method: "PUT",
+    body: JSON.stringify({
+      remarks,
+    }),
   });
   const headers = Object.fromEntries(res.headers.entries());
   try {
@@ -73,17 +72,19 @@ export const rejectScholarship = async (id) => {
     };
   }
   if (!res.ok) {
-    let isAlert = res.status !== 422;
     const err = {
       code: res.status,
       error:
         data?.error ??
         "An internal server error has occured. Please try again later",
-      field_errors: null,
     };
-    apiErrorHandler(err, isAlert);
+    return {
+      success: false,
+      err,
+    };
   }
   return {
+    success: true,
     data,
   };
 };

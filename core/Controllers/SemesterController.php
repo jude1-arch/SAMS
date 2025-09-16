@@ -178,6 +178,9 @@ class SemesterController
         if (!empty($startYear) && !empty($endYear) && $startYear === $endYear) {
             $fieldErrors[$suffix . 'start-year-err'] = "Start Year cannot be the same as End Year";
             $fieldErrors[$suffix . 'end-year-err'] = "End Year cannot be the same as Start Year";
+        } else  if (!empty($startYear) && !empty($endYear) && $startYear > $endYear) {
+            $fieldErrors[$suffix . 'start-year-err'] = "Start Year cannot be greater than End Year";
+            $fieldErrors[$suffix . 'end-year-err'] = "End Year cannot be less than Start Year";
         }
         if (count($fieldErrors) > 0) {
             http_response_code(422);

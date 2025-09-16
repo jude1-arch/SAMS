@@ -16,6 +16,8 @@ helper("ip-address");
 helper("ref-code");
 helper("path");
 helper("session");
+helper("timezone");
+helper("semester");
 
 if (getenv('APP_DEBUG') === 'true') {
     error_reporting(E_ALL);

@@ -102,6 +102,44 @@ class AuthController
         ]);
     }
 
+    public function submitActivation()
+    {
+        $idNo = trim($_POST['id-no']);
+        $firstName = trim($_POST['first-name']);
+        $lastName = trim($_POST['last-name']);
+        $password = trim($_POST['password']);
+        $fieldErrors = [];
+        if (empty($idNo) || empty($firstName) || empty($lastName)) {
+            if (empty($idNo)) {
+                $fieldErrors['id-no-err'] = "ID No. is required";
+            }
+            if (empty($firstName)) {
+                $fieldErrors['first-name-err'] = "First Name is required";
+            }
+            if (empty($lastName)) {
+                $fieldErrors['last-name-err'] = "Last Name is required";
+            }
+            if (empty($password)) {
+                $fieldErrors['password-err'] = "Password is required";
+            }
+            http_response_code(422);
+            echo json_encode([
+                "success" => false,
+                "error" => "Validation error. Please check your form and try again",
+                "field_errors" => $fieldErrors,
+            ]);
+            exit;
+        }
+
+        $authService = new AuthService();
+        $authService->activate($idNo, $firstName, $lastName, $password);
+        echo json_encode([
+            "success" => true,
+            "message" => "Account Verified. Please check your email to fully activate your account.",
+            "redirectTo" => BASE_URL . '/auth/login'
+        ]);
+    }
+
     public function logout()
     {
         $authService = new AuthService();

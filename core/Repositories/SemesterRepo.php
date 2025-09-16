@@ -27,6 +27,14 @@ class SemesterRepo extends Database
         return $stmt->fetch()->id;
     }
 
+    public function getActive()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, semester, start_year, end_year FROM semesters WHERE is_active = 1");
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
     public function existsById(int $id): int
     {
         $db = $this->db();

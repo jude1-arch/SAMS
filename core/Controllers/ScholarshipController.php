@@ -4,6 +4,8 @@ namespace Core\Controllers;
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Repositories\InAppNotificationRepo;
+use Core\Repositories\ScholarshipRepo;
 use Core\Services\ScholarshipService;
 
 class ScholarshipController
@@ -34,6 +36,12 @@ class ScholarshipController
         $csrfController = new CsrfController();
         $csrfToken = $csrfController->generateCsrfToken();
 
+        if (!empty($_GET['notif'])) {
+            $notifId = $_GET['notif'];
+            $inAppNotifRepo = new InAppNotificationRepo();
+            $inAppNotifRepo->updateToRead($notifId);
+            header('Location: ' . BASE_URL . '/admin/master-files/scholarship-listings');
+        }
         Renderer::view("admin/scholarship-listings/index", [
             "title" => $title,
             "description" => $description,
@@ -97,8 +105,8 @@ class ScholarshipController
         $amount = $_POST['amount'] ?? 0;
         $sponsor = trim($_POST['sponsor'] ?? "");
         $type = trim($_POST['type'] ?? "");
-        $isRenewable = $_POST['is-renewable'] ? 1 : 0;
-        $isExclusive = $_POST['is-exclusive'] ? 1 : 0;
+        $isRenewable = !empty($_POST['is-renewable']) ? 1 : 0;
+        $isExclusive = !empty($_POST['is-exclusive']) ? 1 : 0;
         $offerType = trim($_POST['offer-type'] ?? "");
         $campusId = $this->campusId;
         $requirements = json_decode($_POST['requirements']) ?? [];

@@ -15,7 +15,7 @@
                 <label class="text-2xl">Get started!</label>
                 <label class="text-neutral-700 max-w-[350px] text-center">Use your Student ID No. and Name to activate your scholarship portal account.</label>
             </div>
-            <form id="login-form" method="post" action="<?= BASE_URL ?>/auth/login">
+            <form id="activate-form" method="post" action="<?= BASE_URL ?>/auth/activate-account">
                 <div class="flex flex-col gap-4 w-80">
                     <div class="flex flex-col gap-1 w-full max-w-80">
                         <label for="id-no" class="text-neutral-700 font-bold">ID No.</label>
@@ -32,7 +32,15 @@
                         <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="last-name" name="last-name" autocomplete="off">
                         <span id="last-name-err" class="text-red-600"></span>
                     </div>
-                    <button id="login-button" class="bg-primary disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-2 font-medium rounded shadow-2xl outline-none mt-2 h-[40px] flex items-center justify-center gap-3">Activate</button>
+                    <div class="flex flex-col gap-1 w-full max-w-80">
+                        <label for="password" class="text-neutral-700 font-bold">Create Password</label>
+                        <div class="relative flex items-center">
+                            <input class="border pl-2 py-1 pr-[40px] rounded-md focus-visible:ring-4 w-full" type="password" id="password" name="password">
+                            <button id="show-password-button" class="absolute right-[1px] h-[32px] w-[32px] bg-slate-100 rounded-e-md" type="button" title="Show password"><i class="fi fi-rr-eye flex items-center justify-center"></i></button>
+                        </div>
+                        <span id="password-err" class="text-red-600"></span>
+                    </div>
+                    <button id="activate-button" class="bg-primary disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-2 font-medium rounded shadow-2xl outline-none mt-2 h-[40px] flex items-center justify-center gap-3">Verify</button>
                 </div>
                 <input type="hidden" value="<?= $csrfToken ?? "" ?>" name="_csrf_token">
             </form>

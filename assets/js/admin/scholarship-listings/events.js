@@ -85,10 +85,13 @@ export const bindScholarshipEvents = () => {
       } = data;
       Swal.close();
       openDrawer("editScholarship", "Edit Scholarship");
-      const requirementsArr = data.requirements.split("|");
-      requirementsArr.forEach((e) => {
-        populateRequirement(e);
-      });
+      const reqStr = data.requirements;
+      if (reqStr) {
+        const requirementsArr = reqStr.split("|");
+        requirementsArr.forEach((e) => {
+          populateRequirement(e);
+        });
+      }
       eNameField.value = name;
       eTypeField.value = type;
       eOfferTypeField.value = offer_type;

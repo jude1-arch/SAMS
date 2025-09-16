@@ -235,12 +235,75 @@ class ApplicationRepo extends Database
                     b.approved_at,
                     b.rejected_at,
                     b.rejection_remarks,
-                    b.created_at
+                    b.created_at,
+                    a.semester_id,
+                    c.semester,
+                    c.start_year,
+                    c.end_year
                 FROM scholarships a
                 JOIN applications b ON b.scholarship_id = a.id
                 JOIN semesters c ON c.id = a.semester_id
                 LEFT JOIN scholarship_requirements d ON d.scholarship_id = a.id
                 LEFT JOIN requirement_types e ON e.id = d.requirement_type_id
+                WHERE b.id = :id
+                GROUP BY b.id";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    public function findOneById(int $id)
+    {
+        $sql = "SELECT
+                    a.name scholarship,
+                    DATE_FORMAT(a.deadline, '%M %e, %Y') deadline,
+                    a.amount,
+                    a.type,
+                    a.offer_type funding,
+                    b.student_id_no idNo,
+                    b.student_first_name firstName,
+                    b.student_middle_name middleName,
+                    b.student_last_name lastName,
+                    b.student_year_level yearLevel,
+                    b.student_department department,
+                    b.student_program program,
+                    b.student_age age,
+                    b.student_contact_number contactNumber,
+                    g.name civilStatus,
+                    k.name siblingOrder,
+                    l.name indigenousAffiliation,
+                    m.range monthlyIncome,
+                    n.name religion,
+                    CONCAT(c.semester, ' semester, Academic Year ', c.start_year, '-', c.end_year) ay,
+                    req.requirements,
+                    up.uploadedRequirements,
+                    up.file,
+                    up.fileType
+                FROM db_sams.scholarships a
+                JOIN db_sams.applications b ON b.scholarship_id = a.id
+                JOIN db_sams.semesters c ON c.id = a.semester_id
+                JOIN db_sams.civil_statuses g ON g.id = b.student_civil_status
+                JOIN db_sams.sibling_orders k ON k.id = b.student_sibling_order
+                JOIN db_sams.indigenous_affiliations l ON l.id = b.student_indigenous_affiliation
+                JOIN db_sams.parents_monthly_incomes m ON m.id = b.student_monthly_income_of_parents
+                JOIN db_sams.religions n ON n.id = b.student_religion
+                LEFT JOIN (
+                    SELECT d.scholarship_id,
+                        GROUP_CONCAT(DISTINCT e.name SEPARATOR '|') AS requirements
+                    FROM db_sams.scholarship_requirements d
+                    JOIN db_sams.requirement_types e ON e.id = d.requirement_type_id
+                    GROUP BY d.scholarship_id
+                ) req ON req.scholarship_id = a.id
+                LEFT JOIN (
+                    SELECT f.application_id,
+                        GROUP_CONCAT(f.file_name SEPARATOR '|') AS uploadedRequirements,
+                        GROUP_CONCAT(f.normalized_filename SEPARATOR '|') AS file,
+                        GROUP_CONCAT(f.file_type SEPARATOR '|') AS fileType
+                    FROM db_sams.uploaded_requirements f
+                    GROUP BY f.application_id
+                ) up ON up.application_id = b.id
                 WHERE b.id = :id
                 GROUP BY b.id";
         $db = $this->db();
@@ -370,5 +433,53 @@ class ApplicationRepo extends Database
         $stmt->bindValue(4, $campusId, PDO::PARAM_INT);
         $stmt->execute();
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    }
+
+    public function getStudentProfileByIdAndIsPending(int $id)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                student_id_no,
+                                student_first_name,
+                                student_middle_name,
+                                student_last_name
+                            FROM applications
+                            WHERE id = :id AND status = 'Pending'");
+        $stmt->bindValue(":id", $id);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    public function getStudent(int $id)
+    {
+        $now = time();
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET status = 'Approved', approved_at = :approvedAt WHERE id = :id");
+        $stmt->bindValue(":approvedAt", $now);
+        $stmt->bindValue(":id", $id);
+        $stmt->execute();
+        return $stmt->rowCount();
+    }
+
+    public function approve(int $id)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET status = 'Approved', approved_at = :approvedAt WHERE id = :id");
+        $stmt->bindValue(":approvedAt", date('Y-m-d H:i:s', strtotime('now')));
+        $stmt->bindValue(":id", $id);
+        $stmt->execute();
+        return $stmt->rowCount();
+    }
+
+    public function reject(int $id, string $remarks)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET status = 'Rejected', rejected_at = :rejectedAt, rejection_remarks = :remarks WHERE id = :id");
+        $stmt->bindValue(":rejectedAt", date('Y-m-d H:i:s', strtotime('now')));
+        $stmt->bindValue(":remarks", $remarks);
+        $stmt->bindValue(":id", $id);
+        $stmt->execute();
+        return $stmt->rowCount();
     }
 }

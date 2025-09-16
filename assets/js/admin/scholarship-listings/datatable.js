@@ -25,10 +25,12 @@ export const scholarshipGrid = new Grid({
       sort: false,
       formatter: (_, row) => {
         const data = row.cells[2].data;
-        const requirementsArr = data.split("|");
+        const requirementsArr = data?.split("|");
         let requirementsHtml = "";
-        for (const req of requirementsArr) {
-          requirementsHtml += `<div class="flex items-center gap-2"><i class="fi fi-tr-clip-file pt-1 text-xl text-gray-500"></i> ${req}</div>`;
+        if (requirementsArr !== undefined) {
+          for (const req of requirementsArr) {
+            requirementsHtml += `<div class="flex items-center gap-2"><i class="fi fi-tr-clip-file pt-1 text-xl text-gray-500"></i> ${req}</div>`;
+          }
         }
         return html(`
             <div class="flex flex-col gap-2">
@@ -197,10 +199,12 @@ export const scholarshipViewGrid = new Grid({
       sort: false,
       formatter: (_, row) => {
         const data = row.cells[2].data;
-        const requirementsArr = data.split("|");
+        const requirementsArr = data?.split("|");
         let requirementsHtml = "";
-        for (const req of requirementsArr) {
-          requirementsHtml += `<div class="flex items-center gap-2"><i class="fi fi-tr-clip-file pt-1 text-xl text-gray-500"></i> ${req}</div>`;
+        if (requirementsArr !== undefined) {
+          for (const req of requirementsArr) {
+            requirementsHtml += `<div class="flex items-center gap-2"><i class="fi fi-tr-clip-file pt-1 text-xl text-gray-500"></i> ${req}</div>`;
+          }
         }
         return html(`
             <div class="flex flex-col gap-2">
