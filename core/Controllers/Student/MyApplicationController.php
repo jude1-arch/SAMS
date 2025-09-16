@@ -5,7 +5,8 @@ namespace Core\Controllers\Student;
 use Core\Middlewares\StudentAuthGuard;
 use Core\Renderer;
 use Core\Repositories\ApplicationRepo;
-use Core\Repositories\ScholarshipRepo;
+use Core\Repositories\InAppNotificationRepo;
+use Core\Repositories\SemesterRepo;
 
 class MyApplicationController
 {
@@ -51,9 +52,18 @@ class MyApplicationController
             errorPage(404);
         }
         $title = $applicationDetail->name;
+        if (!empty($_GET['notif'])) {
+            $notifId = $_GET['notif'];
+            $inAppNotifRepo = new InAppNotificationRepo();
+            $inAppNotifRepo->updateToRead($notifId);
+            header('Location: ' . BASE_URL . '/my-applications/' . $id);
+        }
+        $semesterRepo = new SemesterRepo();
+        $activeAYSem = $semesterRepo->getActive();
         Renderer::view("my-applications/details", [
             "title" => $title,
-            "applicationDetail" => $applicationDetail
+            "applicationDetail" => $applicationDetail,
+            'activeAYSem' => $activeAYSem
         ], 'student-layout', ['scroll']);
     }
 }

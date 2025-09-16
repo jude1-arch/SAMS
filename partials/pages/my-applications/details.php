@@ -11,7 +11,7 @@ if ($status === "Pending") {
     $alertColor = "bg-green-200 text-green-800";
     $message = "Congratulations! Your scholarship application has been approved. You may now proceed with the next steps and look forward to receiving further instructions from your campus administrator.";
 } else {
-    $alertColor = "bg-amber-200 text-amber-900";
+    $alertColor = "bg-primary/10 text-primary";
     $message = "We regret to inform you that your scholarship application has been declined. While this opportunity may not be available, we encourage you to explore other scholarships that may suit your qualifications and goals.";
 }
 ?>
@@ -124,7 +124,7 @@ if ($status === "Pending") {
                             </div>
                             <div class="pt-4 border-t">
                                 <div class="max-w-7xl mx-auto mb-4 p-4 rounded-md <?= $alertColor ?>">
-                                    <?= $status ?>
+                                    <?= ($status === 'Rejected' ? (!empty($applicationDetail->rejection_remarks) ? "Reason: {$applicationDetail->rejection_remarks}" : "Reason: None given") : $status) ?>
                                 </div>
                             </div>
                         </div>

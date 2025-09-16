@@ -133,6 +133,13 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   finalApplyButton.addEventListener("click", async () => {
+    showAlert({
+      icon: "loading",
+      text: "Submitting Application",
+      showConfirmButton: false,
+      allowEscapeKey: false,
+      allowOutsideClick: false,
+    });
     const data = await submitForm();
     if (data.success) {
       showAlert({

@@ -72,9 +72,9 @@ $currentPath = getCurrentPath($_SERVER);
         <i class="fi fi-tr-graduation-cap pt-1"></i> Beneficiaries
     </a>
     <a
-        href="<?= BASE_URL ?>/admin/scholarship-management/rejected-applications"
+        href="<?= BASE_URL ?>/admin/scholarship-management/rejected"
         class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
-        <?= $currentPath === "/admin/scholarship-management/rejected-applications" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+        <?= $currentPath === "/admin/scholarship-management/rejected" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
     ">
         <i class="fi fi-tr-circle-xmark pt-1"></i> Rejected Applications
     </a>

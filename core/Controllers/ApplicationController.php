@@ -4,6 +4,7 @@ namespace Core\Controllers;
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Repositories\InAppNotificationRepo;
 use Core\Services\ApplicationService;
 
 class ApplicationController
@@ -33,6 +34,12 @@ class ApplicationController
         $csrfController = new CsrfController();
         $csrfToken = $csrfController->generateCsrfToken();
 
+        if (!empty($_GET['notif'])) {
+            $notifId = $_GET['notif'];
+            $inAppNotifRepo = new InAppNotificationRepo();
+            $inAppNotifRepo->updateToRead($notifId);
+            header('Location: ' . BASE_URL . '/admin/scholarship-management/applications');
+        }
         Renderer::view("admin/applications/index", [
             "title" => $title,
             "description" => $description,
@@ -65,5 +72,80 @@ class ApplicationController
 
         header('Content-Type: application/json');
         echo json_encode($data);
+    }
+
+
+    public function getApplicationDetail($id)
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You are not allowed to access this resource"
+            ]);
+            exit;
+        }
+        $applicationService = new ApplicationService();
+        $applicationDetial = $applicationService->getApplicationDetail($id);
+        header('Content-Type: application/json');
+        echo json_encode([
+            "success" => true,
+            "detail" => $applicationDetial
+        ]);
+    }
+
+    public function approveApplication(int $id)
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You don't have the privilege to approve this application"
+            ]);
+            exit;
+        }
+        $applicationService = new ApplicationService();
+        $approved = $applicationService->approveApplication($id);
+        echo json_encode([
+            "success" => true,
+            "message" => $approved ? "Application successfully approved" : "No changes has been saved",
+        ]);
+    }
+
+    public function rejectApplication(int $id)
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You don't have the privilege to approve this application"
+            ]);
+            exit;
+        }
+        $rawData = file_get_contents("php://input");
+
+        $data = json_decode($rawData, true);
+        $remarks = trim($data['remarks'] ?? "");
+        if (empty($remarks)) {
+            http_response_code(422);
+            echo json_encode([
+                "success" => false,
+                "error" => "You need to type in your remarks/reason",
+            ]);
+            exit;
+        } else if (strlen($remarks) > 255) {
+            http_response_code(422);
+            echo json_encode([
+                "success" => false,
+                "error" => "Remarks/reason should not be more than 255 characters in length",
+            ]);
+            exit;
+        }
+        $applicationService = new ApplicationService();
+        $rejected = $applicationService->rejectApplication($id, $remarks);
+        echo json_encode([
+            "success" => true,
+            "message" => $rejected ? "Application successfully rejected" : "No changes has been saved",
+        ]);
     }
 }

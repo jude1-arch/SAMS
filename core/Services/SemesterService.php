@@ -5,7 +5,10 @@ namespace Core\Services;
 use Core\Exceptions\DuplicateEntryException;
 use Core\Exceptions\NotFoundException;
 use Core\Exceptions\UnableToProcessException;
+use Core\Repositories\InAppNotificationRepo;
+use Core\Repositories\ScholarshipRepo;
 use Core\Repositories\SemesterRepo;
+use Core\Repositories\UserRepo;
 
 class SemesterService
 {
@@ -67,6 +70,26 @@ class SemesterService
         if ($existing === 0) {
             throw new NotFoundException("Semester not found");
         }
-        return $this->semesterRepo->activate($id);
+        if (!$this->semesterRepo->activate($id)) {
+            throw new UnableToProcessException();
+        }
+        $scholarshipRepo = new ScholarshipRepo();
+        $scholarshipRepo->reCreateRenewalAndActive();
+        $this->sendNewInAppNotificationToCampusAdmin();
+        return true;
+    }
+
+
+    private function sendNewInAppNotificationToCampusAdmin()
+    {
+        $inAppNotifRepo = new InAppNotificationRepo();
+        $userRepo = new UserRepo();
+        $userIds = $userRepo->getUserIdByRoleName('campus_admin');
+        $inAppNotifTitle = "New Semester";
+        $inAppNotifMessage = "New Semester has been activated. Please check the the scholarship listings page to update the deadlines of for renewal scholarships.";
+        $inAppNotifLink = "/admin/master-files/scholarship-listings";
+        foreach ($userIds as $uid) {
+            $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $uid->id);
+        }
     }
 }

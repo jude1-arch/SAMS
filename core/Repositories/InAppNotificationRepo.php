@@ -10,9 +10,10 @@ class InAppNotificationRepo extends Database
     {
         $db = $this->db();
         $stmt = $db->prepare("SELECT
-                                id, title, message, link, is_read, read_at
+                                id, title, message, link, is_read, read_at, created_at
                             FROM in_app_notifications
-                            WHERE user_id = :userId");
+                            WHERE user_id = :userId
+                            ORDER BY TIMESTAMP(created_at) DESC");
         $stmt->bindValue(":userId", $userId);
         $stmt->execute();
 
@@ -25,7 +26,7 @@ class InAppNotificationRepo extends Database
         $stmt = $db->prepare("SELECT
                                 COUNT(id)
                             FROM in_app_notifications
-                            WHERE user_id = :userId");
+                            WHERE user_id = :userId AND is_read = 0");
         $stmt->bindValue(":userId", $userId);
         $stmt->execute();
 
@@ -53,7 +54,7 @@ class InAppNotificationRepo extends Database
         $stmt = $db->prepare("UPDATE in_app_notifications
                                 SET is_read = 1, read_at = :readAt
                                 WHERE id = :id");
-        $stmt->bindValue(":readAt", strtotime('now'));
+        $stmt->bindValue(":readAt", date('Y-m-d H:i:s', strtotime('now')));
         $stmt->bindValue(":id", $id);
         $stmt->execute();
 

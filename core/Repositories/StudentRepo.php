@@ -16,6 +16,45 @@ class StudentRepo extends Database
         return $stmt->fetch();
     }
 
+    public function getEmailByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.email
+                            FROM students_masterlist a
+                            JOIN users b ON b.student_id = a.id
+                            WHERE b.id = :userId");
+        $stmt->bindParam(":userId", $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    public function getEmailByUserStudentId(string $studentIdNo)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.email
+                            FROM students_masterlist a
+                            JOIN users b ON b.student_id = a.id
+                            WHERE a.id_number = :studentIdNo");
+        $stmt->bindValue(":studentIdNo", $studentIdNo);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    public function getUserIdByStudentId(string $studentIdNo)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                b.id
+                             FROM students_masterlist a
+                             JOIN users b ON b.student_id = a.id
+                             WHERE a.id_number = :studentIdNo");
+        $stmt->bindParam(":studentIdNo", $studentIdNo, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
     public function findProfileByUsername(string $username)
     {
         $db = $this->db();
@@ -62,6 +101,50 @@ class StudentRepo extends Database
                             JOIN religions j ON j.id = a.religion_id
                             WHERE b.username = :username");
         $stmt->bindParam(":username", $username, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    public function existsByUniqueFields($studentIdNo, $firstName, $lastName)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(a.id)
+                            FROM students_masterlist a
+                            WHERE a.id_number = :studentIdNo AND
+                            a.first_name = :firstName AND
+                            a.last_name = :lastName");
+        $stmt->bindValue(":studentIdNo", $studentIdNo);
+        $stmt->bindValue(":firstName", $firstName);
+        $stmt->bindValue(":lastName", $lastName);
+        $stmt->execute();
+        return $stmt->fetchColumn() > 0;
+    }
+
+    public function hasAccount($studentIdNo)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(a.id)
+                            FROM students_masterlist a
+                            JOIN users b ON b.student_id = a.id
+                            WHERE a.id_number = :studentIdNo");
+        $stmt->bindValue(":studentIdNo", $studentIdNo);
+        $stmt->execute();
+        return $stmt->fetchColumn() > 0;
+    }
+
+    public function findProfileByStudentId($studentIdNo)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                first_name,
+                                middle_name,
+                                last_name,
+                                email
+                            FROM students_masterlist
+                            WHERE id_number = :studentIdNo");
+        $stmt->bindValue(":studentIdNo", $studentIdNo);
         $stmt->execute();
         return $stmt->fetch();
     }

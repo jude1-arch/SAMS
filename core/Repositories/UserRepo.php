@@ -41,4 +41,18 @@ class UserRepo extends Database
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    public function getUserIdByRoleName(string $roleName)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id
+                            FROM users a
+                            JOIN roles b ON b.id = a.role_id
+                            WHERE
+                                b.name = :roleName");
+        $stmt->bindValue(":roleName", $roleName,);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

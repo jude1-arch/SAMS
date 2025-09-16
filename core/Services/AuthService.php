@@ -2,12 +2,17 @@
 
 namespace Core\Services;
 
+use Core\Exceptions\DuplicateEntryException;
 use Core\Exceptions\InvalidCredentialsException;
+use Core\Exceptions\NotFoundException;
 use Core\Exceptions\TooManyFailedLoginsException;
+use Core\Mailer;
 use Core\Repositories\FloodControlRepo;
+use Core\Repositories\StudentRepo;
 use Core\Repositories\UserRepo;
 use DateInterval;
 use DateTime;
+use Exception;
 
 class AuthService
 {
@@ -108,6 +113,46 @@ class AuthService
         $userIdAddressHasFail = $userId !== null ? $floodRepo->findOneByUserId($userId) : null;
         if (isset($ipAddressHasFail->failed_count) || isset($userIdAddressHasFail->failed_count)) {
             throw new InvalidCredentialsException("Username or password is incorrect. Retries left: $retriesLeft");
+        }
+    }
+
+    public function activate($idNo, $firstName, $lastName, $password)
+    {
+        $studentRepo = new StudentRepo();
+        $existingStudent = $studentRepo->existsByUniqueFields($idNo, $firstName, $lastName);
+        if (!$existingStudent) {
+            throw new NotFoundException('The provided details doesn\'t match any records');
+        }
+        $hasAccout = $studentRepo->hasAccount($idNo);
+        if ($hasAccout) {
+            throw new DuplicateEntryException('The provided details is already activated. Please use the login to continue.');
+        }
+        $studentProfile = $studentRepo->findProfileByStudentId($idNo);
+        $studentFullname = join(" ", array_filter([$studentProfile->first_name, $studentProfile->middle_name, $studentProfile->last_name]));
+        $this->sendEmailToStudent('activation', $studentFullname, $studentProfile->email);
+        return true;
+    }
+
+
+    private function sendEmailToStudent($template, $fullname, $email)
+    {
+        try {
+            $uniqueCode = substr(bin2hex(random_bytes(75)), 0, 200);
+            $mailer = new Mailer();
+            $subject = "Account Verification";
+            $data = [
+                "student_name" => $fullname,
+                "link" => BASE_URL . '/verify-account?auth=' . $uniqueCode . '&email=' . $email,
+                "link_text" => "Activate Now"
+            ];
+            $mailer->sendTemplate(
+                $email,
+                $subject,
+                $template,
+                $data
+            );
+        } catch (Exception $e) {
+            logError(join(" ", [$e->getMessage(), $e->getTraceAsString(), $e->getLine()]));
         }
     }
 }

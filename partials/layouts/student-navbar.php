@@ -44,13 +44,16 @@ $currentPath = getCurrentPath($_SERVER);
                             <?php if (!empty($inAppNotifications['notifications'])): ?>
                                 <?php foreach ($inAppNotifications['notifications'] as $notif): ?>
                                     <li class="hover:bg-gray-50">
-                                        <a href="<?= BASE_URL . htmlspecialchars($notif->link) ?>"
+                                        <a href="<?= BASE_URL . htmlspecialchars($notif->link) ?>?notif=<?= $notif->id ?>"
                                             class="block px-4 py-2 text-sm text-gray-700 <?= $notif->is_read === 0 ? "font-black" : "font-normal" ?>">
                                             <div class="flex">
                                                 <?= htmlspecialchars($notif->title) ?>
-                                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                                <?php if ($notif->is_read === 0): ?>
+                                                    <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                                <?php endif ?>
                                             </div>
-                                            <div class="text-xs text-gray-500"><?= htmlspecialchars($notif->message) ?></div>
+                                            <div class="text-sm text-gray-500"><?= htmlspecialchars($notif->message) ?></div>
+                                            <small class="block w-full border-b"><?= convertTZ($notif->created_at, 'M d, Y h:i A') ?></small>
                                         </a>
                                     </li>
                                 <?php endforeach; ?>
