@@ -10,6 +10,10 @@ if ($status === "Pending") {
 } else if ($status === "Approved") {
     $alertColor = "bg-green-200 text-green-800";
     $message = "Congratulations! Your scholarship application has been approved. You may now proceed with the next steps and look forward to receiving further instructions from your campus administrator.";
+    if ($applicationDetail->due_for_renewal === 1) {
+        $alertColor = "bg-yellow-500/50 text-neutral-800";
+        $message = "Your scholarship has reached its renewal period. To ensure that you can continue receiving the benefits and support provided by this scholarship, please complete and submit your renewal application at the soonest possible time. This will help us verify your eligibility and avoid any interruption in your scholarship coverage.";
+    }
 } else {
     $alertColor = "bg-primary/10 text-primary";
     $message = "We regret to inform you that your scholarship application has been declined. While this opportunity may not be available, we encourage you to explore other scholarships that may suit your qualifications and goals.";
@@ -123,9 +127,16 @@ if ($status === "Pending") {
                                 </div>
                             </div>
                             <div class="pt-4 border-t">
-                                <div class="max-w-7xl mx-auto mb-4 p-4 rounded-md <?= $alertColor ?>">
-                                    <?= ($status === 'Rejected' ? (!empty($applicationDetail->rejection_remarks) ? "Reason: {$applicationDetail->rejection_remarks}" : "Reason: None given") : $status) ?>
-                                </div>
+                                <?php if ($applicationDetail->status === 'Approved' && $applicationDetail->due_for_renewal === 1): ?>
+                                    <a href="<?= BASE_URL ?>/scholarships/<?= $applicationDetail->id ?>/apply?renew=1" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-yellow-500 hover:bg-yellow-600 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
+                                        <i class="fi fi-rr-refresh pt-1 text-sm"></i>
+                                        Renew Application
+                                    </a>
+                                <?php else: ?>
+                                    <div class="max-w-7xl mx-auto mb-4 p-4 rounded-md <?= $alertColor ?>">
+                                        <?= ($status === 'Rejected' ? (!empty($applicationDetail->rejection_remarks) ? "Reason: {$applicationDetail->rejection_remarks}" : "Reason: None given") : $status) ?>
+                                    </div>
+                                <?php endif ?>
                             </div>
                         </div>
                     </div>

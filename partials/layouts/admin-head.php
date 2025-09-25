@@ -18,6 +18,7 @@
     <link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet" type="text/css">
     </link>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="<?= BASE_URL ?>/assets/vendor/datatables/datatables.min.css" rel="stylesheet" type="text/css">
     <link href="<?= BASE_URL ?>/assets/vendor/gridjs/gridjs.mermaid.css" rel="stylesheet" type="text/css">
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-thin-rounded/css/uicons-thin-rounded.css'>

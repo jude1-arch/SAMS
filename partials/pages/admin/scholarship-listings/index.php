@@ -1,5 +1,5 @@
-<div class="h-auto">
-    <div id="tbl-scholarship-listings"></div>
+<div class="h-auto border rounded p-3 bg-white shadow-sm">
+    <table id="tbl-scholarship-listings" class="table w-full"></table>
 </div>
 <?php
 if (session('user,role') === 'campus_admin') {

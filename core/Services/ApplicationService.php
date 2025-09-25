@@ -43,7 +43,8 @@ class ApplicationService
         $scholarship_id,
         $school_year_id,
         $requirements,
-        $campusId
+        $campusId,
+        $isRenewal
     ) {
         $applicationRepo = $this->applicationRepo;
         $hasPendingApplication = $applicationRepo->existsByStudentIdNoAndIsPending($student_id_no);
@@ -76,7 +77,8 @@ class ApplicationService
             $student_program,
             $scholarship_id,
             $school_year_id,
-            $requirements
+            $requirements,
+            $isRenewal
         );
         $studentFullname = join(" ", array_filter(session('user,profile')));
         $this->sendNewInAppNotificationToAdmin($campusId, $studentFullname);

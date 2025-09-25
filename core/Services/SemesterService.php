@@ -86,7 +86,7 @@ class SemesterService
         $userRepo = new UserRepo();
         $userIds = $userRepo->getUserIdByRoleName('campus_admin');
         $inAppNotifTitle = "New Semester";
-        $inAppNotifMessage = "New Semester has been activated. Please check the the scholarship listings page to update the deadlines of for renewal scholarships.";
+        $inAppNotifMessage = "New Semester has been activated. Please check the scholarship listings page to update the deadlines of for renewal scholarships.";
         $inAppNotifLink = "/admin/master-files/scholarship-listings";
         foreach ($userIds as $uid) {
             $inAppNotifRepo->create($inAppNotifTitle, $inAppNotifMessage, $inAppNotifLink, $uid->id);
