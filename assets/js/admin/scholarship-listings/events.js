@@ -12,7 +12,6 @@ import {
   deactivateScholarship,
   getScholarshipDetails,
 } from "./api.js";
-import { scholarshipGrid } from "./datatable.js";
 import {
   addRequirementButton,
   addScholarshipForm,
@@ -117,7 +116,7 @@ export const bindScholarshipEvents = () => {
         showAlert({
           text: data.message,
         });
-        scholarshipGrid.forceRender();
+        // scholarshipGrid.forceRender();
       },
     });
   };
@@ -133,7 +132,7 @@ export const bindScholarshipEvents = () => {
         showAlert({
           text: data.message,
         });
-        scholarshipGrid.forceRender();
+        // scholarshipGrid.forceRender();
       },
     });
   };

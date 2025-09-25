@@ -15,16 +15,9 @@ class ScholarshipService
         $this->scholarshipRepo = new ScholarshipRepo();
     }
 
-    public function getScholarships(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
+    public function getScholarships(array $request)
     {
-        $offset = $page * $limit;
-        $semesters = $this->scholarshipRepo->findAll($limit, $offset, $search, $sortColumn, $sortOrder);
-        $total = $this->scholarshipRepo->count($search);
-
-        return [
-            "data" => $semesters,
-            "total" => $total
-        ];
+        return $this->scholarshipRepo->findAll($request);
     }
 
     public function getScholarshipById(int $id)

@@ -79,8 +79,9 @@ class ScholarshipController
         $indigenousAffilationRepo = new IndigenousAffiliationRepo();
         $parentMonthlyIncomeRepo = new ParentMonthlyIncomeRepo();
         $siblingOrderRepo = new SiblingOrderRepo();
+        $isActive = isset($_GET['renew']) && $_GET['renew'] == 1 ? true : false;
 
-        $scholarshipDetail = $scholarshipRepo->studentVFindOneById($id);
+        $scholarshipDetail = $scholarshipRepo->studentVFindOneById($id, $isActive);
         $studentProfile = $studentRepo->findProfileByUsername(session('user,username'));
         $civilStatuses = $civilStatusRepo->findAll();
         $religions = $religionRepo->findAll();
@@ -115,6 +116,7 @@ class ScholarshipController
         $address = trim($_POST['address'] ?? "");
         $yearLevel = trim($_POST['year-level'] ?? "");
         $currentStep = trim($_POST['current-step'] ?? "");
+        $isRenewal = isset($_POST['isRenewal']) && $_POST['isRenewal'] == 1 ? 1 : 0;
         $requirements = $_FILES['requirements'];
         $fieldErrors = [];
         if ($currentStep == 0) {
@@ -237,7 +239,8 @@ class ScholarshipController
                 $id,
                 $activeSemId,
                 $requirements,
-                $this->campusId
+                $this->campusId,
+                $isRenewal
             );
             echo json_encode([
                 "success" => true,

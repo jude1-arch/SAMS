@@ -7,7 +7,11 @@ $activeTab = $_GET['tab'] ?? 'tab1';
         <div class="mb-8">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between relative">
                 <aside class="sticky top-24">
-                    <p class="text-sm text-muted-foreground sm:text-base">Applying for</p>
+                    <?php if (isset($_GET['renew']) && $_GET['renew'] == 1): ?>
+                        <div class="inline-block mb-2 rounded-full bg-yellow-500/20 text-yellow-800 px-3 py-1 text-sm font-medium">Renewing Application for</div>
+                    <?php else: ?>
+                        <p class="text-sm text-muted-foreground sm:text-base">Applying for</p>
+                    <?php endif; ?>
                     <h1 class="mb-2 text-2xl font-bold sm:text-3xl"><?= $scholarshipDetail->name ?></h1>
                     <button class="underline mt-2">View scholarship details</button>
                 </aside>

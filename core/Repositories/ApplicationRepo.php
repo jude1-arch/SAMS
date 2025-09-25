@@ -30,7 +30,8 @@ class ApplicationRepo extends Database
         $student_program,
         $scholarship_id,
         $school_year_id,
-        $requirements
+        $requirements,
+        $isRenewal = 0
     ) {
         $db = $this->db();
         try {
@@ -56,7 +57,8 @@ class ApplicationRepo extends Database
                                         student_department,
                                         student_program,
                                         scholarship_id,
-                                        school_year_id
+                                        school_year_id,
+                                        is_renewal
                                     )
                                     VALUES
                                     (
@@ -80,7 +82,8 @@ class ApplicationRepo extends Database
                                         :student_department,
                                         :student_program,
                                         :scholarship_id,
-                                        :school_year_id
+                                        :school_year_id,
+                                        :isRenewal
                                     )";
 
             $applicationStmt = $db->prepare($applicationSql);
@@ -105,6 +108,7 @@ class ApplicationRepo extends Database
             $applicationStmt->bindValue(":student_program", $student_program);
             $applicationStmt->bindValue(":scholarship_id", $scholarship_id);
             $applicationStmt->bindValue(":school_year_id", $school_year_id);
+            $applicationStmt->bindValue(":isRenewal", $isRenewal);
             $applicationStmt->execute();
             $applicationId = $db->lastInsertId();
 
@@ -199,7 +203,19 @@ class ApplicationRepo extends Database
                                 b.offer_type,
                                 b.deadline,
                                 b.display_image_path,
-                                a.status
+                                a.status,
+                                CASE
+                                    WHEN b.is_renewable = 1
+                                        AND a.status = 'approved'
+                                        AND NOT EXISTS (
+                                            SELECT 1
+                                            FROM previous_scholarship_ids psi
+                                            WHERE psi.current_id = b.id
+                                            AND psi.application_id = a.id
+                                        )
+                                    THEN 1
+                                    ELSE 0
+                                END AS due_for_renewal
                             FROM applications a
                             JOIN scholarships b ON b.id = a.scholarship_id
                             WHERE a.student_id_no = :studentIdNo
@@ -239,7 +255,19 @@ class ApplicationRepo extends Database
                     a.semester_id,
                     c.semester,
                     c.start_year,
-                    c.end_year
+                    c.end_year,
+                    CASE
+                        WHEN a.is_renewable = 1
+                            AND b.status = 'approved'
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM previous_scholarship_ids psi
+                                WHERE psi.current_id = a.id
+                                AND psi.application_id = b.id
+                            )
+                        THEN 1
+                        ELSE 0
+                    END AS due_for_renewal
                 FROM scholarships a
                 JOIN applications b ON b.scholarship_id = a.id
                 JOIN semesters c ON c.id = a.semester_id

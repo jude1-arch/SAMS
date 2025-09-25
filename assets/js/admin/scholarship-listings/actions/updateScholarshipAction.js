@@ -1,7 +1,6 @@
 import { showAlert } from "../../../utils/alert.js";
 import { resetErrDisplay } from "../../../utils/form.js";
 import { updateScholarship } from "../api.js";
-import { scholarshipGrid } from "../datatable.js";
 import { csrfField } from "../variables.js";
 import { setFormState } from "./setFormState.js";
 
@@ -31,7 +30,7 @@ export const updateScholarshipAction = async ({ target, id }) => {
     showAlert({
       text: data.message,
     });
-    scholarshipGrid.forceRender();
+    // scholarshipGrid.forceRender();
   }
   setFormState();
 };

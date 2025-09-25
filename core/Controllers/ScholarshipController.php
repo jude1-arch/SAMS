@@ -59,14 +59,9 @@ class ScholarshipController
             ]);
             exit;
         }
-        $page = isset($_GET['page']) ? (int)$_GET['page'] : 0;
-        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
-        $search = $_GET['search'] ?? '';
-        $sortColumn = $_GET['sortColumn'] ?? 'id';
-        $sortOrder = $_GET['sortOrder'] ?? 'desc';
 
         $scholarshipService = new ScholarshipService();
-        $data = $scholarshipService->getScholarships($page, $limit, $search, $sortColumn, $sortOrder);
+        $data = $scholarshipService->getScholarships($_GET);
 
         header('Content-Type: application/json');
         echo json_encode($data);
@@ -141,8 +136,8 @@ class ScholarshipController
         $amount = $data['e-amount'] ?? 0;
         $sponsor = trim($data['e-sponsor'] ?? "");
         $type = trim($data['e-type'] ?? "");
-        $isRenewable = $data['e-is-renewable'] ?? 0;
-        $isExclusive = $data['e-is-exclusive'] ?? 0;
+        $isRenewable = isset($data['e-is-renewable']) ? 1 : 0;
+        $isExclusive = isset($data['e-is-exclusive']) ? 1 : 0;
         $offerType = trim($data['e-offer-type'] ?? "");
         $campusId = $this->campusId;
         $requirements = json_decode($data['e-requirements']) ?? [];

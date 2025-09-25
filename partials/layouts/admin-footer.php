@@ -2,6 +2,7 @@
 <script src="<?= BASE_URL ?>/assets/vendor/gridjs/gridjs.umd.js" type="module"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
 
+<script src="<?= BASE_URL ?>/assets/vendor/datatables/datatables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     const baseUrl = "<?= BASE_URL ?>"

@@ -63,7 +63,9 @@ if ($applicationsCount === 0) {
                             <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
                             <?php
                             $pillColor = "bg-secondary";
-                            if ($app->status === 'Approved') {
+                            if ($app->due_for_renewal === 1 && $app->status === 'Approved') {
+                                $pillColor = 'bg-yellow-500 text-white';
+                            } else if ($app->status === 'Approved') {
                                 $pillColor = 'bg-green-600 text-white';
                             } else if ($app->status === 'Rejected') {
                                 $pillColor = 'bg-primary text-white';
@@ -71,7 +73,7 @@ if ($applicationsCount === 0) {
                             ?>
                             <div class="absolute left-2 top-2">
                                 <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $pillColor ?>">
-                                    <?= $app->status ?>
+                                    <?= $app->status ?><?= $app->due_for_renewal === 1 ? ' - Due for Renewal' : '' ?>
                                 </div>
                             </div>
                         </div>
