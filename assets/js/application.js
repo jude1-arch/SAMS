@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const applyScholarshipForm = document.getElementById(
     "apply-scholarship-form"
   );
+
   let currentStep = 0;
 
   const showStep = (step) => {

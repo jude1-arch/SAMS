@@ -40,7 +40,7 @@ class ScholarshipController
         Renderer::view("scholarships/index", [
             "title" => $title,
             "scholarships" => $scholarships
-        ], 'student-layout', ['scroll']);
+        ], 'student-layout', ['student/scholarships', 'scroll']);
     }
 
 

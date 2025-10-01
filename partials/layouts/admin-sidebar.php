@@ -80,13 +80,15 @@ $currentPath = getCurrentPath($_SERVER);
     </a>
 
     <p class="uppercase text-slate-500 p-4 font-semibold text-sm">User Management</p>
-    <a
-        href="<?= BASE_URL ?>/admin/user-management/campus-admin"
-        class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
-        <?= $currentPath === "/admin/user-management/campus-admin" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+    <?php if (session('user,role') === 'head_admin'): ?>
+        <a
+            href="<?= BASE_URL ?>/admin/user-management/campus-admins"
+            class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
+        <?= $currentPath === "/admin/user-management/campus-admins" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
     ">
-        <i class="fi fi-tr-user-shield pt-1"></i> Campus Admins
-    </a>
+            <i class="fi fi-tr-user-shield pt-1"></i> Campus Admins
+        </a>
+    <?php endif ?>
     <a
         href="<?= BASE_URL ?>/admin/user-management/students"
         class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300

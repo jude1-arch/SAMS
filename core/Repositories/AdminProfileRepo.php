@@ -15,4 +15,33 @@ class AdminProfileRepo extends Database
         $stmt->execute([":userId" => $userId]);
         return $stmt->fetch();
     }
+
+    public function existsByName(string $name)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(*) as count
+                            FROM admin_profile
+                            WHERE CONCAT(first_name, ' ', last_name) = :name");
+        $stmt->bindParam(":name", $name, PDO::PARAM_STR);
+        $stmt->execute();
+        $result = $stmt->fetch();
+        return $result && $result->count > 0;
+    }
+
+    public function create(array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("INSERT INTO admin_profile
+                                (first_name, middle_name, last_name, user_id)
+                            VALUES
+                                (:firstName, :middleName, :lastName, :userId)");
+        $stmt->bindParam(":firstName", $data['firstName'], PDO::PARAM_STR);
+        $stmt->bindParam(":middleName", $data['middleName'], PDO::PARAM_STR);
+        $stmt->bindParam(":lastName", $data['lastName'], PDO::PARAM_STR);
+        $stmt->bindParam(":userId", $data['userId'], PDO::PARAM_INT);
+        $stmt->execute();
+
+        return (int)$db->lastInsertId();
+    }
 }

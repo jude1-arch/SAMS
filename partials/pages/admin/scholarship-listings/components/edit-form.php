@@ -18,11 +18,13 @@ partials('drawers/right-side-drawer', ['drawerId' => 'editScholarship', "width" 
             <span id="e-type-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-1/2 px-2 flex flex-col gap-1">
-            <label for="e-offer-type" class="text-neutral-700 font-bold">Offer Type</label>
+            <label for="e-offer-type" class="text-neutral-700 font-bold">Funding</label>
             <select name="e-offer-type" id="e-offer-type" class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-full bg-white" value="">
-                <option value="" disabled selected>-- Select Offer Type --</option>
-                <option value="Private">Private</option>
-                <option value="Public">Public</option>
+                <option value="" disabled selected>-- Select Funding --</option>
+                <option value="Inhouse">Inhouse</option>
+                <option value="Local-Government">Local-Government</option>
+                <option value="Local-Private">Local-Private</option>
+                <option value="International">International</option>
             </select>
             <span id="e-offer-type-err" class="text-red-600"></span>
         </div>

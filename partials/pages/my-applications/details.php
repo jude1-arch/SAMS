@@ -18,10 +18,11 @@ if ($status === "Pending") {
     $alertColor = "bg-primary/10 text-primary";
     $message = "We regret to inform you that your scholarship application has been declined. While this opportunity may not be available, we encourage you to explore other scholarships that may suit your qualifications and goals.";
 }
+$previousAyIndicator = $applicationDetail->is_past_ay == 1 && $applicationDetail->due_for_renewal == 0 ? 'opacity-50 sepia' : '';
 ?>
 <div class="-z-50 mx-auto">
     <div class="mx-auto" style="min-height: calc(100vh - 435px);">
-        <div class="hero-section relative h-80 sm:h-72 md:h-80 bg-gradient-radiant">
+        <div class="hero-section relative h-80 sm:h-72 md:h-80 bg-gradient-radiant <?= $previousAyIndicator ?>">
             <img src="<?= BASE_URL . $applicationDetail->display_image_path ?>" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg';" class="absolute w-full h-full object-cover object-center opacity-50" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg'">
         </div>
         <div class="container mx-auto px-4 py-8 sm:py-12 max-w-7xl">
@@ -29,32 +30,60 @@ if ($status === "Pending") {
                 <div class="w-max mb-4 p-4 rounded-md <?= $alertColor ?>"><?= $message ?></div>
             </div>
             <div class="grid lg:grid-cols-3 gap-6 lg:gap-8">
-                <aside>
-                    <div class="sticky top-24 space-y-4 sm:space-y-6 order-first lg:order-last">
-                        <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
-                            <div class="p-6 pt-6">
-                                <h3 class="font-semibold mb-2">Quick Actions</h3>
-                                <div class="space-y-3">
-                                    <a href="<?= BASE_URL ?>/my-applications" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
-                                        <i class="fi fi-rr-task-checklist pt-1 text-sm"></i>
-                                        My Applications
-                                    </a>
-                                    <a href="<?= BASE_URL ?>/scholarships" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
-                                        <i class="fi fi-rr-rocket-lunch pt-1 text-sm"></i>
-                                        Explore Scholarships
-                                    </a>
-                                    <a href="<?= BASE_URL ?>/profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
-                                        <i class="fi fi-rr-user pt-1 text-sm"></i>
-                                        My Profile
-                                    </a>
+                <aside class="space-y-6">
+                    <aside>
+                        <div class="sticky top-24 space-y-4 sm:space-y-6 order-first lg:order-last">
+                            <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                                <div class="p-6 pt-6">
+                                    <h3 class="font-semibold mb-2">Quick Actions</h3>
+                                    <div class="space-y-3">
+                                        <a href="<?= BASE_URL ?>/my-applications" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
+                                            <i class="fi fi-rr-task-checklist pt-1 text-sm"></i>
+                                            My Applications
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/scholarships" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
+                                            <i class="fi fi-rr-rocket-lunch pt-1 text-sm"></i>
+                                            Explore Scholarships
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
+                                            <i class="fi fi-rr-user pt-1 text-sm"></i>
+                                            My Profile
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </aside>
+                    <?php if (!empty($previousApplications)) : ?>
+                        <aside>
+                            <div class="sticky top-24 space-y-4 sm:space-y-6 order-first lg:order-last">
+                                <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                                    <div class="p-6 pt-6">
+                                        <h3 class="font-semibold mb-2">Previous Applications of this Scholarship</h3>
+                                        <div class="space-y-3">
+                                            <?php foreach ($previousApplications as $prevApp) : ?>
+                                                <div class="p-3 border rounded-md">
+                                                    <div class="flex items-start justify-between">
+                                                        <div class="flex flex-col">
+                                                            <div class="font-medium"><?= date('F j, Y', strtotime($prevApp->created_at)) ?></div>
+                                                            <div class="text-sm text-muted-foreground"><?= $prevApp->ay ?></div>
+                                                        </div>
+                                                        <div class="text-sm font-semibold px-3 py-1 rounded-full <?= $prevApp->status === 'Approved' ? 'bg-green-100 text-green-800' : ($prevApp->status === 'Pending' ? 'bg-secondary/10 text-neutral-800' : 'bg-primary/10 text-primary') ?>">
+                                                            <?= $prevApp->status ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+                    <?php endif ?>
                 </aside>
                 <div class="lg:col-span-2 space-y-6 sm:space-y-8">
                     <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
-                        <div class="flex flex-col space-y-1.5 p-6">
+                        <div class="flex flex-col space-y-1.5 p-6 <?= $previousAyIndicator ?>">
                             <div class="flex items-start justify-between relative">
                                 <div class="flex flex-col">
                                     <div class="flex items-center gap-3">
@@ -68,20 +97,20 @@ if ($status === "Pending") {
                                         <span class="text-right block"><?= $applicationDetail->ay ?></span>
                                     </div>
                                 </div>
-                                <div class="absolute right-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $applicationDetail->is_renewal === 1 ? 'bg-secondary' : 'bg-sky-400' ?>">
+                                <div class="text-white absolute right-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $applicationDetail->is_renewal === 1 ? 'bg-blue-600' : 'bg-green-600' ?>">
                                     <?= $applicationDetail->is_renewal ? 'Renewal' : 'New Application' ?>
                                 </div>
                             </div>
                         </div>
                         <div class="p-6 pt-0 space-y-4">
-                            <div class="text-sm text-left text-neutral-500"><?= $applicationDetail->description ?></div>
-                            <div>
+                            <div class="text-sm text-left text-neutral-500 <?= $previousAyIndicator ?>"><?= $applicationDetail->description ?></div>
+                            <div class="<?= $previousAyIndicator ?>">
                                 <h3 class="font-semibold mb-2">Details</h3>
                                 <div class="prose prose-sm max-w-none dark:prose-invert text-muted-foreground prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-em:text-foreground prose-blockquote:text-muted-foreground prose-ol:text-muted-foreground prose-ul:text-muted-foreground prose-a:text-primary hover:prose-a:text-primary/80 prose-li:text-muted-foreground prose-code:text-muted-foreground prose-pre:bg-muted/50 prose-pre:text-muted-foreground text-sm">
                                     <p class="text-wrap text-justify"><?= $applicationDetail->details ?></p>
                                 </div>
                             </div>
-                            <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid gap-4 sm:grid-cols-2 <?= $previousAyIndicator ?>">
                                 <div class="rounded-lg border p-4">
                                     <div class="flex items-center gap-2 mb-2">
                                         <i class="fi fi-rr-loan text-primary/50 text-lg"></i>
@@ -105,7 +134,7 @@ if ($status === "Pending") {
                                     <p class="capitalize text-sm"><?= $offerType ?></p>
                                 </div>
                             </div>
-                            <div class="grid gap-4 sm:grid-cols-1">
+                            <div class="grid gap-4 sm:grid-cols-1 <?= $previousAyIndicator ?>">
                                 <div class="rounded-lg border p-4">
                                     <div class="flex items-center gap-2 mb-2">
                                         <i class="fi fi-rr-memo-circle-check text-primary/50 text-lg"></i>
@@ -118,7 +147,7 @@ if ($status === "Pending") {
                                     </ul>
                                 </div>
                             </div>
-                            <div class="rounded-lg bg-muted/50 p-4">
+                            <div class="rounded-lg bg-muted/50 p-4 <?= $previousAyIndicator ?>">
                                 <p class="text-sm text-muted-foreground mb-2">Sponsored By</p>
                                 <div class="flex items-center gap-3">
                                     <div>
@@ -128,11 +157,13 @@ if ($status === "Pending") {
                             </div>
                             <div class="pt-4 border-t">
                                 <?php if ($applicationDetail->status === 'Approved' && $applicationDetail->due_for_renewal === 1): ?>
+                                    <?php $_SESSION['renewal_application_id'] = $applicationDetail->application_id; ?>
                                     <a href="<?= BASE_URL ?>/scholarships/<?= $applicationDetail->id ?>/apply?renew=1" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-yellow-500 hover:bg-yellow-600 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full text-white">
                                         <i class="fi fi-rr-refresh pt-1 text-sm"></i>
                                         Renew Application
                                     </a>
                                 <?php else: ?>
+                                    <?php unset($_SESSION['renewal_application_id']); ?>
                                     <div class="max-w-7xl mx-auto mb-4 p-4 rounded-md <?= $alertColor ?>">
                                         <?= ($status === 'Rejected' ? (!empty($applicationDetail->rejection_remarks) ? "Reason: {$applicationDetail->rejection_remarks}" : "Reason: None given") : $status) ?>
                                     </div>

@@ -30,7 +30,7 @@ export const updateScholarshipAction = async ({ target, id }) => {
     showAlert({
       text: data.message,
     });
-    // scholarshipGrid.forceRender();
+    $("#tbl-scholarship-listings").DataTable().ajax.reload();
   }
   setFormState();
 };

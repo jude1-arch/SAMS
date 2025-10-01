@@ -85,6 +85,16 @@ class CampusRepo extends Database
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    public function getIdNamesForSelect()
+    {
+        $sql = "SELECT id, name FROM campuses 
+                ORDER BY name ASC";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function count(string $search): int
     {
         $sql = "SELECT COUNT(*) as total FROM campuses WHERE (name LIKE ? OR address LIKE ?) AND is_active = 1";

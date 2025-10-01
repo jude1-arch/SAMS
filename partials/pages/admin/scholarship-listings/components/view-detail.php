@@ -17,7 +17,7 @@ partials('drawers/right-side-drawer', ['drawerId' => 'viewScholarship', "width" 
         <div data-type="display-input" id="v-stype" class="bg-gray-200 h-[34px] w-full rounded py-1 px-2 flex items-center"></div>
     </div>
     <div class="mb-2 w-1/2 px-2">
-        <label>Offer Type</label>
+        <label>Funding</label>
         <div data-type="display-input" id="v-soffer" class="bg-gray-200 h-[34px] w-full rounded py-1 px-2 flex items-center"></div>
     </div>
     <div class="mb-2 w-full px-2">

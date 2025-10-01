@@ -140,7 +140,7 @@ export const initDataTable = () => {
         },
       },
       { title: "Sponsor", orderable: false },
-      { title: "Offer", orderable: false },
+      { title: "Funding", orderable: false },
       {
         title: "Status",
         orderable: false,
