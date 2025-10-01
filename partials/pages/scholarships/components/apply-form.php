@@ -265,6 +265,10 @@
         </div>
         <div class="flex justify-between">
             <input type="hidden" name="isRenewal" value="<?= isset($_GET['renew']) && $_GET['renew'] == 1 ? 1 : 0 ?>">
+            <?php if ((isset($_GET['renew']) && $_GET['renew'] == 0) || !isset($_GET['renew'])) {
+                unset($_SESSION['renewal_application_id']);
+            } ?>
+            <input type="hidden" name="newRenewalId" value="<?= $_SESSION['renewal_application_id'] ?? '' ?>">
             <button type="button" class="bg-gray-300 px-4 py-2 rounded prevBtn">Back</button>
             <button id="final-apply-button" type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Submit</button>
         </div>

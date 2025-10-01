@@ -106,6 +106,23 @@ class ApplicationRepo extends Database
             $applicationStmt->bindValue(":student_year_level", $student_year_level);
             $applicationStmt->bindValue(":student_department", $student_department);
             $applicationStmt->bindValue(":student_program", $student_program);
+            $existingInPreviousStmt = "SELECT MAX(current_id) as curid FROM previous_scholarship_ids WHERE previous_id = :scholarship_id LIMIT 1";
+            $existingInPrevious = $db->prepare($existingInPreviousStmt);
+            $existingInPrevious->bindValue(":scholarship_id", $scholarship_id);
+            $existingInPrevious->execute();
+            $res = $existingInPrevious->fetch();
+            if ($res && isset($res->curid) && !empty($res->curid) && $isRenewal == 1) {
+                $scholarship_id = $res->curid;
+                if (!$_SESSION['renewal_application_id']) {
+                    throw new Exception("Renewal application ID is missing in session.");
+                }
+                $insertPreviousSql = "INSERT INTO renewed_application_ids (application_id, student_id_no) VALUES (:application_id, :student_id_no)";
+                $insertPreviousStmt = $db->prepare($insertPreviousSql);
+                $insertPreviousStmt->bindValue(":application_id", $_SESSION['renewal_application_id']);
+                $insertPreviousStmt->bindValue(":student_id_no", $student_id_no);
+                $insertPreviousStmt->execute();
+                unset($_SESSION['renewal_application_id']);
+            }
             $applicationStmt->bindValue(":scholarship_id", $scholarship_id);
             $applicationStmt->bindValue(":school_year_id", $school_year_id);
             $applicationStmt->bindValue(":isRenewal", $isRenewal);
@@ -204,6 +221,7 @@ class ApplicationRepo extends Database
                                 b.deadline,
                                 b.display_image_path,
                                 a.status,
+                                a.is_renewal,
                                 CASE
                                     WHEN b.is_renewable = 1
                                         AND a.status = 'approved'
@@ -213,12 +231,40 @@ class ApplicationRepo extends Database
                                             WHERE psi.current_id = b.id
                                             AND psi.application_id = a.id
                                         )
+                                        AND b.semester_id != (
+                                            SELECT ss.id
+                                            FROM semesters ss
+                                            WHERE ss.is_active = 1
+                                            LIMIT 1
+                                        )
                                     THEN 1
                                     ELSE 0
-                                END AS due_for_renewal
+                                END AS due_for_renewal,
+                                IF(a.school_year_id != (
+                                            SELECT ss.id
+                                            FROM semesters ss
+                                            WHERE ss.is_active = 1
+                                            LIMIT 1
+                                        ), 1, 0) AS is_past_ay,
+                                b.id AS scholarship_id
                             FROM applications a
                             JOIN scholarships b ON b.id = a.scholarship_id
                             WHERE a.student_id_no = :studentIdNo
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM renewed_application_ids rai
+                                WHERE rai.application_id = a.id
+                            )
+                            -- AND b.id NOT IN (
+                            --     SELECT
+                            --         a2.id
+                            --     FROM
+                            --         previous_scholarship_ids psi
+                            --     JOIN scholarships a2 ON a2.id = psi.current_id
+                            --     WHERE
+                            --         psi.application_id = a.id AND
+                            --         a2.deadline IS NOT NULL
+                            -- )
                             ORDER BY a.created_at DESC");
         $stmt->bindValue(":studentIdNo", $studentIdNo);
         $stmt->execute();
@@ -265,9 +311,22 @@ class ApplicationRepo extends Database
                                 WHERE psi.current_id = a.id
                                 AND psi.application_id = b.id
                             )
+                            AND a.semester_id != (
+                                SELECT ss.id
+                                FROM semesters ss
+                                WHERE ss.is_active = 1
+                                LIMIT 1
+                            )
                         THEN 1
                         ELSE 0
-                    END AS due_for_renewal
+                    END AS due_for_renewal,
+                    b.id AS application_id,
+                    IF(b.school_year_id != (
+                            SELECT ss.id
+                            FROM semesters ss
+                            WHERE ss.is_active = 1
+                            LIMIT 1
+                        ), 1, 0) AS is_past_ay
                 FROM scholarships a
                 JOIN applications b ON b.scholarship_id = a.id
                 JOIN semesters c ON c.id = a.semester_id
@@ -280,6 +339,42 @@ class ApplicationRepo extends Database
         $stmt->bindValue(":id", $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetch();
+    }
+
+    public function findRequirementsByScholarshipId(int $scholarshipId)
+    {
+        $sql = "SELECT
+                    e.id,
+                    e.name
+                FROM scholarship_requirements d
+                JOIN requirement_types e ON e.id = d.requirement_type_id
+                WHERE d.scholarship_id = :scholarshipId";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(":scholarshipId", $scholarshipId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function findAllPreviousApplicationByApplicationId(int $applicationId)
+    {
+        $sql = "SELECT
+                    a.id,
+                    a.status,
+                    IF(a.is_renewal = 1, 'Renewal', 'New Application') application_type,
+                    CONCAT(c.semester, ' semester, Academic Year ', c.start_year, '-', c.end_year) ay,
+                    a.created_at
+                FROM applications a
+                JOIN scholarships b ON b.id = a.scholarship_id
+                JOIN semesters c ON c.id = b.semester_id
+                JOIN previous_scholarship_ids psi ON psi.application_id = a.id
+                WHERE psi.previous_id = :applicationId
+                ORDER BY a.created_at DESC";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(":applicationId", $applicationId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
     public function findOneById(int $id)

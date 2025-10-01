@@ -35,7 +35,7 @@ class MyApplicationController
         Renderer::view("my-applications/index", [
             "title" => $title,
             "myApplications" => $applications
-        ], 'student-layout', ['scroll']);
+        ], 'student-layout', ['student/my-applications', 'scroll']);
     }
 
 
@@ -60,10 +60,12 @@ class MyApplicationController
         }
         $semesterRepo = new SemesterRepo();
         $activeAYSem = $semesterRepo->getActive();
+        $previousApplications = $applicationRepo->findAllPreviousApplicationByApplicationId($id);
         Renderer::view("my-applications/details", [
             "title" => $title,
             "applicationDetail" => $applicationDetail,
-            'activeAYSem' => $activeAYSem
+            'activeAYSem' => $activeAYSem,
+            'previousApplications' => $previousApplications
         ], 'student-layout', ['scroll']);
     }
 }

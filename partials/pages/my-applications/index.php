@@ -20,23 +20,27 @@ if ($applicationsCount === 0) {
         <?php if ($applicationsCount > 0): ?>
             <div class="mb-6 space-y-4">
                 <div class="hidden items-center justify-center gap-6 lg:flex">
-                    <div class="flex items-center gap-2"><span class="text-sm font-medium text-muted-foreground">Offer Type:</span>
-                        <div class="flex gap-1">
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none">
+                    <div class="flex items-center gap-2"><span class="text-sm font-medium text-muted-foreground">Funding:</span>
+                        <div class="flex gap-1" id="filter-funding">
+                            <button data-val="all" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none hover:text-white">
                                 All</button>
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
-                                Public</button>
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
-                                Private</button>
+                            <button data-val="inhouse" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                                Inhouse</button>
+                            <button data-val="local-government" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                                Local-Government</button>
+                            <button data-val="local-private" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                                Local-Private</button>
+                            <button data-val="international" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                                International</button>
                         </div>
                     </div>
                     <div class="flex items-center gap-2"><span class="text-sm font-medium text-muted-foreground">Category:</span>
-                        <div class="flex gap-1">
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none">
+                        <div class="flex gap-1" id="filter-category">
+                            <button data-val="all" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none hover:text-white">
                                 All</button>
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                            <button data-val="academic" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
                                 Academic</button>
-                            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
+                            <button data-val="non-academic" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
                                 Non-Academic</button>
                         </div>
                     </div>
@@ -56,7 +60,7 @@ if ($applicationsCount === 0) {
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             <?php foreach ($myApplications as $app): ?>
-                <a href="<?= BASE_URL ?>/my-applications/<?= $app->id ?>" class="block h-full">
+                <a data-category="<?= str_replace(' ', '-', strtolower($app->type)) ?>" data-funding="<?= str_replace(' ', '-', strtolower($app->offer_type)) ?>" href="<?= BASE_URL ?>/my-applications/<?= $app->id ?>" class="block h-full <?= $app->is_past_ay == 1 && $app->due_for_renewal == 0 ? 'opacity-50 sepia' : '' ?>">
                     <div class="rounded-lg border text-card-foreground shadow-sm group relative flex h-full flex-col overflow-hidden border-border/50 bg-card transition-all duration-300 cursor-pointer hover:scale-[1.02] hover:border-primary/30 hover:shadow-lg">
                         <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-muted to-muted/50">
                             <img src="<?= BASE_URL . $app->display_image_path ?>" onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/jpg-csu-andrews-infront-campus.jpg';" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
@@ -75,6 +79,21 @@ if ($applicationsCount === 0) {
                                 <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $pillColor ?>">
                                     <?= $app->status ?><?= $app->due_for_renewal === 1 ? ' - Due for Renewal' : '' ?>
                                 </div>
+                            </div>
+                            <div>
+                                <?php if ($app->is_renewal): ?>
+                                    <div class="absolute right-2 bottom-2">
+                                        <div class="inline-flex items-center rounded border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md bg-blue-600 text-white">
+                                            Renewal Application
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="absolute right-2 bottom-2">
+                                        <div class="inline-flex items-center rounded border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md bg-green-600 text-white">
+                                            New Application
+                                        </div>
+                                    </div>
+                                <?php endif ?>
                             </div>
                         </div>
                         <div class="flex flex-1 flex-col space-y-3 p-4">

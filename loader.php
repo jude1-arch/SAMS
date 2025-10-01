@@ -3,6 +3,7 @@
 use Core\Controllers\ApplicationController;
 use Core\Controllers\AuthController;
 use Core\Controllers\BeneficiaryController;
+use Core\Controllers\CampusAdminController;
 use Core\Controllers\CampusController;
 use Core\Controllers\CsrfController;
 use Core\Controllers\DashboardController;
@@ -40,6 +41,8 @@ $router->get("/admin/master-files/scholarship-listings", [ScholarshipController:
 $router->get("/admin/scholarship-management/applications", [ApplicationController::class, 'index']);
 $router->get("/admin/scholarship-management/beneficiaries", [BeneficiaryController::class, 'index']);
 $router->get("/admin/scholarship-management/rejected", [RejectedController::class, 'index']);
+$router->get("/admin/user-management/campus-admins", [CampusAdminController::class, 'index']);
+
 // API Admin routes
 // Campuses
 $router->get("/api/admin/campuses", [CampusController::class, 'getCampuses']);
@@ -83,6 +86,13 @@ $router->get("/api/admin/beneficiaries/{id}", [BeneficiaryController::class, 'ge
 // Rejected Applications
 $router->get("/api/admin/rejected", [RejectedController::class, 'getRejectedApplications']);
 $router->get("/api/admin/rejected/{id}", [RejectedController::class, 'getRejectedDetail']);
+// Campus Admins
+$router->get("/api/admin/campus-admins", [CampusAdminController::class, 'getCampusAdmins']);
+$router->get("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'getCampusAdminById']);
+$router->post("/api/admin/campus-admins", [CampusAdminController::class, 'createCampusAdmin']);
+$router->put("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'updateCampusAdmin']);
+$router->delete("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'deleteCampusAdmin']);
+
 // Student Routes
 // Scholarships
 $router->get("/scholarships", [StudentScholarshipController::class, 'index']);
