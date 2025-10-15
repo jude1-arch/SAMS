@@ -605,4 +605,149 @@ class ApplicationRepo extends Database
         $stmt->execute();
         return $stmt->rowCount();
     }
+
+    public function getDashboardStats()
+    {
+        $isCampusAdmin = session('user,role') === 'campus_admin';
+        $campusId = session('user,campus_id') ?? null;
+        $db = $this->db();
+        $db->prepare("SET @current_semester_id = (SELECT id FROM semesters WHERE is_active = 1 LIMIT 1)")->execute();
+        if ($isCampusAdmin) {
+            $stmt = $db->prepare("SELECT
+                                (SELECT COUNT(id) FROM applications WHERE school_year_id = @current_semester_id AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId)) AS total_applications,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Approved' AND school_year_id = @current_semester_id AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId2)) AS approved_scholars,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Pending' AND school_year_id = @current_semester_id AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId3)) AS pending_applications,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Rejected' AND school_year_id = @current_semester_id AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId4)) AS rejected_applications
+                            ");
+            $stmt->bindValue(":campusId", $campusId);
+            $stmt->bindValue(":campusId2", $campusId);
+            $stmt->bindValue(":campusId3", $campusId);
+            $stmt->bindValue(":campusId4", $campusId);
+        } else {
+            $stmt = $db->prepare("SELECT
+                                (SELECT COUNT(id) FROM applications WHERE school_year_id = @current_semester_id) AS total_applications,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Approved' AND school_year_id = @current_semester_id) AS approved_scholars,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Pending' AND school_year_id = @current_semester_id) AS pending_applications,
+                                (SELECT COUNT(id) FROM applications WHERE status = 'Rejected' AND school_year_id = @current_semester_id) AS rejected_applications
+                            ");
+        }
+        $stmt->execute();
+        $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $stats;
+    }
+
+    public function getTotalApprovedScholarsByCampusId(int $campusId, int $semesterId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id_number,
+                                a.last_name,
+                                a.first_name,
+                                a.middle_name,
+                                a.sex,
+                                e.description program,
+                                b.student_year_level yearLevel,
+                                d.code department,
+                                c.name scholarship,
+                                c.`type` scholarshipType,
+                                c.offer_type funding
+                            FROM students_masterlist a
+                            JOIN applications b ON b.student_id_no = a.id_number
+                            JOIN scholarships c ON c.id = b.scholarship_id
+                            JOIN departments d ON d.id = a.department_id
+                            JOIN programs e ON e.id = a.program_id
+                            WHERE b.status = 'Approved' AND a.campus_id = :campusId AND b.school_year_id = :semesterId
+                            ORDER BY a.last_name, a.first_name, e.description, b.student_year_level, d.code");
+        $stmt->bindValue(":campusId", $campusId, PDO::PARAM_INT);
+        $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function getTotalApprovedScholars(int $semesterId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id_number,
+                                a.last_name,
+                                a.first_name,
+                                a.middle_name,
+                                a.sex,
+                                e.description program,
+                                b.student_year_level yearLevel,
+                                d.code department,
+                                c.name scholarship,
+                                c.`type` scholarshipType,
+                                c.offer_type funding,
+                                f.name campus
+                            FROM students_masterlist a
+                            JOIN applications b ON b.student_id_no = a.id_number
+                            JOIN scholarships c ON c.id = b.scholarship_id
+                            JOIN departments d ON d.id = a.department_id
+                            JOIN programs e ON e.id = a.program_id
+                            JOIN campuses f ON f.id = a.campus_id
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId
+                            ORDER BY f.name, a.last_name, a.first_name");
+        $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function getAllApprovedAcadScholars(int $semesterId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id_number,
+                                a.last_name,
+                                a.first_name,
+                                a.middle_name,
+                                a.sex,
+                                e.description program,
+                                b.student_year_level yearLevel,
+                                d.code department,
+                                c.name scholarship,
+                                c.`type` scholarshipType,
+                                c.offer_type funding,
+                                f.name campus
+                            FROM students_masterlist a
+                            JOIN applications b ON b.student_id_no = a.id_number
+                            JOIN scholarships c ON c.id = b.scholarship_id
+                            JOIN departments d ON d.id = a.department_id
+                            JOIN programs e ON e.id = a.program_id
+                            JOIN campuses f ON f.id = a.campus_id
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Academic'
+                            ORDER BY f.name, a.last_name, a.first_name");
+        $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+    public function getAllApprovedNonAcadScholars(int $semesterId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id_number,
+                                a.last_name,
+                                a.first_name,
+                                a.middle_name,
+                                a.sex,
+                                e.description program,
+                                b.student_year_level yearLevel,
+                                d.code department,
+                                c.name scholarship,
+                                c.`type` scholarshipType,
+                                c.offer_type funding,
+                                f.name campus
+                            FROM students_masterlist a
+                            JOIN applications b ON b.student_id_no = a.id_number
+                            JOIN scholarships c ON c.id = b.scholarship_id
+                            JOIN departments d ON d.id = a.department_id
+                            JOIN programs e ON e.id = a.program_id
+                            JOIN campuses f ON f.id = a.campus_id
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Non-Academic'
+                            ORDER BY f.name, a.last_name, a.first_name");
+        $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

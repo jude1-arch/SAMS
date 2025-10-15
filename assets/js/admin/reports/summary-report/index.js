@@ -1,0 +1,64 @@
+import { showAlert } from "../../../utils/alert.js";
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("summary-report-filter-form");
+  const summaryReportTable = document.getElementById("summary-report-table");
+  const academicPeriodSelect = document.getElementById("academic_period");
+
+  academicPeriodSelect.addEventListener("change", function () {
+    summaryReportTable.classList.add("hidden");
+    summaryReportTable.querySelector("tbody").innerHTML = "";
+    document.getElementById("export-button-container").classList.add("hidden");
+    const selectedOption =
+      academicPeriodSelect.options[academicPeriodSelect.selectedIndex];
+    const semester = selectedOption.innerText.split(" - ");
+    const ayHeader = document.getElementById("ay");
+    ayHeader.textContent = `${semester[1]} Semester - AY ${semester[0]}`;
+    if (academicPeriodSelect.value === "") {
+      ayHeader.textContent = "";
+    }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    showAlert({
+      icon: "loading",
+      text: "Generating report...",
+      showConfirmButton: false,
+      allowEscapeKey: false,
+      allowOutsideClick: false,
+    });
+    summaryReportTable.classList.add("hidden");
+    summaryReportTable.querySelector("tbody").innerHTML = "";
+    fetch(`${baseUrl}/api/admin/summary-report/${academicPeriodSelect.value}`, {
+      method: "GET",
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        const tbody = summaryReportTable.querySelector("tbody");
+        tbody.innerHTML = data.data;
+        summaryReportTable.classList.remove("hidden");
+        document
+          .getElementById("export-button-container")
+          .classList.remove("hidden");
+        Swal.close();
+      });
+  });
+
+  document
+    .getElementById("export-excel-form")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const paramString = new URLSearchParams(formData).toString();
+      const selectedAcademicPeriod = academicPeriodSelect.value;
+      if (selectedAcademicPeriod) {
+        window.location.href = `${baseUrl}/api/admin/download/summary-report/${selectedAcademicPeriod}?${paramString}`;
+      } else {
+        showAlert({
+          icon: "error",
+          title: "Error",
+          text: "Please select an academic period before exporting.",
+        });
+      }
+    });
+});

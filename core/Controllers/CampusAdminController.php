@@ -120,12 +120,101 @@ class CampusAdminController
         if ((new AdminAuthGuard())->isHeadAdmin() === false) {
             errorPage(403);
         }
+
+        $campusAdmin = (new \Core\Repositories\CampusAdminRepo())->findOneByUserId($id);
+        if (!$campusAdmin) {
+            http_response_code(404);
+            echo json_encode([
+                "success" => false,
+                "error" => "Campus admin not found",
+            ]);
+            exit;
+        }
+        echo json_encode([
+            "success" => true,
+            "data" => $campusAdmin,
+        ]);
     }
 
     public function updateCampusAdmin($id)
     {
         if ((new AdminAuthGuard())->isHeadAdmin() === false) {
             errorPage(403);
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (!$data) {
+            http_response_code(400);
+            echo json_encode([
+                "success" => false,
+                "error" => "Invalid request",
+            ]);
+            exit;
+        }
+        $firstName = trim($data['e-first-name'] ?? '');
+        $middleName = trim($data['e-middle-name'] ?? '');
+        $lastName = trim($data['e-last-name'] ?? '');
+        $campusId = (int)($data['e-campus'] ?? 0);
+        $username = trim($data['e-username'] ?? '');
+
+        $fieldErrors = [];
+        if (empty($firstName)) {
+            $fieldErrors['e-first-name-err'] = "First name is required";
+        }
+        if (empty($lastName)) {
+            $fieldErrors['e-last-name-err'] = "Last name is required";
+        }
+        if (empty($campusId) || $campusId <= 0) {
+            $fieldErrors['campus-err'] = "Campus is required";
+        }
+        if (empty($username)) {
+            $fieldErrors['e-username-err'] = "Username is required";
+        }
+
+        $userRepo = new \Core\Repositories\UserRepo();
+        if ($userRepo->existsByUsernameExclUserId($username, $id)) {
+            $fieldErrors['e-username-err'] = "Username is already taken";
+        }
+        $adminProfileRepo = new \Core\Repositories\AdminProfileRepo();
+        if ($adminProfileRepo->existsByNameExclUserId("$firstName $lastName", $id)) {
+            $fieldErrors['e-last-name-err'] = "A campus admin with the same name already exists";
+        }
+        if (count($fieldErrors) > 0) {
+            http_response_code(422);
+            echo json_encode([
+                "success" => false,
+                "error" => "Validation error. Please check your form and try again",
+                "field_errors" => $fieldErrors,
+            ]);
+            exit;
+        }
+        $db = new \Core\Database();
+        $pdo = $db->db();
+        $pdo->beginTransaction();
+        try {
+            $userRepo->updateByUserId([
+                "username" => $username,
+                "campusId" => $campusId,
+            ], $id);
+            $adminProfileRepo->updateByUserId($id, [
+                "firstName" => $firstName,
+                "middleName" => $middleName,
+                "lastName" => $lastName,
+            ]);
+            $pdo->commit();
+            echo json_encode([
+                "success" => true,
+                "message" => "Campus admin updated successfully",
+            ]);
+            exit;
+        } catch (\Exception $e) {
+            $pdo->rollBack();
+            http_response_code(500);
+            echo json_encode([
+                "success" => false,
+                "error" => "An error occurred while updating the campus admin. Please try again.",
+            ]);
+            exit;
         }
     }
 
@@ -134,5 +223,96 @@ class CampusAdminController
         if ((new AdminAuthGuard())->isHeadAdmin() === false) {
             errorPage(403);
         }
+
+        $campusAdminRepo = new \Core\Repositories\CampusAdminRepo();
+        $campusAdmin = $campusAdminRepo->findOneByUserId($id);
+        if (!$campusAdmin) {
+            http_response_code(404);
+            echo json_encode([
+                "success" => false,
+                "error" => "Campus admin not found",
+            ]);
+            exit;
+        }
+        $userRepo = new \Core\Repositories\UserRepo();
+        $userRepo->deleteByUserId($id);
+        echo json_encode([
+            "success" => true,
+            "message" => "Campus admin deleted successfully",
+        ]);
+    }
+
+    public function resetCampusAdminPassword($id)
+    {
+        if ((new AdminAuthGuard())->isHeadAdmin() === false) {
+            errorPage(403);
+        }
+
+        $campusAdminRepo = new \Core\Repositories\CampusAdminRepo();
+        $campusAdmin = $campusAdminRepo->findOneByUserId($id);
+        if (!$campusAdmin) {
+            http_response_code(404);
+            echo json_encode([
+                "success" => false,
+                "error" => "Campus admin not found",
+            ]);
+            exit;
+        }
+        $newPassword = DEFAULT_CAMPUS_ADMIN_PASSWORD;
+        $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
+        $userRepo = new \Core\Repositories\UserRepo();
+        $userRepo->updatePasswordByUserId($id, $hashedPassword);
+        echo json_encode([
+            "success" => true,
+            "message" => "Password reset successfully to '" . $newPassword . "'",
+        ]);
+    }
+
+    public function deactivateCampusAdmin($id)
+    {
+        if ((new AdminAuthGuard())->isHeadAdmin() === false) {
+            errorPage(403);
+        }
+
+        $campusAdminRepo = new \Core\Repositories\CampusAdminRepo();
+        $campusAdmin = $campusAdminRepo->findOneByUserId($id);
+        if (!$campusAdmin) {
+            http_response_code(404);
+            echo json_encode([
+                "success" => false,
+                "error" => "Campus admin not found",
+            ]);
+            exit;
+        }
+        $userRepo = new \Core\Repositories\UserRepo();
+        $userRepo->deactivateByUserId($id);
+        echo json_encode([
+            "success" => true,
+            "message" => "Campus admin deactivated successfully",
+        ]);
+    }
+
+    public function activateCampusAdmin($id)
+    {
+        if ((new AdminAuthGuard())->isHeadAdmin() === false) {
+            errorPage(403);
+        }
+
+        $campusAdminRepo = new \Core\Repositories\CampusAdminRepo();
+        $campusAdmin = $campusAdminRepo->findOneByUserId($id);
+        if (!$campusAdmin) {
+            http_response_code(404);
+            echo json_encode([
+                "success" => false,
+                "error" => "Campus admin not found",
+            ]);
+            exit;
+        }
+        $userRepo = new \Core\Repositories\UserRepo();
+        $userRepo->activateByUserId($id);
+        echo json_encode([
+            "success" => true,
+            "message" => "Campus admin activated successfully",
+        ]);
     }
 }

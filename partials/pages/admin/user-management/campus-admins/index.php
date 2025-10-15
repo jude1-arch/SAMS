@@ -3,7 +3,7 @@
         <i class="fi fi-rr-add pt-1"></i>
         <span>Add New Campus Admin</span>
     </button>
-    <table id="tbl-campus-admins" class="table w-full"></table>
+    <table id="tbl-campus-admins" class="table w-full border display"></table>
 </div>
 <?php
 if (session('user,role') === 'head_admin') {

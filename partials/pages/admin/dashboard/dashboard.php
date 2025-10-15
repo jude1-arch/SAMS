@@ -5,25 +5,25 @@
             <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10"><i class="fi fi-tr-clip-file pt-2 text-2xl text-primary"></i></div>
             <h3 class="mb-2 text-lg font-semibold">Total Applications</h3>
             <p class="text-base text-slate-500">Applications received this semester</p>
-            <p class="text-5xl absolute top-6 right-6"><?= number_format(12000) ?></p>
+            <p class="text-5xl absolute top-6 right-6"><?= number_format($dashboardStats['total_applications']) ?></p>
         </div>
         <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg w-full">
             <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10"><i class="fi fi-tr-memo-circle-check pt-2 text-2xl text-primary"></i></div>
             <h3 class="mb-2 text-lg font-semibold">Approved Scholars</h3>
             <p class="text-base text-slate-500">Currently benefiting from scholarships</p>
-            <p class="text-5xl absolute top-6 right-6"><?= number_format(7000) ?></p>
+            <p class="text-5xl absolute top-6 right-6"><?= number_format($dashboardStats['approved_scholars']) ?></p>
         </div>
         <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg w-full lg:col-span-1 md:col-span-full">
             <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10"><i class="fi fi-tr-pending pt-2 text-2xl text-primary"></i></div>
             <h3 class="mb-2 text-lg font-semibold">Pending Applications</h3>
             <p class="text-base text-slate-500">Waiting for review</p>
-            <p class="text-5xl absolute top-6 right-6"><?= number_format(1000) ?></p>
+            <p class="text-5xl absolute top-6 right-6"><?= number_format($dashboardStats['pending_applications']) ?></p>
         </div>
         <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg w-full lg:col-span-1 md:col-span-full">
             <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10"><i class="fi fi-tr-user-forbidden-alt pt-2 text-2xl text-primary"></i></div>
             <h3 class="mb-2 text-lg font-semibold">Rejected Applications</h3>
             <p class="text-base text-slate-500">Did not meet requirements</p>
-            <p class="text-5xl absolute top-6 right-6"><?= number_format(4000) ?></p>
+            <p class="text-5xl absolute top-6 right-6"><?= number_format($dashboardStats['rejected_applications']) ?></p>
         </div>
     </div>
     <div class="mt-6 py-10 border-t flex flex-wrap">

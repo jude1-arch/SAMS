@@ -7,6 +7,7 @@ use Core\Middlewares\RateLimiter;
 use Core\Renderer;
 use Core\Repositories\AdminProfileRepo;
 use Core\Repositories\StudentRepo;
+use Core\Repositories\UserRepo;
 use Core\Services\AuthService;
 
 
@@ -150,5 +151,62 @@ class AuthController
             $redirectTo = BASE_URL;
         }
         header("Location: $redirectTo");
+    }
+
+    public function verifyAccount()
+    {
+        $guestGuard = new GuestAuthGuard();
+        if (!$guestGuard->check()) {
+            header("Location: " . (isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : BASE_URL));
+            exit;
+        }
+
+        $db = new \Core\Database();
+        $stmt = $db->db()->prepare("SELECT * FROM student_account_activations WHERE auth_code = :auth_code AND email = :email AND is_used = 0");
+        $stmt->execute([
+            "auth_code" => $_GET['auth'] ?? '',
+            "email" => $_GET['email'] ?? ''
+        ]);
+        $accountActivation = $stmt->fetch();
+
+        if (!$accountActivation) {
+            Renderer::view("auth/verify", [
+                "title" => "Verify Account",
+                "error" => "The verification link is invalid or has already been used.",
+            ], 'public-layout');
+            exit;
+        }
+        $pdo = new \Core\Database();
+        $db = $pdo->db();
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare("UPDATE student_account_activations SET is_used = 1 WHERE id = :id");
+            $stmt->execute([
+                ":id" => $accountActivation->id
+            ]);
+
+            $studentRepo = new StudentRepo();
+            $studentUserData = [
+                "username" => $accountActivation->username,
+                "password" => $accountActivation->password,
+                "email_verified_at" => date('Y-m-d H:i:s'),
+                "student_id" => $accountActivation->student_id,
+                "campus_id" => $accountActivation->campus_id
+            ];
+            $studentRepo->createUser($studentUserData);
+            $db->commit();
+            Renderer::view("auth/verify", [
+                "title" => "Verify Account",
+                "success" => "Your account has been successfully verified. You can now log in.",
+            ], 'public-layout');
+        } catch (\Exception $e) {
+            $db->rollBack();
+            error_log("Error verifying account: " . $e->getMessage());
+            Renderer::view("auth/verify", [
+                "title" => "Verify Account",
+                "error" => "An error occurred while verifying your account. Please try again later.",
+            ], 'public-layout');
+            exit;
+        }
     }
 }

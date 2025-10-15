@@ -7,9 +7,6 @@ use PDO;
 
 class UserRepo extends Database
 {
-
-    public function __construct() {}
-
     public function findOneByUsername(string $username)
     {
         $db = $this->db();
@@ -34,6 +31,20 @@ class UserRepo extends Database
                             FROM users
                             WHERE username = :username");
         $stmt->bindParam(":username", $username, PDO::PARAM_STR);
+        $stmt->execute();
+        $result = $stmt->fetch();
+        return $result && $result->count > 0;
+    }
+
+    public function existsByUsernameExclUserId(string $username, int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(*) as count
+                            FROM users
+                            WHERE username = :username AND id != :userId");
+        $stmt->bindParam(":username", $username, PDO::PARAM_STR);
+        $stmt->bindParam(":userId", $userId, PDO::PARAM_INT);
         $stmt->execute();
         $result = $stmt->fetch();
         return $result && $result->count > 0;
@@ -83,7 +94,7 @@ class UserRepo extends Database
 
         $limit = (int)($request['length'] ?? 10);
         $offset = (int)($request['start'] ?? 0);
-        $search = $request['search']['value'] ?? '';
+        $search = $request['search'] ?? '';
         $orderColumnIndex = (int)($request['order'][0]['column'] ?? 1);
         $sortColumn = $columns[$orderColumnIndex] ?? 'a.id';
         $sortOrder = strtolower($request['order'][0]['dir'] ?? 'asc') === 'desc' ? 'DESC' : 'ASC';
@@ -213,5 +224,51 @@ SQL;
                 4 => array_map(fn($campus) => ["label" => $campus->name, "value" => $campus->id], (new CampusRepo())->getIdNamesForSelect()),
             ]
         ];
+    }
+
+    public function updateByUserId(array $data, int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET
+            username = :username,
+            campus_id = :campus_id
+            WHERE id = :user_id");
+        $stmt->bindParam(":username", $data['username'], PDO::PARAM_STR);
+        $stmt->bindParam(":campus_id", $data['campusId'], PDO::PARAM_INT);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function deleteByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("DELETE FROM users WHERE id = :user_id");
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function deactivateByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET is_active = 0 WHERE id = :user_id");
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function activateByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET is_active = 1 WHERE id = :user_id");
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function updatePasswordByUserId(int $userId, string $hashedPassword)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET password = :password WHERE id = :user_id");
+        $stmt->bindParam(":password", $hashedPassword, PDO::PARAM_STR);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
     }
 }

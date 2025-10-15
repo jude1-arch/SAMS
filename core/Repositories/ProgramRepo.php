@@ -206,4 +206,12 @@ class ProgramRepo extends Database
         $stmt->execute();
         return $stmt->rowCount();
     }
+
+    public function getCodesForSelect()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT DISTINCT code FROM programs WHERE is_active = 1 ORDER BY code");
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

@@ -35,6 +35,14 @@ class SemesterRepo extends Database
         return $stmt->fetch();
     }
 
+    public function getAll()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, semester, CONCAT(start_year, '-', end_year) schoolYear, IF(is_active = 1, 'Active', 'Inactive') isActive FROM semesters ORDER BY CONCAT(start_year, '-', end_year) DESC, semester DESC");
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function existsById(int $id): int
     {
         $db = $this->db();
