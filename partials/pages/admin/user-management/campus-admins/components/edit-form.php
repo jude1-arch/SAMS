@@ -1,26 +1,26 @@
 <?php
 partials('drawers/right-side-drawer', ['drawerId' => 'editCampusAdmin', "width" => 'w-[350px]']);
 ?>
-<form id="edit-campus-admin-form" method="post" action="<?= BASE_URL ?>/api/admin/campus-admins" class="relative">
+<form id="edit-campus-admin-form" action="<?= BASE_URL ?>/api/admin/campus-admins" class="relative">
     <div class="flex -mx-2 gap-y-4 flex-wrap h-full">
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-first-name" class="text-neutral-700 font-bold">First Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-first-name" name="first-name" autocomplete="off" autofocus>
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-first-name" name="e-first-name" autocomplete="off" autofocus>
             <span id="e-first-name-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-middle-name" class="text-neutral-700 font-bold">Middle Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-middle-name" name="middle-name" autocomplete="off" autofocus>
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-middle-name" name="e-middle-name" autocomplete="off" autofocus>
             <span id="e-middle-name-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-last-name" class="text-neutral-700 font-bold">Last Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-last-name" name="last-name" autocomplete="off" autofocus>
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-last-name" name="e-last-name" autocomplete="off" autofocus>
             <span id="e-last-name-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-campus" class="text-neutral-700 font-bold">Campus</label>
-            <select name="campus" id="e-campus" class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-full bg-white" value="">
+            <select name="e-campus" id="e-campus" class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-full bg-white" value="">
                 <option value="" disabled selected>-- Select Campus --</option>
                 <?php foreach ($campuses as $campus): ?>
                     <option value="<?= $campus->id ?>"><?= $campus->name ?></option>
@@ -30,16 +30,8 @@ partials('drawers/right-side-drawer', ['drawerId' => 'editCampusAdmin', "width" 
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-username" class="text-neutral-700 font-bold">Username</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-username" name="username" autocomplete="off" autofocus>
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-username" name="e-username" autocomplete="off" autofocus>
             <span id="e-username-err" class="text-red-600"></span>
-        </div>
-        <div class="flex flex-col gap-1 w-full px-2">
-            <label for="e-password" class="text-neutral-700 font-bold">Password</label>
-            <div class="relative flex items-center">
-                <input class="border pl-2 py-1 pr-[40px] rounded-md focus-visible:ring-4 w-full" type="password" id="e-password" name="password">
-                <button id="show-password-button" class="absolute right-[1px] h-[32px] w-[32px] bg-slate-100 rounded-e-md" type="button" title="Show password"><i class="fi fi-rr-eye flex items-center justify-center"></i></button>
-            </div>
-            <span id="e-password-err" class="text-red-600"></span>
         </div>
     </div>
     <input type="hidden" value="<?= $csrfToken ?? "" ?>" name="_csrf_token">

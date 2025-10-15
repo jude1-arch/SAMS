@@ -9,12 +9,15 @@ use Core\Controllers\CsrfController;
 use Core\Controllers\DashboardController;
 use Core\Controllers\DepartmentController;
 use Core\Controllers\HomeController;
+use Core\Controllers\ListOfScholarsController;
 use Core\Controllers\ProgramController;
 use Core\Controllers\RejectedController;
 use Core\Controllers\ScholarshipController;
 use Core\Controllers\Student\ScholarshipController as StudentScholarshipController;
 use Core\Controllers\SemesterController;
 use Core\Controllers\Student\MyApplicationController;
+use Core\Controllers\StudentController;
+use Core\Controllers\SummaryReportController;
 use Core\Router;
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -30,6 +33,8 @@ $router->post("/auth/login", [AuthController::class, 'submitLogin']);
 // Activate
 $router->get("/auth/activate-account", [AuthController::class, 'activate']);
 $router->post("/auth/activate-account", [AuthController::class, 'submitActivation']);
+// Verify
+$router->get("/verify-account", [AuthController::class, 'verifyAccount']);
 
 // Admin Routes
 $router->get("/admin/dashboard", [DashboardController::class, 'dashboard']);
@@ -42,6 +47,9 @@ $router->get("/admin/scholarship-management/applications", [ApplicationControlle
 $router->get("/admin/scholarship-management/beneficiaries", [BeneficiaryController::class, 'index']);
 $router->get("/admin/scholarship-management/rejected", [RejectedController::class, 'index']);
 $router->get("/admin/user-management/campus-admins", [CampusAdminController::class, 'index']);
+$router->get("/admin/user-management/students", [StudentController::class, 'index']);
+$router->get("/admin/reports/summary-report", [SummaryReportController::class, 'index']);
+$router->get("/admin/reports/list-of-scholars", [ListOfScholarsController::class, 'index']);
 
 // API Admin routes
 // Campuses
@@ -90,8 +98,17 @@ $router->get("/api/admin/rejected/{id}", [RejectedController::class, 'getRejecte
 $router->get("/api/admin/campus-admins", [CampusAdminController::class, 'getCampusAdmins']);
 $router->get("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'getCampusAdminById']);
 $router->post("/api/admin/campus-admins", [CampusAdminController::class, 'createCampusAdmin']);
-$router->put("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'updateCampusAdmin']);
+$router->put("/api/admin/campus-admins/{id}/activate", [CampusAdminController::class, 'activateCampusAdmin']);
+$router->put("/api/admin/campus-admins/{id}/deactivate", [CampusAdminController::class, 'deactivateCampusAdmin']);
+$router->put("/api/admin/campus-admins/{id}/reset-password", [CampusAdminController::class, 'resetCampusAdminPassword']);
 $router->delete("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'deleteCampusAdmin']);
+// Students
+$router->get("/api/admin/students", [StudentController::class, 'getStudents']);
+// Reports
+$router->get("/api/admin/summary-report/{id}", [SummaryReportController::class, 'getSummaryReport']);
+$router->get("/api/admin/download/summary-report/{id}", [SummaryReportController::class, 'downloadSummaryReportAsExcel']);
+$router->get("/api/admin/list-of-scholars/{id}", [ListOfScholarsController::class, 'getListOfScholars']);
+$router->get("/api/admin/download/list-of-scholars/{id}", [ListOfScholarsController::class, 'downloadListOfScholarsAsExcel']);
 
 // Student Routes
 // Scholarships

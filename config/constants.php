@@ -47,3 +47,6 @@ if (!defined("MAX_ALLOWED_FILE_SIZE")) {
 if (!defined("ALLOWED_FILE_TYPES")) {
     define("ALLOWED_FILE_TYPES", getenv("ALLOWED_FILE_TYPES"));
 }
+if (!defined("DEFAULT_CAMPUS_ADMIN_PASSWORD")) {
+    define("DEFAULT_CAMPUS_ADMIN_PASSWORD", getenv("DEFAULT_CAMPUS_ADMIN_PASSWORD"));
+}

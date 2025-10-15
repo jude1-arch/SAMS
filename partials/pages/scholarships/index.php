@@ -89,6 +89,11 @@ if ($scholarshipsCount === 0) {
                                     <?= $message ?>
                                 </div>
                             </div>
+                            <div class="absolute right-2 top-2">
+                                <div class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow-md <?= $scholar->type == 'Academic' ? "bg-pink-500 text-white" : "bg-sky-500 text-white" ?>">
+                                    <?= $scholar->type ?>
+                                </div>
+                            </div>
                         </div>
                         <div class="flex flex-1 flex-col space-y-3 p-4 <?= $isDeadline ? "opacity-40" : "" ?>">
                             <div class="flex items-start gap-3">

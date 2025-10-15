@@ -29,6 +29,21 @@ class AdminProfileRepo extends Database
         return $result && $result->count > 0;
     }
 
+    public function existsByNameExclUserId(string $name, int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(*) as count
+                            FROM admin_profile
+                            WHERE CONCAT(first_name, ' ', last_name) = :name AND user_id != :userId");
+        $stmt->bindParam(":name", $name, PDO::PARAM_STR);
+        $stmt->bindParam(":userId", $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        $result = $stmt->fetch();
+        return $result && $result->count > 0;
+    }
+
+
     public function create(array $data)
     {
         $db = $this->db();
@@ -43,5 +58,20 @@ class AdminProfileRepo extends Database
         $stmt->execute();
 
         return (int)$db->lastInsertId();
+    }
+
+    public function updateByUserId(int $userId, array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE admin_profile
+                            SET first_name = :firstName,
+                                middle_name = :middleName,
+                                last_name = :lastName
+                            WHERE user_id = :userId");
+        $stmt->bindParam(":firstName", $data['firstName'], PDO::PARAM_STR);
+        $stmt->bindParam(":middleName", $data['middleName'], PDO::PARAM_STR);
+        $stmt->bindParam(":lastName", $data['lastName'], PDO::PARAM_STR);
+        $stmt->bindParam(":userId", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
     }
 }

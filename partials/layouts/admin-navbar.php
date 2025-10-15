@@ -1,10 +1,13 @@
 <nav class="bg-primary text-white shadow-md absolute top-0 left-0 w-full">
     <div class="px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
-            <div class="flex-shrink-0">
+            <div class="flex gap-3 items-center">
                 <a href="<?= BASE_URL ?>/admin/dashboard" class="flex items-center gap-4">
                     <img src="<?= BASE_URL ?>/assets/images/png-csu-logo.png" alt="CSU Logo" width="35">
                 </a>
+                <button id="sidebarToggle" class="text-white focus:outline-none flex items-center">
+                    <i class="fi fi-rr-menu-burger text-2xl h-6 inline-block"></i>
+                </button>
             </div>
             <div class="flex items-center gap-8">
                 <div class="relative mt-2">

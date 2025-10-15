@@ -20,4 +20,24 @@ class CampusAdminRepo extends Database
         $stmt->execute();
         return (int)$db->lastInsertId();
     }
+
+    public function findOneByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.id,
+                                a.username,
+                                ap.first_name,
+                                ap.middle_name,
+                                ap.last_name,
+                                a.is_active,
+                                a.campus_id campus
+                            FROM users a
+                            JOIN admin_profile ap ON ap.user_id = a.id
+                            JOIN roles b ON b.id = a.role_id
+                            WHERE a.id = :userId AND b.name = 'campus_admin'");
+        $stmt->bindParam(":userId", $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
 }

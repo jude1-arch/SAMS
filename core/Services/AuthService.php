@@ -129,17 +129,27 @@ class AuthService
         }
         $studentProfile = $studentRepo->findProfileByStudentId($idNo);
         $studentFullname = join(" ", array_filter([$studentProfile->first_name, $studentProfile->middle_name, $studentProfile->last_name]));
-        $this->sendEmailToStudent('activation', $studentFullname, $studentProfile->email);
+        $this->sendEmailToStudent('activation', $studentFullname, $studentProfile->email, $idNo, $password, $studentProfile->campus_id, $studentProfile->id);
         return true;
     }
 
 
-    private function sendEmailToStudent($template, $fullname, $email)
+    private function sendEmailToStudent($template, $fullname, $email, $idNo, $password, $campusId, $studentId)
     {
         try {
             $uniqueCode = substr(bin2hex(random_bytes(75)), 0, 200);
             $mailer = new Mailer();
             $subject = "Account Verification";
+            $db = new \Core\Database();
+            $stmt = $db->db()->prepare("INSERT INTO student_account_activations (student_id, username, password, campus_id, auth_code, email) VALUES (:student_id, :username, :password, :campus_id, :auth_code, :email)");
+            $stmt->execute([
+                ":student_id" => $studentId,
+                ":username" => $idNo,
+                ":password" => password_hash($password, PASSWORD_BCRYPT),
+                ":campus_id" => $campusId,
+                ":auth_code" => $uniqueCode,
+                ":email" => $email
+            ]);
             $data = [
                 "student_name" => $fullname,
                 "link" => BASE_URL . '/verify-account?auth=' . $uniqueCode . '&email=' . $email,

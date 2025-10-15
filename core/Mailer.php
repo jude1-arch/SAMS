@@ -36,16 +36,16 @@ class Mailer
     public function sendTemplate(string $to, string $subject, string $template, array $data): bool
     {
         try {
-            // $mailTemplate = new MailTemplate();
-            // $body = $mailTemplate->render($template, $data);
+            $mailTemplate = new MailTemplate();
+            $body = $mailTemplate->render($template, $data);
 
-            // $this->mailer->isHTML();
-            // $this->mailer->clearAllRecipients();
-            // $this->mailer->addAddress($to);
-            // $this->mailer->Subject = $subject;
-            // $this->mailer->Body    = $body;
+            $this->mailer->isHTML();
+            $this->mailer->clearAllRecipients();
+            $this->mailer->addAddress($to);
+            $this->mailer->Subject = $subject;
+            $this->mailer->Body    = $body;
 
-            // return $this->mailer->send();
+            return $this->mailer->send();
             return true;
         } catch (Exception $e) {
             error_log("Mailer error: " . $this->mailer->ErrorInfo);

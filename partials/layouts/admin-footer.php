@@ -12,6 +12,39 @@
         resetErrDisplay
     } from "<?= BASE_URL ?>/assets/js/utils/form.js"
     resetErrDisplay()
+    const sidebarState = localStorage.getItem("sidebarState");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const mainContent = document.getElementById("mainContent");
+    const mainFooter = document.getElementById("mainFooter");
+    const toggleSidevbar = (state) => {
+        if (state === "collapsed") {
+            sidebar.style.left = "-250px";
+            mainContent.style.left = "0";
+            mainContent.style.maxWidth = "100%";
+            mainFooter.style.left = "0";
+            mainFooter.style.maxWidth = "100%";
+        } else {
+            sidebar.style.left = "0";
+            mainContent.style.left = "250px";
+            mainContent.style.maxWidth = "calc(100% - 250px)";
+            mainFooter.style.left = "250px";
+            mainFooter.style.maxWidth = "calc(100% - 250px)";
+        }
+    }
+    if (sidebarState) {
+        toggleSidevbar(sidebarState);
+    }
+    sidebarToggle.addEventListener("click", () => {
+        const currentState = localStorage.getItem("sidebarState");
+        if (currentState === "collapsed") {
+            localStorage.setItem("sidebarState", "expanded");
+            toggleSidevbar("expanded");
+        } else {
+            localStorage.setItem("sidebarState", "collapsed");
+            toggleSidevbar("collapsed");
+        }
+    });
 
     const dropdownButton = document.getElementById("userMenuButton");
     const dropdownMenu = document.getElementById("userDropdown");
