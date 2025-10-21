@@ -30,4 +30,82 @@ class DashboardController
             "dashboardStats" => $dashboardStats,
         ], 'private-layout', ['admin/dashboard/index']);
     }
+
+    public function getMonthlyApplications()
+    {
+        $applicationRepo = new \Core\Repositories\ApplicationRepo();
+        echo json_encode($applicationRepo->getMonthlyApplicationsCountByCurrentSemId());
+    }
+
+    public function getApplicationStatusDistribution()
+    {
+        $applicationRepo = new \Core\Repositories\ApplicationRepo();
+        echo json_encode($applicationRepo->getApplicationsCountByStatusAndSemesterId());
+    }
+
+    public function getScholarshipTypeDistribution()
+    {
+        $applicationRepo = new \Core\Repositories\ApplicationRepo();
+        echo json_encode($applicationRepo->getApplicationsCountByTypeAndSemesterId());
+    }
+
+    public function getScholarYearLevelPerDepartmentDistribution()
+    {
+        $applicationRepo = new \Core\Repositories\ApplicationRepo();
+        $results = $applicationRepo->getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment();
+        $departments = [];
+        foreach ($results as $row) {
+            $dept = $row['department_code'];
+            if (!in_array($dept, $departments)) {
+                $departments[] = $dept;
+            }
+        }
+        sort($departments);
+
+        $yearLevels = ['1st', '2nd', '3rd', '4th', 'Graduate'];
+        $colors = [
+            '1st' => '#3b82f6',
+            '2nd' => '#10b981',
+            '3rd' => '#f59e0b',
+            '4th' => '#ef4444',
+            'Graduate' => '#8b5cf6'
+        ];
+
+        $dataByYear = [];
+        foreach ($yearLevels as $year) {
+            foreach ($departments as $dept) {
+                $dataByYear[$year][$dept] = 0;
+            }
+        }
+
+        foreach ($results as $row) {
+            $year = $row['student_year_level'];
+            $dept = $row['department_code'];
+            $total = (int) $row['total'];
+
+            if (isset($dataByYear[$year][$dept])) {
+                $dataByYear[$year][$dept] = $total;
+            }
+        }
+
+        $chartData = [
+            'labels' => $departments,
+            'datasets' => []
+        ];
+
+        foreach ($yearLevels as $year) {
+            $dataset = [
+                'label' => $year . ($year === 'Graduate' ? '' : ' Year'),
+                'data' => [],
+                'backgroundColor' => $colors[$year] ?? '#ccc'
+            ];
+
+            foreach ($departments as $dept) {
+                $dataset['data'][] = $dataByYear[$year][$dept];
+            }
+
+            $chartData['datasets'][] = $dataset;
+        }
+        echo json_encode($chartData);
+    }
 }

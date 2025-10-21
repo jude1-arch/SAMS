@@ -750,4 +750,184 @@ class ApplicationRepo extends Database
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    public function getMonthlyApplicationsCountByCurrentSemId()
+    {
+        $isCampusAdmin = session('user,role') === 'campus_admin';
+        $campusId = session('user,campus_id') ?? null;
+        $db = $this->db();
+        $db->prepare("SET @current_semester_id = (SELECT id FROM semesters WHERE is_active = 1 LIMIT 1)")->execute();
+        if ($isCampusAdmin) {
+            $stmt = $db->prepare("WITH months AS (
+                                    SELECT 1 AS month UNION SELECT 2 UNION SELECT 3 UNION
+                                    SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION
+                                    SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION
+                                    SELECT 10 UNION SELECT 11 UNION SELECT 12
+                                )
+                                SELECT
+                                    m.month,
+                                    COUNT(a.id) AS total
+                                FROM months m
+                                LEFT JOIN applications a ON m.month = MONTH(a.created_at) AND a.school_year_id = @current_semester_id AND a.scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId)
+                                GROUP BY month
+                                ORDER BY month ASC");
+            $stmt->bindValue(":campusId", $campusId);
+        } else {
+            $stmt = $db->prepare("WITH months AS (
+                                    SELECT 1 AS month UNION SELECT 2 UNION SELECT 3 UNION
+                                    SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION
+                                    SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION
+                                    SELECT 10 UNION SELECT 11 UNION SELECT 12
+                                )
+                                SELECT
+                                    m.month,
+                                    COUNT(a.id) AS total
+                                FROM months m
+                                LEFT JOIN applications a ON m.month = MONTH(a.created_at) AND a.school_year_id = @current_semester_id
+                                GROUP BY month
+                                ORDER BY month ASC");
+        }
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getApplicationsCountByStatusAndSemesterId()
+    {
+        $isCampusAdmin = session('user,role') === 'campus_admin';
+        $campusId = session('user,campus_id') ?? null;
+        $db = $this->db();
+        if ($isCampusAdmin) {
+            $stmt = $db->prepare("SELECT
+                                    status,
+                                    COUNT(id) AS total
+                                FROM applications
+                                WHERE school_year_id = :semesterId AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId)
+                                GROUP BY status");
+            $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+            $currentSemesterStmt->execute();
+            $currentSemesterId = $currentSemesterStmt->fetchColumn();
+            $stmt->bindValue(":semesterId", $currentSemesterId);
+            $stmt->bindValue(":campusId", $campusId);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $stmt = $db->prepare("SELECT
+                                status,
+                                COUNT(id) AS total
+                            FROM applications
+                            WHERE school_year_id = :semesterId
+                            GROUP BY status");
+        $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+        $currentSemesterStmt->execute();
+        $currentSemesterId = $currentSemesterStmt->fetchColumn();
+        $stmt->bindValue(":semesterId", $currentSemesterId);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getApplicationsCountByTypeAndSemesterId()
+    {
+        $isCampusAdmin = session('user,role') === 'campus_admin';
+        $campusId = session('user,campus_id') ?? null;
+        $db = $this->db();
+        if ($isCampusAdmin) {
+            $stmt = $db->prepare("SELECT
+                                    b.type,
+                                    COUNT(a.id) AS total
+                                FROM applications a
+                                JOIN scholarships b ON b.id = a.scholarship_id
+                                WHERE a.school_year_id = :semesterId AND b.campus_id = :campusId
+                                GROUP BY b.type");
+            $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+            $currentSemesterStmt->execute();
+            $currentSemesterId = $currentSemesterStmt->fetchColumn();
+            $stmt->bindValue(":semesterId", $currentSemesterId);
+            $stmt->bindValue(":campusId", $campusId);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $stmt = $db->prepare("SELECT
+                                b.type,
+                                COUNT(a.id) AS total
+                            FROM applications a
+                            JOIN scholarships b ON b.id = a.scholarship_id
+                            WHERE a.school_year_id = :semesterId
+                            GROUP BY b.type");
+        $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+        $currentSemesterStmt->execute();
+        $currentSemesterId = $currentSemesterStmt->fetchColumn();
+        $stmt->bindValue(":semesterId", $currentSemesterId);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment()
+    {
+        $isCampusAdmin = session('user,role') === 'campus_admin';
+        $campusId = session('user,campus_id') ?? null;
+        $db = $this->db();
+        if ($isCampusAdmin) {
+            $stmt = $db->prepare("WITH departments AS (
+                                    SELECT d.id, d.code FROM departments d JOIN campuses c ON c.id = d.campus_id WHERE c.id = ?
+                                ),
+                                year_levels AS (
+                                    SELECT '1st' AS student_year_level UNION
+                                    SELECT '2nd' AS student_year_level UNION
+                                    SELECT '3rd' AS student_year_level UNION
+                                    SELECT '4th' AS student_year_level UNION
+                                    SELECT 'Graduate' AS student_year_level
+                                )
+                                SELECT
+                                    dl.student_year_level,
+                                    d.code AS department_code,
+                                    COUNT(a.id) AS total
+                                FROM year_levels dl
+                                CROSS JOIN departments d
+                                LEFT JOIN students_masterlist sml ON sml.year_level = dl.student_year_level
+                                    AND sml.department_id = d.id
+                                    AND sml.campus_id = ?
+                                LEFT JOIN applications a ON a.student_id_no = sml.id_number
+                                    AND a.school_year_id = ?
+                                    AND a.status = 'Approved'
+                                GROUP BY dl.student_year_level, d.code
+                                ORDER BY dl.student_year_level, d.code");
+            $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+            $currentSemesterStmt->execute();
+            $currentSemesterId = $currentSemesterStmt->fetchColumn();
+            $stmt->bindValue(1, $campusId);
+            $stmt->bindValue(2, $campusId);
+            $stmt->bindValue(3, $currentSemesterId);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $stmt = $db->prepare("WITH departments AS (
+                                SELECT id, code FROM departments
+                            ),
+                            year_levels AS (
+                                SELECT '1st' AS student_year_level UNION
+                                SELECT '2nd' AS student_year_level UNION
+                                SELECT '3rd' AS student_year_level UNION
+                                SELECT '4th' AS student_year_level UNION
+                                SELECT 'Graduate' AS student_year_level
+                            )
+                            SELECT
+                                dl.student_year_level,
+                                d.code AS department_code,
+                                COUNT(a.id) AS total
+                            FROM year_levels dl
+                            CROSS JOIN departments d
+                            LEFT JOIN students_masterlist sml ON sml.year_level = dl.student_year_level
+                                AND sml.department_id = d.id
+                            LEFT JOIN applications a ON a.student_id_no = sml.id_number
+                                AND a.school_year_id = :semesterId
+                                AND a.status = 'Approved'
+                            GROUP BY dl.student_year_level, d.code
+                            ORDER BY dl.student_year_level, d.code");
+        $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
+        $currentSemesterStmt->execute();
+        $currentSemesterId = $currentSemesterStmt->fetchColumn();
+        $stmt->bindValue(":semesterId", $currentSemesterId);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
