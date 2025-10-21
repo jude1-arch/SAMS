@@ -18,50 +18,74 @@
         </div>
     </form>
     <div class="items-end hidden mb-4" id="export-button-container">
-        <form id="export-excel-form" method="GET">
-            <p class="text-xl font-bold">Signatories</p>
-            <div class="grid grid-cols-2 max-w-[768px] gap-4 mb-4">
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-col gap-2">
-                        <label>Prepared By</label>
-                        <input type="text" name="prepared_by" class="border rounded p-2">
-                    </div>
-                    <div class="flex flex-col gap-2">
-                        <label>Position</label>
-                        <input type="text" name="prepared_by_position" class="border rounded p-2">
-                    </div>
-                </div>
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-col gap-2">
-                        <label>Noted By</label>
-                        <input type="text" name="noted_by" class="border rounded p-2">
-                    </div>
-                    <div class="flex flex-col gap-2">
-                        <label>Position</label>
-                        <input type="text" name="noted_by_position" class="border rounded p-2">
-                    </div>
-                </div>
-            </div>
-            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-                Export as Excel File (.xlsx)
+        <?php if (session('user,role') === 'campus_admin'): ?>
+            <button id="manage-signatories-btn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                Manage Signatories & Export to Excel
             </button>
-        </form>
+        <?php else: ?>
+            <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700" id="export-excel-btn">
+                Export as Excel File
+            </button>
+        <?php endif; ?>
     </div>
-    <table id="summary-report-table" class="min-w-full border border-gray-300 divide-y divide-gray-200 display hidden">
-        <thead class="bg-gray-50">
-            <tr>
-                <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Strategic Functions</th>
-                <?php if (session('user,role') !== 'campus_admin'): ?>
-                    <?php foreach ($campuses as $campus): ?>
-                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600"><?= $campus ?></th>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <th id="ay" class="px-4 py-2 text-left text-sm font-semibold text-gray-600"></th>
-                <?php endif ?>
-                <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Percentage</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200">
-        </tbody>
-    </table>
+    <div id="summary-report-content" class="overflow-x-auto">
+        <table id="summary-report-table" class="min-w-full border border-gray-300 divide-y divide-gray-200 display hidden">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Strategic Functions</th>
+                    <?php if (session('user,role') !== 'campus_admin'): ?>
+                        <?php foreach ($campuses as $campus): ?>
+                            <th class="px-4 py-2 text-center text-sm font-semibold text-gray-600 w-[150px]"><?= $campus ?></th>
+                        <?php endforeach; ?>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Total</th>
+                    <?php else: ?>
+                        <th id="ay" class="px-4 py-2 text-left text-sm font-semibold text-gray-600"></th>
+                    <?php endif ?>
+                    <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Percentage</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 relative">
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<?php if (session('user,role') === 'campus_admin'): ?>
+    <div id="signatories-modal" class="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-lg max-w-xl w-full p-6 animate-fade-in">
+            <form id="export-excel-form" method="GET">
+                <p class="text-xl font-bold">Signatories (optional)</p>
+                <div class="grid grid-cols-2 max-w-[768px] gap-4 mb-4">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex flex-col gap-2">
+                            <label>Prepared By</label>
+                            <input type="text" name="prepared_by" class="border rounded p-2">
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label>Position</label>
+                            <input type="text" name="prepared_by_position" class="border rounded p-2">
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex flex-col gap-2">
+                            <label>Noted By</label>
+                            <input type="text" name="noted_by" class="border rounded p-2">
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label>Position</label>
+                            <input type="text" name="noted_by_position" class="border rounded p-2">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-4 mt-6">
+                    <button type="button" id="cancel-signatories-btn" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                        Export
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>

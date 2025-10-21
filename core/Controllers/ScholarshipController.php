@@ -61,11 +61,32 @@ class ScholarshipController
         }
 
         $scholarshipService = new ScholarshipService();
-        $data = $scholarshipService->getScholarships($_GET);
+        $campusId = $this->userRole === 'campus_admin' ? $this->campusId : null;
+        $data = $scholarshipService->getScholarships($_GET, 'current', $campusId);
 
         header('Content-Type: application/json');
         echo json_encode($data);
     }
+
+    public function getPreviousSemScholarships()
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You are not allowed to access this resource"
+            ]);
+            exit;
+        }
+
+        $scholarshipService = new ScholarshipService();
+        $campusId = $this->userRole === 'campus_admin' ? $this->campusId : null;
+        $data = $scholarshipService->getScholarships($_GET, 'previous', $campusId);
+
+        header('Content-Type: application/json');
+        echo json_encode($data);
+    }
+
     public function getScholarshipById($id)
     {
         $authGuard = new AdminAuthGuard();

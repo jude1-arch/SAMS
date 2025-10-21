@@ -94,6 +94,24 @@
         setInterval(shakeBell, 2000)
     }
 
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    tabButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const targetTab = button.getAttribute("data-target");
+            const allTabs = document.querySelectorAll(".tab-content");
+            tabButtons.forEach((btn) => {
+                btn.dataset.state = "inactive";
+            });
+            button.dataset.state = "active";
+            allTabs.forEach((tab) => {
+                tab.classList.add("hidden");
+                document.getElementById(targetTab).classList.remove("shown-tw-tab");
+            });
+            document.getElementById(targetTab).classList.remove("hidden");
+            button.dispatchEvent(new Event("shown-tw-tab"));
+        });
+    });
+
     tailwind.config = {
         theme: {
             extend: {

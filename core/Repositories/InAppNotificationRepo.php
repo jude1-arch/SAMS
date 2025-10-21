@@ -12,7 +12,7 @@ class InAppNotificationRepo extends Database
         $stmt = $db->prepare("SELECT
                                 id, title, message, link, is_read, read_at, created_at
                             FROM in_app_notifications
-                            WHERE user_id = :userId
+                            WHERE user_id = :userId AND is_read = 0
                             ORDER BY TIMESTAMP(created_at) DESC");
         $stmt->bindValue(":userId", $userId);
         $stmt->execute();

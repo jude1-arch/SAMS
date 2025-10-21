@@ -26,15 +26,180 @@ class SummaryReportController
         Renderer::view('admin/reports/summary-report/index', $data, 'private-layout', ['admin/reports/summary-report/index']);
     }
 
-    public function getSummaryReport($id)
+    public function getSummaryReportHeadAdmin($id)
     {
         (new AdminAuthGuard())->check();
         $reportRepo = new \Core\Repositories\ReportRepo();
-        $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id);
-        $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id);
-        $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id);
-        $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id);
-        $totalEnrollees = $reportRepo->countAllEnrolleesByAcademicPeriod($id);
+        $campusRepo = new \Core\Repositories\CampusRepo();
+        $campuses = $campusRepo->getIdNamesForSelect();
+        $perMainCategoryCounts = [];
+        $perCategoryCounts = [];
+        $perScholarshipCounts = [];
+
+        $data = "";
+        foreach ($campuses as $campus) {
+            $campusName = $campus->name;
+            $campusId = $campus->id;
+            $enrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
+            $campusEnrollees[$campusName] = $enrollees;
+
+            $academicGrants = $reportRepo->getAcademicGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicGrants);
+            $perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campusName] = array_sum($grouped);
+
+            $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicInternational);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$scholarshipName][$campusName] = $count;
+            }
+
+            $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicInhouse);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$scholarshipName][$campusName] = $count;
+            }
+
+            $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalGov = $this->groupGrantsByScholarship($academicLocalGovernment);
+            $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalPrivate = $this->groupGrantsByScholarship($academicLocalPrivate);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = array_sum($groupedLocalPrivate) + array_sum($groupedLocalGov);
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$campusName] = array_sum($groupedLocalGov);
+            foreach ($groupedLocalGov as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$scholarshipName][$campusName] = $count;
+            }
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$campusName] = array_sum($groupedLocalPrivate);
+            foreach ($groupedLocalPrivate as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicGrants = $reportRepo->getNonAcademicGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicGrants);
+            $perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campusName] = array_sum($grouped);
+
+            $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicInternational);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicInhouse);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalGov = $this->groupGrantsByScholarship($nonAcademicLocalGovernment);
+            $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalPrivate = $this->groupGrantsByScholarship($nonAcademicLocalPrivate);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = array_sum($groupedLocalPrivate) + array_sum($groupedLocalGov);
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$campusName] = array_sum($groupedLocalGov);
+            foreach ($groupedLocalGov as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$scholarshipName][$campusName] = $count;
+            }
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$campusName] = array_sum($groupedLocalPrivate);
+            foreach ($groupedLocalPrivate as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$scholarshipName][$campusName] = $count;
+            }
+        }
+        foreach ($perMainCategoryCounts as $k => $mainCategory) {
+            $data .= "<tr class='bg-red-300'>
+                <td class='px-4 py-2 text-gray-700 font-black'>$k</td>";
+            foreach ($campuses as $campus) {
+                $campusName = $campus->name;
+                $count = $mainCategory[$campusName] ?? 0;
+                $data .= "<td class='px-4 py-2 text-gray-700 font-black'>{$count}</td>";
+            }
+            $total = array_sum($mainCategory);
+            $data .= "<td class='px-4 py-2 text-gray-700 font-black'>{$total}</td>";
+            $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+            $data .= "<td class='px-4 py-2 text-gray-700 font-black'>{$totalPercentage}%</td>";
+            $data .= "</tr>";
+            foreach ($perCategoryCounts[$k] as $j => $category) {
+                $data .= "<tr class='italic'>
+                    <td class='px-4 py-2 text-gray-700 font-black italic'>{$j}</td>";
+                foreach ($campuses as $campus) {
+                    $campusName = $campus->name;
+                    $count = $category[$campusName] ?? 0;
+                    $data .= "<td class='px-4 py-2 text-gray-700 font-black italic'>{$count}</td>";
+                }
+                $total = array_sum($category);
+                $data .= "<td class='px-4 py-2 text-gray-700 font-black italic'>{$total}</td>";
+                $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $data .= "<td class='px-4 py-2 text-gray-700 font-black italic'>{$totalPercentage}%</td>";
+                $data .= "</tr>";
+                if (isset($perScholarshipCounts[$k][$j])) {
+                    foreach ($perScholarshipCounts[$k][$j] as $scholarshipName => $scholarshipCounts) {
+                        $data .= "<tr>
+                            <td class='px-4 py-2 text-gray-700'>{$scholarshipName}</td>";
+                        foreach ($campuses as $campus) {
+                            $campusName = $campus->name;
+                            $count = $scholarshipCounts[$campusName] ?? 0;
+                            $data .= "<td class='px-4 py-2 text-gray-700'>{$count}</td>";
+                        }
+                        $total = array_sum($scholarshipCounts);
+                        $data .= "<td class='px-4 py-2 text-gray-700'>{$total}</td>";
+                        $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                        $data .= "<td class='px-4 py-2 text-gray-700'>{$totalPercentage}%</td>";
+                        $data .= "</tr>";
+                    }
+                    $data .= "<tr class='h-[25px]'><td colspan='3'></td><td></td><td></td></tr>";
+                }
+            }
+        }
+        $data .= "<tr class='sticky bottom-5'>
+            <td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>TOTAL NUMBER OF GRANTS</td>";
+        foreach ($campuses as $campus) {
+            $campusName = $campus->name;
+            $totalGrants = ($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campusName] ?? 0) + ($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campusName] ?? 0);
+            $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>{$totalGrants}</td>";
+        }
+        $overallTotal = array_sum($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS']) + array_sum($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']);
+        $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>{$overallTotal}</td>";
+        $overallTotalPercentage = $overallTotal > 0 ? ($overallTotal / array_sum($campusEnrollees)) * 100 : 0;
+        $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>{$overallTotalPercentage}%</td>";
+        $data .= "</tr>";
+        $data .= "<tr class='sticky bottom-3'>
+            <td class='px-4 py-2 text-gray-700 font-black bg-[#B4C6E7]'>TOTAL NUMBER OF ENROLEES</td>";
+        foreach ($campuses as $campus) {
+            $campusName = $campus->name;
+            $enrollees = $campusEnrollees[$campusName] ?? 0;
+            $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#B4C6E7]'>{$enrollees}</td>";
+        }
+        $totalEnrollees = array_sum($campusEnrollees);
+        $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#B4C6E7]'>{$totalEnrollees}</td>";
+        $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#B4C6E7]'>100%</td>";
+        $data .= "</tr>";
+        echo json_encode([
+            'success' => true,
+            'data' => $data
+        ]);
+    }
+
+    public function getSummaryReport($id)
+    {
+        $role = session('user,role');
+        if ($role !== "campus_admin") {
+            $this->getSummaryReportHeadAdmin($id);
+            exit;
+        }
+        (new AdminAuthGuard())->check();
+        $reportRepo = new \Core\Repositories\ReportRepo();
+        $campusId = $role === 'campus_admin' ? session('user,campus_id') : 0;
+        $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+        $totalEnrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
 
         $totalAcademicGrants = count($academicInternational) + count($academicInhouse) + count($academicLocalPrivate) + count($academicLocalGovernment);
         $totalAccademicGrantsPercentage = ($totalAcademicGrants / $totalEnrollees) * 100;
@@ -54,10 +219,10 @@ class SummaryReportController
         $totalLocallyFunded = $totalAcademicLocalPrivate + $totalAcademicLocalGovernment;
         $totalLocallyFundedPercentage = ($totalLocallyFunded / $totalEnrollees) * 100;
 
-        $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id);
-        $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id);
-        $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id);
-        $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id);
+        $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
 
         $totalNonAcademicGrants = count($nonAcademicInternational) + count($nonAcademicInhouse) + count($nonAcademicLocalPrivate) + count($nonAcademicLocalGovernment);
         $totalNonAcademicGrantsPercentage = ($totalNonAcademicGrants / $totalEnrollees) * 100;
@@ -234,6 +399,242 @@ class SummaryReportController
         ]);
     }
 
+    public function downloadSummaryReportAsExcelHeadAdmin($id)
+    {
+        (new AdminAuthGuard())->check();
+        $reportRepo = new \Core\Repositories\ReportRepo();
+        $semester = (new \Core\Repositories\SemesterRepo())->findOneById($id);
+        $semesterStr = $semester->semester . ' Semester - Academic Year ' . $semester->startYear . '-' . $semester->endYear;
+        $campusRepo = new \Core\Repositories\CampusRepo();
+        $campuses = $campusRepo->getIdNamesForSelect();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        foreach (range('A', 'Z') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(false);
+        }
+        $sheet->getStyle('A1:Z1000')->getFont()->setName('Times New Roman');
+        $sheet->getStyle('A1:Z1000')->getFont()->setSize(11);
+        $lastCol = chr(ord('A') + count($campuses) + 1);
+        $secondToLastCol = chr(ord('A') + count($campuses));
+
+        $sheet->getColumnDimension('A')->setWidth(80);
+        foreach ($campuses as $index => $campus) {
+            $col = chr(ord('B') + $index);
+            $sheet->getColumnDimension($col)->setWidth(15);
+        }
+        $sheet->getColumnDimension($secondToLastCol)->setWidth(20);
+        $sheet->getColumnDimension($lastCol)->setWidth(25);
+
+        $headerStyles = [
+            'font' => [
+                'bold' => true,
+                'size' => 11,
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+            ],
+        ];
+        $sheet->setCellValue('A1', 'Republic of the Philippines')->mergeCells('A1:' . $lastCol . '1');
+        $sheet->getStyle('A1')->applyFromArray($headerStyles);
+
+        $sheet->setCellValue('A2', 'CAGAYAN STATE UNIVERSITY')->mergeCells('A2:' . $lastCol . '2');
+        $sheet->getStyle('A2')->applyFromArray($headerStyles);
+
+        $sheet->getStyle('A4')->applyFromArray($headerStyles);
+
+        $sheet->setCellValue('A6', 'OFFICE OF STUDENT DEVELOPMENT & WELFARE')->mergeCells('A6:' . $lastCol . '6');
+        $sheet->getStyle('A6')->applyFromArray($headerStyles);
+
+        $sheet->setCellValue('A7', 'Summary Report')->mergeCells('A7:' . $lastCol . '7');
+        $sheet->getStyle('A7')->applyFromArray($headerStyles);
+
+        $sheet->setCellValue('A8', $semesterStr)->mergeCells('A8:' . $lastCol . '8');
+        $sheet->getStyle('A8')->applyFromArray($headerStyles);
+        $sheet->getStyle('A6:' . $lastCol . '8')->getFont()->setSize(13);
+
+        $sheet->setCellValue('A10', 'STRATEGIC FUNCTIONS');
+        foreach ($campuses as $index => $campus) {
+            $col = chr(ord('B') + $index);
+            $sheet->setCellValue($col . '10', $campus->name);
+            $sheet->getStyle($col . '10')->getAlignment()->setWrapText(true);
+        }
+        $sheet->setCellValue($secondToLastCol . '10', 'Total');
+        $sheet->setCellValue($lastCol . '10', 'Percentage');
+        $sheet->getStyle('A10:' . $lastCol . '10')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FFFEF2CB');
+        $sheet->getStyle('A10:' . $lastCol . '10')->getFont()->setBold(true);
+        $sheet->getStyle('A10:' . $lastCol . '10')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER)->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+
+        foreach ($campuses as $campus) {
+            $campusName = $campus->name;
+            $campusId = $campus->id;
+            $enrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
+            $campusEnrollees[$campusName] = $enrollees;
+
+            $academicGrants = $reportRepo->getAcademicGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicGrants);
+            $perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campusName] = array_sum($grouped);
+
+            $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicInternational);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$scholarshipName][$campusName] = $count;
+            }
+
+            $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($academicInhouse);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$scholarshipName][$campusName] = $count;
+            }
+
+            $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalGov = $this->groupGrantsByScholarship($academicLocalGovernment);
+            $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalPrivate = $this->groupGrantsByScholarship($academicLocalPrivate);
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = array_sum($groupedLocalPrivate) + array_sum($groupedLocalGov);
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$campusName] = array_sum($groupedLocalGov);
+            foreach ($groupedLocalGov as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$scholarshipName][$campusName] = $count;
+            }
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$campusName] = array_sum($groupedLocalPrivate);
+            foreach ($groupedLocalPrivate as $scholarshipName => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicGrants = $reportRepo->getNonAcademicGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicGrants);
+            $perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campusName] = array_sum($grouped);
+
+            $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicInternational);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $grouped = $this->groupGrantsByScholarship($nonAcademicInhouse);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = array_sum($grouped);
+            foreach ($grouped as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$scholarshipName][$campusName] = $count;
+            }
+
+            $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalGov = $this->groupGrantsByScholarship($nonAcademicLocalGovernment);
+            $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $groupedLocalPrivate = $this->groupGrantsByScholarship($nonAcademicLocalPrivate);
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = array_sum($groupedLocalPrivate) + array_sum($groupedLocalGov);
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$campusName] = array_sum($groupedLocalGov);
+            foreach ($groupedLocalGov as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$scholarshipName][$campusName] = $count;
+            }
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$campusName] = array_sum($groupedLocalPrivate);
+            foreach ($groupedLocalPrivate as $scholarshipName => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$scholarshipName][$campusName] = $count;
+            }
+        }
+        $row = 11;
+        foreach ($perMainCategoryCounts as $k => $mainCategory) {
+            $sheet->setCellValue('A' . $row, $k);
+            foreach ($campuses as $index => $campus) {
+                $campusName = $campus->name;
+                $campusCol = chr(ord('B') + $index);
+                $count = $mainCategory[$campusName] ?? 0;
+                $sheet->setCellValue($campusCol . $row, $count);
+            }
+            $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFont()->setBold(true)->setSize(14);
+            $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FF9393');
+            $total = array_sum($mainCategory);
+            $sheet->setCellValue($secondToLastCol . $row, $total);
+            $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) : 0;
+            $sheet->setCellValue($lastCol . $row, number_format($totalPercentage, 100));
+            $row++;
+            foreach ($perCategoryCounts[$k] as $j => $category) {
+                $row++;
+                $sheet->setCellValue('A' . $row, $j);
+                foreach ($campuses as $index => $campus) {
+                    $campusName = $campus->name;
+                    $campusCol = chr(ord('B') + $index);
+                    $count = $category[$campusName] ?? 0;
+                    $sheet->setCellValue($campusCol . $row, $count);
+                }
+                $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFont()->setBold(true)->setSize(11)->setItalic(true);
+                $total = array_sum($category);
+                $sheet->setCellValue($secondToLastCol . $row, $total);
+                $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) : 0;
+                $sheet->setCellValue($lastCol . $row, number_format($totalPercentage, 100));
+                if (isset($perScholarshipCounts[$k][$j])) {
+                    $row++;
+                    foreach ($perScholarshipCounts[$k][$j] as $scholarshipName => $scholarshipCounts) {
+                        $sheet->setCellValue('A' . $row, $scholarshipName);
+                        foreach ($campuses as $index => $campus) {
+                            $campusName = $campus->name;
+                            $campusCol = chr(ord('B') + $index);
+                            $count = $scholarshipCounts[$campusName] ?? 0;
+                            $sheet->setCellValue($campusCol . $row, $count);
+                        }
+                        $total = array_sum($scholarshipCounts);
+                        $sheet->setCellValue($secondToLastCol . $row, $total);
+                        $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) : 0;
+                        $sheet->setCellValue($lastCol . $row, number_format($totalPercentage, 100));
+                        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFont()->setBold(false)->setSize(11);
+                        $row++;
+                    }
+                }
+            }
+            $row++;
+        }
+        $sheet->setCellValue('A' . $row, 'TOTAL NUMBER OF GRANTS');
+        foreach ($campuses as $index => $campus) {
+            $campusName = $campus->name;
+            $totalGrants = ($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campusName] ?? 0) + ($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campusName] ?? 0);
+            $sheet->setCellValue(chr(ord('B') + $index) . $row, $totalGrants);
+        }
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFont()->setBold(true)->setSize(14);
+        $overallTotal = array_sum($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS']) + array_sum($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']);
+        $sheet->setCellValue($secondToLastCol . $row, $overallTotal);
+        $overallTotalPercentage = $overallTotal > 0 ? ($overallTotal / array_sum($campusEnrollees)) : 0;
+        $sheet->setCellValue($lastCol . $row, number_format($overallTotalPercentage, 100));
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()->setFillType(Fill::FILL_SOLID);
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()->getStartColor()->setARGB('C6E0B4');
+        $row++;
+        $sheet->setCellValue('A' . $row, 'TOTAL NUMBER OF ENROLEES');
+        foreach ($campuses as $index => $campus) {
+            $campusName = $campus->name;
+            $enrollees = $campusEnrollees[$campusName] ?? 0;
+            $sheet->setCellValue(chr(ord('B') + $index) . $row, $enrollees);
+        }
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFont()->setBold(true)->setSize(14);
+        $totalEnrollees = array_sum($campusEnrollees);
+        $sheet->setCellValue($secondToLastCol . $row, $totalEnrollees);
+        $sheet->setCellValue($lastCol . $row, 1);
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()->setFillType(Fill::FILL_SOLID);
+        $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()->getStartColor()->setARGB('B4C6E7');
+
+        $sheet->getStyle($secondToLastCol . '11:' . $secondToLastCol . $row)->getNumberFormat()->setFormatCode('#,##0');
+        $sheet->getStyle($lastCol . '11:' . $lastCol . $row)->getNumberFormat()->setFormatCode('0.00%');
+
+        $sheet->getStyle('A10:' . $lastCol . $row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $row++;
+
+        $filename = "Consolidated_" . $semester->semester . 'Sem_AY' . $semester->startYear . '-' . $semester->endYear . ".xlsx";
+        $sheet->setTitle("Consolidated_" . $semester->semester . 'Sem_AY' . $semester->startYear . '-' . $semester->endYear);
+        header("Content-Disposition: attachment; filename=\"$filename\"");
+        header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        header("Pragma: no-cache");
+        header("Expires: 0");
+
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        exit;
+    }
+
     public function downloadSummaryReportAsExcel($id)
     {
         (new AdminAuthGuard())->check();
@@ -247,11 +648,17 @@ class SummaryReportController
             echo "Semester not found.";
             exit;
         }
-        $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id);
-        $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id);
-        $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id);
-        $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id);
-        $totalEnrollees = $reportRepo->countAllEnrolleesByAcademicPeriod($id);
+
+        if ($role !== 'campus_admin') {
+            $this->downloadSummaryReportAsExcelHeadAdmin($id);
+            return;
+        }
+
+        $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+        $totalEnrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
 
         $totalAcademicGrants = count($academicInternational) + count($academicInhouse) + count($academicLocalPrivate) + count($academicLocalGovernment);
         $totalAccademicGrantsPercentage = ($totalAcademicGrants / $totalEnrollees);
@@ -271,10 +678,10 @@ class SummaryReportController
         $totalLocallyFunded = $totalAcademicLocalPrivate + $totalAcademicLocalGovernment;
         $totalLocallyFundedPercentage = ($totalLocallyFunded / $totalEnrollees);
 
-        $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id);
-        $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id);
-        $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id);
-        $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id);
+        $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
 
         $totalNonAcademicGrants = count($nonAcademicInternational) + count($nonAcademicInhouse) + count($nonAcademicLocalPrivate) + count($nonAcademicLocalGovernment);
         $totalNonAcademicGrantsPercentage = ($totalNonAcademicGrants / $totalEnrollees);
@@ -303,8 +710,8 @@ class SummaryReportController
         foreach (range('A', 'Z') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(false);
         }
-        $sheet->getStyle('A1:Z100')->getFont()->setName('Times New Roman');
-        $sheet->getStyle('A1:Z100')->getFont()->setSize(11);
+        $sheet->getStyle('A1:Z1000')->getFont()->setName('Times New Roman');
+        $sheet->getStyle('A1:Z1000')->getFont()->setSize(11);
 
         $sheet->getColumnDimension('A')->setWidth(80);
         $sheet->getColumnDimension('B')->setWidth(21);
@@ -542,5 +949,18 @@ class SummaryReportController
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;
+    }
+
+    private function groupGrantsByScholarship($grants)
+    {
+        $result = [];
+        foreach ($grants as $grant) {
+            $name = $grant->name ?? 'Unnamed Scholarship';
+            if (!isset($result[$name])) {
+                $result[$name] = 0;
+            }
+            $result[$name]++;
+        }
+        return $result;
     }
 }

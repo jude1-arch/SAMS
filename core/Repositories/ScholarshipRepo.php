@@ -10,7 +10,7 @@ class ScholarshipRepo extends Database
 {
     public function __construct() {}
 
-    public function findAll(array $request)
+    public function findAll(array $request, string $semester = 'current', $campusId = null)
     {
         $columns = [
             0 => 'a.type',
@@ -134,12 +134,27 @@ SQL;
                 }
             }
         }
+        if ($semester === 'current') {
+            $sql .= " AND c.is_active = 1";
+            $countSql .= " AND c.is_active = 1";
+        } elseif ($semester === 'previous') {
+            $sql .= " AND c.is_active = 0";
+            $countSql .= " AND c.is_active = 0";
+        }
+
+        if ($campusId !== null) {
+            $sql .= " AND a.campus_id = ?";
+            $countSql .= " AND a.campus_id = ?";
+            $params[] = $campusId;
+            $countParams[] = $campusId;
+        }
 
         $sql .= <<<SQL
  GROUP BY a.id, b.name, c.semester, c.start_year, c.end_year
  ORDER BY $sortColumn $sortOrder
  LIMIT ? OFFSET ?
 SQL;
+
         $params[] = $limit;
         $params[] = $offset;
 
@@ -157,8 +172,16 @@ SQL;
         foreach ($countParams as $k => $v) $stmtFiltered->bindValue($k + 1, $v, is_numeric($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
         $stmtFiltered->execute();
         $filtered = $stmtFiltered->fetchColumn();
+        $campusFilter = "";
+        if ($campusId !== null) {
+            $campusFilter = " AND campus_id = " . intval($campusId);
+        }
 
-        $total = $db->query("SELECT COUNT(*) FROM scholarships")->fetchColumn();
+        if ($semester === 'current') {
+            $total = $db->query("SELECT COUNT(*) FROM scholarships JOIN semesters ON semesters.id = scholarships.semester_id WHERE semesters.is_active = 1 $campusFilter")->fetchColumn();
+        } else {
+            $total = $db->query("SELECT COUNT(*) FROM scholarships JOIN semesters ON semesters.id = scholarships.semester_id WHERE semesters.is_active = 0 $campusFilter")->fetchColumn();
+        }
 
         return [
             "draw" => (int)($request['draw'] ?? 0),

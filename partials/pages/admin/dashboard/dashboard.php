@@ -31,7 +31,7 @@
             <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg h-full">
                 <h3 class="mb-2 text-lg font-semibold">Applications Trend</h3>
                 <div class="w-full h-full">
-                    <canvas id="samplechart"></canvas>
+                    <canvas id="applications-trend"></canvas>
                 </div>
             </div>
         </div>
@@ -39,7 +39,7 @@
             <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg">
                 <h3 class="mb-2 text-lg font-semibold">Application Status Distribution</h3>
                 <div class="w-full">
-                    <canvas id="samplechart-2"></canvas>
+                    <canvas id="application-status-distribution"></canvas>
                 </div>
             </div>
         </div>
@@ -47,7 +47,7 @@
             <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg">
                 <h3 class="mb-2 text-lg font-semibold">Scholarship Type Distribution</h3>
                 <div class="w-full">
-                    <canvas id="samplechart-3"></canvas>
+                    <canvas id="scholarship-type-distribution"></canvas>
                 </div>
             </div>
         </div>
@@ -55,7 +55,7 @@
             <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg w-full">
                 <h3 class="mb-2 text-lg font-semibold">Scholar Year Level Per Department Distribution</h3>
                 <div class="w-full h-[350px]">
-                    <canvas id="samplechart-4"></canvas>
+                    <canvas id="scholar-yearlevel-department-distribution"></canvas>
                 </div>
             </div>
         </div>

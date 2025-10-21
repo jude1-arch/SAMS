@@ -15,9 +15,9 @@ class ScholarshipService
         $this->scholarshipRepo = new ScholarshipRepo();
     }
 
-    public function getScholarships(array $request)
+    public function getScholarships(array $request, string $semester = 'current', $campusId = null)
     {
-        return $this->scholarshipRepo->findAll($request);
+        return $this->scholarshipRepo->findAll($request, $semester, $campusId);
     }
 
     public function getScholarshipById(int $id)
