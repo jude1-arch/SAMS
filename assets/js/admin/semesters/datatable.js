@@ -18,6 +18,12 @@ export const semesterGrid = new Grid({
       sort: false,
       formatter: (_, row) => {
         const status = row.cells[2].data;
+        const isActivated = row.cells[4].data;
+        if (isActivated === 1 && status === "Inactive") {
+          return html(`
+            <div class="text-gray-500 italic">Activated previously</div>
+        `);
+        }
         if (status === "Inactive") {
           return html(`
             <div class="bg-primary text-white rounded-md text-sm py-1 px-2 w-max">Inactive</div>
@@ -40,6 +46,12 @@ export const semesterGrid = new Grid({
       formatter: (_, row) => {
         const id = row.cells[3].data;
         const status = row.cells[2].data;
+        const isActivated = row.cells[4].data;
+        if (isActivated === 1 && status === "Inactive") {
+          return html(
+            `<div class="text-gray-500 italic">No actions available</div>`
+          );
+        }
         return html(`
             <div class="inline-flex items-center gap-2 flex-wrap w-full">
                 <button onclick="onClickEditSemester(${id})" class="hover:bg-blue-100 text-blue-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
@@ -65,6 +77,7 @@ export const semesterGrid = new Grid({
         semester.schoolYear,
         semester.isActive,
         semester.id,
+        semester.isActivated,
       ]),
     total: (data) => data.total,
   },

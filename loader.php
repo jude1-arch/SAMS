@@ -78,6 +78,7 @@ $router->put("/api/admin/semesters/{id}", [SemesterController::class, 'updateSem
 $router->patch("/api/admin/semesters/{id}", [SemesterController::class, 'activateSemester']);
 // Scholarships
 $router->get("/api/admin/scholarships", [ScholarshipController::class, 'getScholarships']);
+$router->get("/api/admin/scholarships/previous", [ScholarshipController::class, 'getPreviousSemScholarships']);
 $router->get("/api/admin/scholarships/{id}", [ScholarshipController::class, 'getScholarshipById']);
 $router->post("/api/admin/scholarships", [ScholarshipController::class, 'createScholarship']);
 $router->put("/api/admin/scholarships/{id}", [ScholarshipController::class, 'updateScholarship']);

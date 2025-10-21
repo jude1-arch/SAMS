@@ -61,7 +61,7 @@ class ApplicationController
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
         $search = $_GET['search'] ?? '';
         $sortColumn = $_GET['sortColumn'] ?? 'name';
-        $sortOrder = $_GET['sortOrder'] ?? 'desc';
+        $sortOrder = $_GET['sortOrder'] ?? 'desc';  
 
         $applicationService = new ApplicationService();
         if ($this->userRole === 'campus_admin') {

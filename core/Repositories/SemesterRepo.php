@@ -84,7 +84,8 @@ class SemesterRepo extends Database
         if ($sortColumn === 'schoolYear') {
             $sortColumn = "CONCAT(start_year, '-', end_year)";
         }
-        $sql = "SELECT id, semester, CONCAT(start_year, '-', end_year) schoolYear, IF(is_active = 1, 'Active', 'Inactive') isActive FROM semesters
+        $sql = "SELECT semesters.id, semester, CONCAT(start_year, '-', end_year) schoolYear, IF(is_active = 1, 'Active', 'Inactive') isActive, IF(activated_semesters.id IS NOT NULL, 1, 0) isActivated FROM semesters
+                LEFT JOIN activated_semesters ON semesters.id = activated_semesters.semester_id
                 WHERE (semester LIKE ? OR start_year LIKE ? OR end_year LIKE ?)
                 ORDER BY CONCAT(start_year, '-', end_year) DESC, semester DESC
                 LIMIT ? OFFSET ?";
@@ -142,6 +143,10 @@ class SemesterRepo extends Database
             $db->exec("UPDATE semesters SET is_active = 0 WHERE is_active = 1");
 
             $stmt = $db->prepare("UPDATE semesters SET is_active = 1 WHERE id = :id");
+            $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $stmt = $db->prepare("INSERT INTO activated_semesters (semester_id) VALUES (:id)");
             $stmt->bindParam(":id", $id, PDO::PARAM_INT);
             $stmt->execute();
 

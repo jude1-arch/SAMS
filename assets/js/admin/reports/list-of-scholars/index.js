@@ -61,6 +61,19 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   document
+    .getElementById("manage-signatories-btn")
+    .addEventListener("click", function () {
+      document.getElementById("signatories-modal").classList.remove("hidden");
+    });
+
+  document
+    .getElementById("cancel-signatories-btn")
+    .addEventListener("click", function () {
+      document.getElementById("signatories-modal").classList.add("hidden");
+      document.getElementById("export-excel-form").reset();
+    });
+
+  document
     .getElementById("export-excel-form")
     .addEventListener("submit", function (e) {
       e.preventDefault();
@@ -69,6 +82,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const selectedAcademicPeriod = academicPeriodSelect.value;
       if (selectedAcademicPeriod) {
         window.location.href = `${baseUrl}/api/admin/download/list-of-scholars/${selectedAcademicPeriod}?${paramString}`;
+        this.reset();
+        document.getElementById("signatories-modal").classList.add("hidden");
       } else {
         showAlert({
           icon: "error",
