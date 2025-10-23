@@ -9,6 +9,14 @@ class CampusRepo extends Database
 {
     public function __construct() {}
 
+    public function selectAll()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, name, address FROM campuses WHERE is_active = 1 ORDER BY name ASC");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findOneById(int $id)
     {
         $db = $this->db();

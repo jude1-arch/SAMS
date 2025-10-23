@@ -116,6 +116,18 @@ class DepartmentRepo extends Database
         return $stmt->fetchAll();
     }
 
+    public function selectAll()
+    {
+        $sql = "SELECT a.id as department_id, a.code, a.description, b.id as campus_id, b.name as campus FROM departments a
+                JOIN campuses b ON b.id = a.campus_id
+                WHERE a.is_active = 1
+                ORDER BY a.code";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function count(string $search): int
     {
         $sql = "SELECT COUNT(*) as total FROM departments WHERE (code LIKE ? OR description LIKE ?) AND is_active = 1";

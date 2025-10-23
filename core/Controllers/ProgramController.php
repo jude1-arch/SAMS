@@ -223,4 +223,24 @@ class ProgramController
             "message" => $deleted ? "Program successfully deleted" : "No changes has been saved",
         ]);
     }
+
+    public function getProgramsByDepartmentId($departmentId)
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You are not allowed to access this resource"
+            ]);
+            exit;
+        }
+        $programService = new ProgramService();
+        $programs = $programService->selectAllByDepartmentId($departmentId);
+
+        header('Content-Type: application/json');
+        echo json_encode([
+            "success" => true,
+            "data" => $programs
+        ]);
+    }
 }

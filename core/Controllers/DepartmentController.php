@@ -188,4 +188,23 @@ class DepartmentController
             "message" => $deleted ? "Department successfully deleted" : "No changes has been saved",
         ]);
     }
+
+    public function getDepartmentsByCampusId($campusId)
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You are not allowed to access this resource"
+            ]);
+            exit;
+        }
+        $departmentService = new DepartmentService();
+        $departments = $departmentService->selectAllByCampusId($campusId);
+        header('Content-Type: application/json');
+        echo json_encode([
+            "success" => true,
+            "data" => $departments,
+        ]);
+    }
 }

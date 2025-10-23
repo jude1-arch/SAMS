@@ -468,7 +468,7 @@ class ApplicationRepo extends Database
                                         a.student_first_name, 
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Pending'
+                                    ) LIKE ?) AND a.status = 'Pending' AND a.archived_at IS NULL
                             ORDER BY $sortColumn $sortOrder
                             LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -506,7 +506,7 @@ class ApplicationRepo extends Database
                                         a.student_first_name, 
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Pending' AND b.campus_id = ?
+                                    ) LIKE ?) AND a.status = 'Pending' AND a.archived_at IS NULL AND b.campus_id = ?
                             ORDER BY $sortColumn $sortOrder
                             LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -528,7 +528,7 @@ class ApplicationRepo extends Database
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
                                     ) LIKE ?)
-                 AND a.status = 'Pending'";
+                 AND a.status = 'Pending' AND a.archived_at IS NULL";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -547,7 +547,7 @@ class ApplicationRepo extends Database
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
                                     ) LIKE ?)
-         AND a.status = 'Pending' AND b.campus_id = ?";
+         AND a.status = 'Pending' AND a.archived_at IS NULL AND b.campus_id = ?";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -657,7 +657,7 @@ class ApplicationRepo extends Database
                             JOIN scholarships c ON c.id = b.scholarship_id
                             JOIN departments d ON d.id = a.department_id
                             JOIN programs e ON e.id = a.program_id
-                            WHERE b.status = 'Approved' AND a.campus_id = :campusId AND b.school_year_id = :semesterId
+                            WHERE b.status = 'Approved' AND a.campus_id = :campusId AND b.school_year_id = :semesterId AND a.archived_at IS NULL AND b.archived_at IS NULL
                             ORDER BY a.last_name, a.first_name, e.description, b.student_year_level, d.code");
         $stmt->bindValue(":campusId", $campusId, PDO::PARAM_INT);
         $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
@@ -687,7 +687,7 @@ class ApplicationRepo extends Database
                             JOIN departments d ON d.id = a.department_id
                             JOIN programs e ON e.id = a.program_id
                             JOIN campuses f ON f.id = a.campus_id
-                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND a.archived_at IS NULL AND b.archived_at IS NULL
                             ORDER BY f.name, a.last_name, a.first_name");
         $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
         $stmt->execute();
@@ -716,7 +716,7 @@ class ApplicationRepo extends Database
                             JOIN departments d ON d.id = a.department_id
                             JOIN programs e ON e.id = a.program_id
                             JOIN campuses f ON f.id = a.campus_id
-                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Academic'
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Academic' AND a.archived_at IS NULL AND b.archived_at IS NULL
                             ORDER BY f.name, a.last_name, a.first_name");
         $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
         $stmt->execute();
@@ -744,7 +744,7 @@ class ApplicationRepo extends Database
                             JOIN departments d ON d.id = a.department_id
                             JOIN programs e ON e.id = a.program_id
                             JOIN campuses f ON f.id = a.campus_id
-                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Non-Academic'
+                            WHERE b.status = 'Approved' AND b.school_year_id = :semesterId AND c.type = 'Non-Academic' AND a.archived_at IS NULL AND b.archived_at IS NULL
                             ORDER BY f.name, a.last_name, a.first_name");
         $stmt->bindValue(":semesterId", $semesterId, PDO::PARAM_INT);
         $stmt->execute();
@@ -801,7 +801,7 @@ class ApplicationRepo extends Database
                                     status,
                                     COUNT(id) AS total
                                 FROM applications
-                                WHERE school_year_id = :semesterId AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId)
+                                WHERE school_year_id = :semesterId AND archived_at IS NULL AND scholarship_id IN (SELECT id FROM scholarships WHERE campus_id = :campusId)
                                 GROUP BY status");
             $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
             $currentSemesterStmt->execute();
@@ -815,7 +815,7 @@ class ApplicationRepo extends Database
                                 status,
                                 COUNT(id) AS total
                             FROM applications
-                            WHERE school_year_id = :semesterId
+                            WHERE school_year_id = :semesterId AND archived_at IS NULL
                             GROUP BY status");
         $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
         $currentSemesterStmt->execute();
@@ -836,7 +836,7 @@ class ApplicationRepo extends Database
                                     COUNT(a.id) AS total
                                 FROM applications a
                                 JOIN scholarships b ON b.id = a.scholarship_id
-                                WHERE a.school_year_id = :semesterId AND b.campus_id = :campusId
+                                WHERE a.school_year_id = :semesterId AND b.campus_id = :campusId AND a.archived_at IS NULL
                                 GROUP BY b.type");
             $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
             $currentSemesterStmt->execute();
@@ -851,7 +851,7 @@ class ApplicationRepo extends Database
                                 COUNT(a.id) AS total
                             FROM applications a
                             JOIN scholarships b ON b.id = a.scholarship_id
-                            WHERE a.school_year_id = :semesterId
+                            WHERE a.school_year_id = :semesterId AND a.archived_at IS NULL
                             GROUP BY b.type");
         $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
         $currentSemesterStmt->execute();
@@ -884,11 +884,11 @@ class ApplicationRepo extends Database
                                 FROM year_levels dl
                                 CROSS JOIN departments d
                                 LEFT JOIN students_masterlist sml ON sml.year_level = dl.student_year_level
-                                    AND sml.department_id = d.id
+                                    AND sml.department_id = d.id AND sml.archived_at IS NULL
                                     AND sml.campus_id = ?
                                 LEFT JOIN applications a ON a.student_id_no = sml.id_number
                                     AND a.school_year_id = ?
-                                    AND a.status = 'Approved'
+                                    AND a.status = 'Approved' AND a.archived_at IS NULL
                                 GROUP BY dl.student_year_level, d.code
                                 ORDER BY dl.student_year_level, d.code");
             $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
@@ -917,10 +917,10 @@ class ApplicationRepo extends Database
                             FROM year_levels dl
                             CROSS JOIN departments d
                             LEFT JOIN students_masterlist sml ON sml.year_level = dl.student_year_level
-                                AND sml.department_id = d.id
+                                AND sml.department_id = d.id AND sml.archived_at IS NULL
                             LEFT JOIN applications a ON a.student_id_no = sml.id_number
                                 AND a.school_year_id = :semesterId
-                                AND a.status = 'Approved'
+                                AND a.status = 'Approved' AND a.archived_at IS NULL
                             GROUP BY dl.student_year_level, d.code
                             ORDER BY dl.student_year_level, d.code");
         $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
@@ -929,5 +929,13 @@ class ApplicationRepo extends Database
         $stmt->bindValue(":semesterId", $currentSemesterId);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function archiveAllPendingApplications()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET archived_at = NOW() WHERE status = 'Pending' AND archived_at IS NULL");
+        $stmt->execute();
+        return $stmt->rowCount();
     }
 }

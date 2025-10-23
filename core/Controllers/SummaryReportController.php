@@ -121,7 +121,7 @@ class SummaryReportController
             }
             $total = array_sum($mainCategory);
             $data .= "<td class='px-4 py-2 text-gray-700 font-black'>{$total}</td>";
-            $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+            $totalPercentage = $total > 0 ? number_format(($total / array_sum($campusEnrollees)) * 100, 2) : 0;
             $data .= "<td class='px-4 py-2 text-gray-700 font-black'>{$totalPercentage}%</td>";
             $data .= "</tr>";
             foreach ($perCategoryCounts[$k] as $j => $category) {
@@ -134,7 +134,7 @@ class SummaryReportController
                 }
                 $total = array_sum($category);
                 $data .= "<td class='px-4 py-2 text-gray-700 font-black italic'>{$total}</td>";
-                $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $totalPercentage = $total > 0 ? number_format(($total / array_sum($campusEnrollees)) * 100, 2) : 0;
                 $data .= "<td class='px-4 py-2 text-gray-700 font-black italic'>{$totalPercentage}%</td>";
                 $data .= "</tr>";
                 if (isset($perScholarshipCounts[$k][$j])) {
@@ -148,7 +148,7 @@ class SummaryReportController
                         }
                         $total = array_sum($scholarshipCounts);
                         $data .= "<td class='px-4 py-2 text-gray-700'>{$total}</td>";
-                        $totalPercentage = $total > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                        $totalPercentage = $total > 0 ? number_format(($total / array_sum($campusEnrollees)) * 100, 2) : 0;
                         $data .= "<td class='px-4 py-2 text-gray-700'>{$totalPercentage}%</td>";
                         $data .= "</tr>";
                     }
@@ -165,7 +165,7 @@ class SummaryReportController
         }
         $overallTotal = array_sum($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS']) + array_sum($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']);
         $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>{$overallTotal}</td>";
-        $overallTotalPercentage = $overallTotal > 0 ? ($overallTotal / array_sum($campusEnrollees)) * 100 : 0;
+        $overallTotalPercentage = $overallTotal > 0 ? number_format(($overallTotal / array_sum($campusEnrollees)) * 100, 2) : 0;
         $data .= "<td class='px-4 py-2 text-gray-700 font-black bg-[#C6E0B4]'>{$overallTotalPercentage}%</td>";
         $data .= "</tr>";
         $data .= "<tr class='sticky bottom-3'>

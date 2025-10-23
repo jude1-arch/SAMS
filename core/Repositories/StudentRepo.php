@@ -7,13 +7,31 @@ use PDO;
 
 class StudentRepo extends Database
 {
-    public function findOneById(int $id)
+    public function findOneById(string $id)
     {
         $db = $this->db();
         $stmt = $db->prepare("SELECT * FROM students_masterlist WHERE id = :id");
         $stmt->bindParam(":id", $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetch();
+    }
+
+    public function findIdNumberById(int $id)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id_number FROM students_masterlist WHERE id = :id");
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    public function existByIdNumber(string $idNumber)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT COUNT(id) FROM students_masterlist WHERE id_number = :idNumber");
+        $stmt->bindParam(":idNumber", $idNumber, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetchColumn() > 0;
     }
 
     public function getEmailByUserId(int $userId)
@@ -121,6 +139,24 @@ class StudentRepo extends Database
         return $stmt->fetchColumn() > 0;
     }
 
+    public function existsByUniqueFieldsExcludingId($id, $studentIdNo, $firstName, $lastName)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                COUNT(a.id)
+                            FROM students_masterlist a
+                            WHERE a.id_number = :studentIdNo AND
+                            a.first_name = :firstName AND
+                            a.last_name = :lastName AND
+                            a.id != :studentId");
+        $stmt->bindValue(":studentIdNo", $studentIdNo);
+        $stmt->bindValue(":firstName", $firstName);
+        $stmt->bindValue(":lastName", $lastName);
+        $stmt->bindValue(":studentId", $id);
+        $stmt->execute();
+        return $stmt->fetchColumn() > 0;
+    }
+
     public function hasAccount($studentIdNo)
     {
         $db = $this->db();
@@ -201,7 +237,7 @@ JOIN sibling_orders g ON g.id = a.sibling_order_id
 JOIN indigenous_affiliations h ON h.id = a.indigenous_affiliation_id
 JOIN parents_monthly_incomes i ON i.id = a.parents_monthly_income_id
 JOIN religions j ON j.id = a.religion_id
-WHERE 1=1
+WHERE 1=1 AND a.archived_at IS NULL
 SQL;
         $countSql = "SELECT COUNT(a.id) FROM students_masterlist a
                     LEFT JOIN users b ON b.student_id = a.id
@@ -212,7 +248,7 @@ SQL;
                     JOIN sibling_orders g ON g.id = a.sibling_order_id
                     JOIN indigenous_affiliations h ON h.id = a.indigenous_affiliation_id
                     JOIN parents_monthly_incomes i ON i.id = a.parents_monthly_income_id
-                    JOIN religions j ON j.id = a.religion_id WHERE 1=1";
+                    JOIN religions j ON j.id = a.religion_id WHERE 1=1 AND a.archived_at IS NULL";
         $operatorMap = [
             'text' => ['contains' => 'LIKE', 'notContains' => 'NOT LIKE', 'equal' => '=', 'notEqual' => '!=', 'starts' => 'LIKE', 'ends' => 'LIKE', 'empty' => 'EMPTY', 'notEmpty' => 'NOT_EMPTY'],
             'num' => ['equal' => '=', 'notEqual' => '!=', 'greater' => '>', 'greaterOrEqual' => '>=', 'less' => '<', 'lessOrEqual' => '<=', 'empty' => 'EMPTY', 'notEmpty' => 'NOT_EMPTY'],
@@ -240,16 +276,6 @@ SQL;
         if (!empty($request['columns'])) {
             foreach ($request['columns'] as $i => $col) {
                 $colName = $columns[$i] ?? null;
-                // if ($colName === 'a.has_account') {
-                //     if (isset($col['columnControl']['search']['value']) && $col['columnControl']['search']['value'] === '0') {
-                //         $sql .= " AND (b.id IS NULL)";
-                //         $countSql .= " AND (b.id IS NULL)";
-                //     } elseif (isset($col['columnControl']['search']['value']) && $col['columnControl']['search']['value'] === '1') {
-                //         $sql .= " AND (b.id IS NOT NULL)";
-                //         $countSql .= " AND (b.id IS NOT NULL)";
-                //     }
-                //     continue;
-                // }
                 if (!$colName) continue;
 
                 if (!empty($col['columnControl']['list'])) {
@@ -315,7 +341,7 @@ SQL;
         $stmtFiltered->execute();
         $filtered = $stmtFiltered->fetchColumn();
 
-        $total = $db->query("SELECT COUNT(*) FROM students_masterlist")->fetchColumn();
+        $total = $db->query("SELECT COUNT(*) FROM students_masterlist WHERE archived_at IS NULL")->fetchColumn();
 
         return [
             "draw" => (int)($request['draw'] ?? 0),
@@ -345,5 +371,121 @@ SQL;
             ":campus_id" => $data['campus_id'],
         ]);
         return $db->lastInsertId();
+    }
+
+    public function createStudent(array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("INSERT INTO students_masterlist 
+                                (id_number, first_name, middle_name, last_name, year_level, campus_id, department_id, program_id)
+                                VALUES 
+                                    (:id_number, :first_name, :middle_name, :last_name, :year_level, :campus_id, :department_id, :program_id)");
+        $stmt->execute([
+            ":id_number" => $data['id-number'],
+            ":first_name" => $data['first-name'],
+            ":middle_name" => $data['middle-name'],
+            ":last_name" => $data['last-name'],
+            ":year_level" => $data['year-level'],
+            ":campus_id" => $data['campus'],
+            ":department_id" => $data['department'],
+            ":program_id" => $data['program'],
+        ]);
+        return $db->lastInsertId();
+    }
+
+    public function createStudentProfile(array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("INSERT INTO students_masterlist 
+                                (id_number, first_name, middle_name, last_name, suffix, sex, birthdate, age, year_level, email, contact_number, citizenship, address, is_active, civil_status_id, campus_id, department_id, program_id, sibling_order_id, indigenous_affiliation_id, parents_monthly_income_id, religion_id)
+                                VALUES 
+                                    (:id_number, :first_name, :middle_name, :last_name, :suffix, :sex, :birthdate, :age, :year_level, :email, :contact_number, :citizenship, :address, :is_active, :civil_status_id, :campus_id, :department_id, :program_id, :sibling_order_id, :indigenous_affiliation_id, :parents_monthly_income_id, :religion_id)");
+        $stmt->execute([
+            ":id_number" => $data['ID Number'],
+            ":first_name" => $data['First Name'],
+            ":middle_name" => $data['Middle Name'],
+            ":last_name" => $data['Last Name'],
+            ":suffix" => $data['Suffix'],
+            ":sex" => $data['Sex (Male/Female)'],
+            ":birthdate" => $data['Date of Birth (YYYY-MM-DD)'],
+            ":age" => $data['Age'],
+            ":year_level" => $data['Year Level (1st/2nd/3rd/4th/Graduate)'],
+            ":email" => $data['Email'],
+            ":contact_number" => $data['Contact Number'],
+            ":citizenship" => $data['Citizenship (Filipino/Dual Citizenship/Foreigner)'],
+            ":address" => $data['Address'],
+            ":is_active" => $data['Is Active (1 for Active, 0 for Inactive)'],
+            ":civil_status_id" => $data['Civil Status ID'],
+            ":campus_id" => $data['Campus ID'],
+            ":department_id" => $data['Department ID'],
+            ":program_id" => $data['Program ID'],
+            ":sibling_order_id" => $data['Sibling Order ID'],
+            ":indigenous_affiliation_id" => $data['Indigenous Affiliation ID'],
+            ":parents_monthly_income_id" => $data['Parents Monthly Income ID'],
+            ":religion_id" => $data['Religion ID'],
+        ]);
+        return $db->lastInsertId();
+    }
+
+    public function updateStudent(int $id, array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE students_masterlist SET
+                                first_name = :first_name,
+                                middle_name = :middle_name,
+                                last_name = :last_name,
+                                year_level = :year_level,
+                                campus_id = :campus_id,
+                                department_id = :department_id,
+                                program_id = :program_id
+                              WHERE id = :id");
+        return $stmt->execute([
+            ":first_name" => $data['e-first-name'],
+            ":middle_name" => $data['e-middle-name'],
+            ":last_name" => $data['e-last-name'],
+            ":year_level" => $data['e-year-level'],
+            ":campus_id" => $data['e-campus'],
+            ":department_id" => $data['e-department'],
+            ":program_id" => $data['e-program'],
+            ":id" => $id
+        ]);
+    }
+
+    public function getStudentStatus(int $id)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT is_active FROM students_masterlist WHERE id = :id");
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return (bool)$stmt->fetchColumn();
+    }
+
+    public function toggleActiveStatus(int $id, bool $isActive)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE students_masterlist SET is_active = :is_active WHERE id = :id");
+        return $stmt->execute([
+            ":is_active" => $isActive ? 1 : 0,
+            ":id" => $id,
+        ]);
+    }
+
+    public function deleteStudent(int $id)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("DELETE FROM students_masterlist WHERE id = :id");
+        return $stmt->execute([
+            ":id" => $id,
+        ]);
+    }
+
+    public function resetPassword(int $userId, string $newPassword)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET password = :password WHERE id = :id");
+        return $stmt->execute([
+            ":password" => $newPassword,
+            ":id" => $userId,
+        ]);
     }
 }

@@ -98,7 +98,7 @@ class BeneficiaryRepo extends Database
                                         a.student_first_name, 
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Approved'
+                                    ) LIKE ?) AND a.status = 'Approved' AND a.archived_at IS NULL
                             ORDER BY $sortColumn $sortOrder
                             LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -136,7 +136,7 @@ class BeneficiaryRepo extends Database
                                         a.student_first_name, 
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Approved' AND b.campus_id = ?
+                                    ) LIKE ?) AND a.status = 'Approved' AND a.archived_at IS NULL AND b.campus_id = ?
                             ORDER BY $sortColumn $sortOrder
                             LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -158,7 +158,7 @@ class BeneficiaryRepo extends Database
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
                                     ) LIKE ?)
-                 AND a.status = 'Approved'";
+                 AND a.status = 'Approved' AND a.archived_at IS NULL";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
@@ -177,7 +177,7 @@ class BeneficiaryRepo extends Database
                                         NULLIF(a.student_middle_name, ''), 
                                         a.student_last_name
                                     ) LIKE ?)
-         AND a.status = 'Approved' AND b.campus_id = ?";
+         AND a.status = 'Approved' AND a.archived_at IS NULL AND b.campus_id = ?";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);

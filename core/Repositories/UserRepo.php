@@ -16,8 +16,9 @@ class UserRepo extends Database
                                 c.name as campus
                             FROM users a
                             JOIN roles b ON b.id = a.role_id
+                            LEFT JOIN students_masterlist d ON d.id = a.student_id
                             LEFT JOIN campuses c ON c.id = a.campus_id
-                            WHERE a.username = :username");
+                            WHERE a.username = :username AND d.archived_at IS NULL");
         $stmt->bindParam(":username", $username, PDO::PARAM_STR);
         $stmt->execute();
         return $stmt->fetch();

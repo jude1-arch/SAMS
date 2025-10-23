@@ -9,6 +9,18 @@ class IndigenousAffiliationRepo extends Database
 
     public function __construct() {}
 
+    public function selectAll()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                id,
+                                name
+                            FROM indigenous_affiliations
+                            ORDER BY id");
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function findAll()
     {
         $db = $this->db();
