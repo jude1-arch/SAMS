@@ -105,6 +105,18 @@ $router->put("/api/admin/campus-admins/{id}/reset-password", [CampusAdminControl
 $router->delete("/api/admin/campus-admins/{id}", [CampusAdminController::class, 'deleteCampusAdmin']);
 // Students
 $router->get("/api/admin/students", [StudentController::class, 'getStudents']);
+$router->get("/api/admin/students/{id}", [StudentController::class, 'getStudentById']);
+$router->get("/api/admin/departments/campus/{campusId}", [DepartmentController::class, 'getDepartmentsByCampusId']);
+$router->get('/api/admin/programs/department/{departmentId}', [ProgramController::class, 'getProgramsByDepartmentId']);
+$router->post("/api/admin/students", [StudentController::class, 'createStudent']);
+$router->put("/api/admin/students/{id}", [StudentController::class, 'updateStudent']);
+$router->patch("/api/admin/students/{id}", [StudentController::class, 'toggleStudentStatus']);
+$router->delete("/api/admin/students/{id}", [StudentController::class, 'deleteStudent']);
+$router->put("/api/admin/students/{id}/reset-password", [StudentController::class, 'resetStudentPassword']);
+$router->post("/api/admin/students/download/import-template", [StudentController::class, 'downloadStudentTemplate']);
+$router->post("/api/admin/students/download/reference-data", [StudentController::class, 'downloadReferenceTables']);
+$router->post("/api/admin/students/bulk-import", [StudentController::class, 'bulkImportStudents']);
+$router->get("/api/admin/students/import/progress", [StudentController::class, 'getImportProgress']);
 // Reports
 $router->get("/api/admin/summary-report/{id}", [SummaryReportController::class, 'getSummaryReport']);
 $router->get("/api/admin/download/summary-report/{id}", [SummaryReportController::class, 'downloadSummaryReportAsExcel']);
@@ -114,6 +126,15 @@ $router->get("/api/admin/dashboard/get-monthly-applications", [DashboardControll
 $router->get("/api/admin/dashboard/get-application-status-distribution", [DashboardController::class, 'getApplicationStatusDistribution']);
 $router->get("/api/admin/dashboard/get-scholarship-type-distribution", [DashboardController::class, 'getScholarshipTypeDistribution']);
 $router->get("/api/admin/dashboard/get-scholar-yearlevel-department-distribution", [DashboardController::class, 'getScholarYearLevelPerDepartmentDistribution']);
+// Arvhices
+$router->get("/admin/archives/applications", [\Core\Controllers\ArchiveController::class, 'archivedApplicationsIndex']);
+$router->get("/admin/archives/beneficiaries", [\Core\Controllers\ArchiveController::class, 'archivedBeneficiariesIndex']);
+$router->get("/admin/archives/students", [\Core\Controllers\ArchiveController::class, 'archivedStudentsIndex']);
+$router->get("/api/admin/archives/applications", [\Core\Controllers\ArchiveController::class, 'getAllArchivedApplications']);
+$router->get("/api/admin/archives/beneficiaries", [\Core\Controllers\ArchiveController::class, 'getAllArchivedBeneficiaries']);
+$router->get("/api/admin/archives/students", [\Core\Controllers\ArchiveController::class, 'getAllArchivedStudents']);
+$router->put("/api/admin/archives/beneficiaries/{id}/restore", [\Core\Controllers\ArchiveController::class, 'restoreArchivedBeneficiary']);
+$router->put("/api/admin/archives/students/{id}/restore", [\Core\Controllers\ArchiveController::class, 'restoreArchivedStudent']);
 // Student Routes
 // Scholarships
 $router->get("/scholarships", [StudentScholarshipController::class, 'index']);

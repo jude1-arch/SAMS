@@ -69,4 +69,9 @@ class CampusService
         }
         return $this->campusRepo->deleteById($id);
     }
+
+    public function getAllCampuses()
+    {
+        return $this->campusRepo->getIdNamesForSelect();
+    }
 }

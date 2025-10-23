@@ -8,6 +8,17 @@ use PDO;
 class ProgramRepo extends Database
 {
     public function __construct() {}
+    public function selectAll()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT a.id as program_id, a.code, a.description, b.id as department_id, b.description as department, c.id as campus_id, c.name as campus
+                                FROM programs a
+                                JOIN departments b ON b.id = a.department_id
+                                JOIN campuses c ON c.id = b.campus_id
+                             WHERE a.is_active = 1 ORDER BY a.description");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     public function findOneById(int $id)
     {
@@ -213,5 +224,14 @@ class ProgramRepo extends Database
         $stmt = $db->prepare("SELECT DISTINCT code FROM programs WHERE is_active = 1 ORDER BY code");
         $stmt->execute();
         return $stmt->fetchAll();
+    }
+
+    public function selectAllByDepartmentId(int $departmentId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, description name FROM programs WHERE department_id = ? AND is_active = 1");
+        $stmt->bindValue(1, $departmentId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

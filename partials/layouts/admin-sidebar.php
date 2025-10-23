@@ -80,7 +80,7 @@ $currentPath = getCurrentPath($_SERVER);
     </a>
 
     <p class="uppercase text-slate-500 p-4 font-semibold text-sm">User Management</p>
-    <?php if (session('user,role') === 'head_admin'): ?>
+    <?php if (session('user,role') === 'head_admin' || session('user,role') === 'superadmin'): ?>
         <a
             href="<?= BASE_URL ?>/admin/user-management/campus-admins"
             class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
@@ -111,5 +111,27 @@ $currentPath = getCurrentPath($_SERVER);
         <?= $currentPath === "/admin/reports/list-of-scholars" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
     ">
         <i class="fi fi-tr-member-list pt-1"></i> List of Scholars
+    </a>
+    <p class="uppercase text-slate-500 p-4 font-semibold text-sm">archives</p>
+    <a
+        href="<?= BASE_URL ?>/admin/archives/applications"
+        class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
+        <?= $currentPath === "/admin/archives/applications" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+    ">
+        <i class="fi fi-tr-ballot pt-1"></i> Applications
+    </a>
+    <a
+        href="<?= BASE_URL ?>/admin/archives/beneficiaries"
+        class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
+        <?= $currentPath === "/admin/archives/beneficiaries" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+    ">
+        <i class="fi fi-tr-graduation-cap pt-1"></i> Beneficiaries
+    </a>
+    <a
+        href="<?= BASE_URL ?>/admin/archives/students"
+        class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
+        <?= $currentPath === "/admin/archives/students" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+    ">
+        <i class="fi fi-tr-graduation-cap pt-1"></i> Students
     </a>
 </aside>

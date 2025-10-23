@@ -39,6 +39,11 @@ export const bindSemesterEvents = () => {
       confirmButtonText: "Yes",
       text: "Are you sure you want to activate this semester?",
       callback: async () => {
+        showAlert({
+          text: "Activating semester...",
+          allowOutsideClick: false,
+          showLoaderOnConfirm: true,
+        });
         const { data } = await activateSemester(id);
         showAlert({
           text: data.message,

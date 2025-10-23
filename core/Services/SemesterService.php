@@ -74,6 +74,8 @@ class SemesterService
             throw new UnableToProcessException();
         }
         $scholarshipRepo = new ScholarshipRepo();
+        $applicationRepo = new \Core\Repositories\ApplicationRepo();
+        $applicationRepo->archiveAllPendingApplications();
         $scholarshipRepo->reCreateRenewalAndActive();
         $this->sendNewInAppNotificationToCampusAdmin();
         return true;
