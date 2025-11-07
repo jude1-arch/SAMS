@@ -135,7 +135,7 @@ export const rejectedViewGrid = new Grid({
       name: "Student ID Number",
       width: "220px",
       formatter: (_, row) => {
-        const id = row.cells[8].data;
+        const id = row.cells[10].data;
         const data = row.cells[0].data;
         return html(`
               <a href="javascript:void(0)" class="text-blue-600" onclick="onClickViewRejected(${id})">${data}</a>

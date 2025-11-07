@@ -115,7 +115,8 @@ class ArchiveController
 
         $archivedRepo = new \Core\Repositories\ArchivedRepo();
         $result = $archivedRepo->restoreArchivedBeneficiary($id);
-
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('RESTORE_ARCHIVED_BENEFICIARY', 'Archive', null, 'Restored archived beneficiary with ID: ' . $id, null, session('user,id'));
         header('Content-Type: application/json');
         echo json_encode($result);
     }
@@ -148,7 +149,8 @@ class ArchiveController
 
         $archivedRepo = new \Core\Repositories\ArchivedRepo();
         $result = $archivedRepo->restoreArchivedStudent($id);
-
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('RESTORE_ARCHIVED_STUDENT', 'Archive', null, 'Restored archived student with ID: ' . $id, null, session('user,id'));
         header('Content-Type: application/json');
         echo json_encode($result);
     }

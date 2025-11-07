@@ -36,7 +36,7 @@ export const bindRejectedEvents = () => {
           file[i]
         }" download="${uploadedFilename[i]}">Download</a>
               ${
-                fileType[i].includes("image")
+                fileType[i]?.includes("image")
                   ? `<img src="${baseUrl}/uploads/${file[i]}"/>`
                   : `<object data="${baseUrl}/uploads/${file[i]}" type="${fileType[i]}" width="100%" height="600px"></object>`
               }
