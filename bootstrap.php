@@ -31,6 +31,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+use Core\Middlewares\RememberMeMiddleware;
+
 spl_autoload_register(function ($class) {
     $prefix = 'Core\\';
     $baseDir = __DIR__ . '/core/';
@@ -47,3 +49,6 @@ spl_autoload_register(function ($class) {
         require $file;
     }
 });
+
+$rememberMeMiddleware = new RememberMeMiddleware();
+$rememberMeMiddleware->handle();

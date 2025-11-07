@@ -6,7 +6,7 @@
     <table id="tbl-campus-admins" class="table w-full border display"></table>
 </div>
 <?php
-if (session('user,role') === 'head_admin') {
+if (session('user,role') === 'head_admin' || session('user,role') === 'superadmin') {
     partials('pages/admin/user-management/campus-admins/components/add-form', ["csrfToken" => $csrfToken, "campuses" => $campuses]);
     partials('pages/admin/user-management/campus-admins/components/edit-form', ["csrfToken" => $csrfToken, "campuses" => $campuses]);;
 }

@@ -81,7 +81,7 @@ class ProgramRepo extends Database
         return $stmt->fetchColumn() > 0;
     }
 
-    public function findAll(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder)
+    public function findAll(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder, int $campusId = 0, string $departmentCode = "")
     {
         $allowedSort = ['code', 'description', 'department', 'campus'];
         $sortColumn = in_array($sortColumn, $allowedSort) ? "a.$sortColumn" : 'a.code';
@@ -92,18 +92,43 @@ class ProgramRepo extends Database
             $sortColumn = 'c.name';
         }
         $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
+        $whereClause = "(a.code LIKE ? OR a.description LIKE ?) AND a.is_active = 1";
+        if ($campusId > 0) {
+            $whereClause .= " AND c.id = ?";
+        }
+        if ($departmentCode !== "") {
+            $whereClause .= " AND b.code = ?";
+        }
         $sql = "SELECT a.id, a.code, a.description, b.code department, c.name campus FROM programs a
                 JOIN departments b ON b.id = a.department_id
                 JOIN campuses c ON c.id = b.campus_id
-                WHERE (a.code LIKE ? OR a.description LIKE ?) AND a.is_active = 1
+                WHERE $whereClause
                 ORDER BY $sortColumn $sortOrder
                 LIMIT ? OFFSET ?";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(3, $limit, PDO::PARAM_STR);
-        $stmt->bindValue(4, $offset, PDO::PARAM_STR);
+        if ($campusId > 0) {
+            $stmt->bindValue(3, $campusId, PDO::PARAM_INT);
+            if ($departmentCode > 0) {
+                $stmt->bindValue(4, $departmentCode, PDO::PARAM_STR);
+                $stmt->bindValue(5, $limit, PDO::PARAM_STR);
+                $stmt->bindValue(6, $offset, PDO::PARAM_STR);
+            } else {
+                $stmt->bindValue(4, $limit, PDO::PARAM_STR);
+                $stmt->bindValue(5, $offset, PDO::PARAM_STR);
+            }
+        } else {
+            if ($departmentCode > 0) {
+                $stmt->bindValue(3, $departmentCode, PDO::PARAM_STR);
+                $stmt->bindValue(4, $limit, PDO::PARAM_STR);
+                $stmt->bindValue(5, $offset, PDO::PARAM_STR);
+            } else {
+                $stmt->bindValue(3, $limit, PDO::PARAM_STR);
+                $stmt->bindValue(4, $offset, PDO::PARAM_STR);
+            }
+        }
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -151,13 +176,29 @@ class ProgramRepo extends Database
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    public function count(string $search): int
+    public function count(string $search, int $campusId = 0, string $departmentCode = ""): int
     {
-        $sql = "SELECT COUNT(*) as total FROM programs WHERE (code LIKE ? OR description LIKE ?) AND is_active = 1";
+        $sql = "SELECT COUNT(*) as total FROM programs JOIN departments ON departments.id = programs.department_id WHERE (programs.code LIKE ? OR programs.description LIKE ?) AND programs.is_active = 1";
+        if ($campusId > 0) {
+            $sql .= " AND departments.campus_id = ?";
+        }
+        if ($departmentCode !== "") {
+            $sql .= " AND departments.code = ?";
+        }
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
+        if ($campusId > 0) {
+            $stmt->bindValue(3, $campusId, PDO::PARAM_INT);
+            if ($departmentCode !== "") {
+                $stmt->bindValue(4, $departmentCode, PDO::PARAM_STR);
+            }
+        } else {
+            if ($departmentCode !== "") {
+                $stmt->bindValue(3, $departmentCode, PDO::PARAM_STR);
+            }
+        }
         $stmt->execute();
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
     }
@@ -233,5 +274,25 @@ class ProgramRepo extends Database
         $stmt->bindValue(1, $departmentId, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function selectUniqueCodes()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT DISTINCT code FROM programs WHERE is_active = 1 ORDER BY code");
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function selectUniqueCodesByCampusId(int $campusId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT DISTINCT a.code FROM programs a
+                              JOIN departments b ON b.id = a.department_id
+                              WHERE b.campus_id = ? AND a.is_active = 1
+                              ORDER BY a.code");
+        $stmt->bindValue(1, $campusId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 }

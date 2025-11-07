@@ -4,6 +4,7 @@ namespace Core\Controllers;
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Services\ActivityLogService;
 use Core\Services\SemesterService;
 
 class SemesterController
@@ -153,6 +154,8 @@ class SemesterController
         }
         $semesterService = new SemesterService();
         $deleted = $semesterService->activateSemester($id);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logUpdate('SEMESTER ACTIVATED', $id);
         echo json_encode([
             "success" => true,
             "message" => $deleted ? "Semester successfully activated" : "No changes has been saved",

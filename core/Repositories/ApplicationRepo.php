@@ -3,6 +3,7 @@
 namespace Core\Repositories;
 
 use Core\Database;
+use Core\Services\ActivityLogService;
 use Exception;
 use PDO;
 
@@ -164,7 +165,22 @@ class ApplicationRepo extends Database
                 $requirementStmt->bindValue(":application_id", $applicationId);
                 $requirementStmt->execute();
             }
-
+            $activityLogService = new ActivityLogService();
+            $activityLogService->log(
+                'APPLICATION_SUBMISSION',
+                'Application',
+                null,
+                "Submitted scholarship application for {$student_first_name} {$student_last_name}",
+                [
+                    'application_id' => $applicationId,
+                    'student_id_no' => $student_id_no,
+                    'status' => 'Pending',
+                    'is_renewal' => $isRenewal,
+                    'student_first_name' => $student_first_name,
+                    'student_last_name' => $student_last_name,
+                    'scholarship_id' => $scholarship_id
+                ]
+            );
             $db->commit();
             return $applicationId;
         } catch (Exception $e) {
@@ -436,14 +452,38 @@ class ApplicationRepo extends Database
         return $stmt->fetch();
     }
 
-    public function findAllPending(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder)
+    public function findAllPending(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0)
     {
         $db = $this->db();
-        $allowedSort = ['campus'];
-        $sortColumn = in_array($sortColumn, $allowedSort) ? "$sortColumn" : 'campus';
+        $allowedSort = ['student_id_no', 'name'];
+        $sortColumn = in_array($sortColumn, $allowedSort) ? "$sortColumn" : 'student_id_no';
         $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
-        if ($sortColumn === 'campus') {
-            $sortColumn = "c.name";
+        if ($sortColumn === 'name') {
+            $sortColumn = "fullname";
+        }
+        if ($sortColumn === 'student_id_no') {
+            $sortColumn = "a.student_id_no";
+        }
+        $whereClause = "(b.name LIKE ? OR a.student_id_no LIKE ? OR
+                                    CONCAT_WS(' ',
+                                        a.student_first_name, 
+                                        NULLIF(a.student_middle_name, ''), 
+                                        a.student_last_name
+                                    ) LIKE ?) AND a.status = 'Pending' AND a.archived_at IS NULL";
+        if ($applicationType > 0) {
+            $whereClause .= " AND a.is_renewal = ?";
+        }
+        if ($scholarshipId > 0) {
+            $whereClause .= " AND b.id = ?";
+        }
+        if ($campusId > 0) {
+            $whereClause .= " AND b.campus_id = ?";
+        }
+        if ($departmentId > 0) {
+            $whereClause .= " AND e.code = ?";
+        }
+        if ($programId > 0) {
+            $whereClause .= " AND f.code = ?";
         }
         $stmt = $db->prepare("SELECT
                                 a.id,
@@ -455,27 +495,42 @@ class ApplicationRepo extends Database
                                 ) AS fullname,
                                 a.student_year_level,
                                 c.name campus,
-                                a.student_department,
-                                a.student_program,
+                                e.code student_department,
+                                f.code student_program,
                                 a.status,
-                                IF(a.is_renewal = 1, 'Renewal', 'New Application') application_type,
-                                b.name scholarship
+                                IF(a.is_renewal = 1, 'Renewal Application', 'New Application') application_type,
+                                b.name scholarship,
+                                DATE_FORMAT(a.created_at, '%Y-%m-%d') submitted_at
                             FROM applications a
                             JOIN scholarships b ON b.id = a.scholarship_id
                             JOIN campuses c ON c.id = b.campus_id
-                            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Pending' AND a.archived_at IS NULL
+                            JOIN students_masterlist d ON d.id_number = a.student_id_no
+                            JOIN departments e ON e.id = d.department_id
+                            JOIN programs f ON f.id = d.program_id
+                            WHERE $whereClause
                             ORDER BY $sortColumn $sortOrder
                             LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(4, $limit, PDO::PARAM_STR);
-        $stmt->bindValue(5, $offset, PDO::PARAM_STR);
+        $bindIndex = 4;
+        if ($applicationType > 0) {
+            $stmt->bindValue($bindIndex++, $applicationType, PDO::PARAM_INT);
+        }
+        if ($scholarshipId > 0) {
+            $stmt->bindValue($bindIndex++, $scholarshipId, PDO::PARAM_INT);
+        }
+        if ($campusId > 0) {
+            $stmt->bindValue($bindIndex++, $campusId, PDO::PARAM_INT);
+        }
+        if ($departmentId > 0) {
+            $stmt->bindValue($bindIndex++, $departmentId, PDO::PARAM_INT);
+        }
+        if ($programId > 0) {
+            $stmt->bindValue($bindIndex++, $programId, PDO::PARAM_INT);
+        }
+        $stmt->bindValue($bindIndex++, $limit, PDO::PARAM_STR);
+        $stmt->bindValue($bindIndex++, $offset, PDO::PARAM_STR);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -519,9 +574,12 @@ class ApplicationRepo extends Database
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countPending(string $search): int
+    public function countPending(string $search, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0): int
     {
         $sql = "SELECT COUNT(a.id) as total FROM applications a JOIN scholarships b ON b.id = a.scholarship_id
+                            JOIN students_masterlist d ON d.id_number = a.student_id_no
+                            JOIN departments e ON e.id = d.department_id
+                            JOIN programs f ON f.id = d.program_id
                 WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
                                     CONCAT_WS(' ',
                                         a.student_first_name, 
@@ -529,11 +587,42 @@ class ApplicationRepo extends Database
                                         a.student_last_name
                                     ) LIKE ?)
                  AND a.status = 'Pending' AND a.archived_at IS NULL";
+        if ($applicationType > 0) {
+            $sql .= " AND a.is_renewal = ?";
+        }
+        if ($scholarshipId > 0) {
+            $sql .= " AND b.id = ?";
+        }
+        if ($campusId > 0) {
+            $sql .= " AND b.campus_id = ?";
+        }
+        if ($departmentId > 0) {
+            $sql .= " AND e.code = ?";
+        }
+        if ($programId > 0) {
+            $sql .= " AND f.code = ?";
+        }
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
+        $bindIndex = 4;
+        if ($applicationType > 0) {
+            $stmt->bindValue($bindIndex++, $applicationType, PDO::PARAM_INT);
+        }
+        if ($scholarshipId > 0) {
+            $stmt->bindValue($bindIndex++, $scholarshipId, PDO::PARAM_INT);
+        }
+        if ($campusId > 0) {
+            $stmt->bindValue($bindIndex++, $campusId, PDO::PARAM_INT);
+        }
+        if ($departmentId > 0) {
+            $stmt->bindValue($bindIndex++, $departmentId, PDO::PARAM_INT);
+        }
+        if ($programId > 0) {
+            $stmt->bindValue($bindIndex++, $programId, PDO::PARAM_INT);
+        }
         $stmt->execute();
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
     }
@@ -861,14 +950,26 @@ class ApplicationRepo extends Database
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment()
+    public function getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment($departmentCodes = [])
     {
         $isCampusAdmin = session('user,role') === 'campus_admin';
         $campusId = session('user,campus_id') ?? null;
         $db = $this->db();
         if ($isCampusAdmin) {
+            $withDepartmentsCondition = "";
+            $params = [];
+            if (!empty($departmentCodes)) {
+                $placeholders = [];
+                foreach ($departmentCodes as $i => $code) {
+                    $placeholder = ":deptCode$i";
+                    $placeholders[] = $placeholder;
+                    $params[$placeholder] = $code;
+                }
+
+                $withDepartmentsCondition = "AND code IN (" . implode(',', $placeholders) . ")";
+            }
             $stmt = $db->prepare("WITH departments AS (
-                                    SELECT d.id, d.code FROM departments d JOIN campuses c ON c.id = d.campus_id WHERE c.id = ?
+                                    SELECT d.id, d.code FROM departments d JOIN campuses c ON c.id = d.campus_id WHERE c.id = :campusId $withDepartmentsCondition
                                 ),
                                 year_levels AS (
                                     SELECT '1st' AS student_year_level UNION
@@ -885,23 +986,38 @@ class ApplicationRepo extends Database
                                 CROSS JOIN departments d
                                 LEFT JOIN students_masterlist sml ON sml.year_level = dl.student_year_level
                                     AND sml.department_id = d.id AND sml.archived_at IS NULL
-                                    AND sml.campus_id = ?
+                                    AND sml.campus_id = :campusId2
                                 LEFT JOIN applications a ON a.student_id_no = sml.id_number
-                                    AND a.school_year_id = ?
+                                    AND a.school_year_id = :semesterId
                                     AND a.status = 'Approved' AND a.archived_at IS NULL
                                 GROUP BY dl.student_year_level, d.code
                                 ORDER BY dl.student_year_level, d.code");
             $currentSemesterStmt = $db->prepare("SELECT id FROM semesters WHERE is_active = 1 LIMIT 1");
             $currentSemesterStmt->execute();
             $currentSemesterId = $currentSemesterStmt->fetchColumn();
-            $stmt->bindValue(1, $campusId);
-            $stmt->bindValue(2, $campusId);
-            $stmt->bindValue(3, $currentSemesterId);
+            $stmt->bindValue(":campusId", $campusId);
+            $stmt->bindValue(":campusId2", $campusId);
+            $stmt->bindValue(":semesterId", $currentSemesterId);
+            foreach ($params as $placeholder => $value) {
+                $stmt->bindValue($placeholder, $value);
+            }
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
+        $withDepartmentsCondition = "";
+        $params = [];
+        if (!empty($departmentCodes)) {
+            $placeholders = [];
+            foreach ($departmentCodes as $i => $code) {
+                $placeholder = ":deptCode$i";
+                $placeholders[] = $placeholder;
+                $params[$placeholder] = $code;
+            }
+
+            $withDepartmentsCondition = "WHERE code IN (" . implode(',', $placeholders) . ")";
+        }
         $stmt = $db->prepare("WITH departments AS (
-                                SELECT id, code FROM departments
+                                SELECT id, code FROM departments $withDepartmentsCondition
                             ),
                             year_levels AS (
                                 SELECT '1st' AS student_year_level UNION
@@ -927,6 +1043,9 @@ class ApplicationRepo extends Database
         $currentSemesterStmt->execute();
         $currentSemesterId = $currentSemesterStmt->fetchColumn();
         $stmt->bindValue(":semesterId", $currentSemesterId);
+        foreach ($params as $placeholder => $value) {
+            $stmt->bindValue($placeholder, $value);
+        }
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -935,6 +1054,23 @@ class ApplicationRepo extends Database
     {
         $db = $this->db();
         $stmt = $db->prepare("UPDATE applications SET archived_at = NOW() WHERE status = 'Pending' AND archived_at IS NULL");
+        $stmt->execute();
+        return $stmt->rowCount();
+    }
+
+    public function archiveAllApprovedApplications()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET archived_at = NOW() WHERE status = 'Approved' AND archived_at IS NULL");
+        $stmt->execute();
+        return $stmt->rowCount();
+    }
+
+    public function rejectAllPendingApplications()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE applications SET status = 'Rejected', rejection_remarks = :rejectionRemarks WHERE status = 'Pending' AND archived_at IS NULL");
+        $stmt->bindValue(":rejectionRemarks", "Automatically rejected due to deadline for application submission has passed");
         $stmt->execute();
         return $stmt->rowCount();
     }

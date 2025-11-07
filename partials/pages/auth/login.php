@@ -27,7 +27,7 @@
                             <input type="checkbox" id="chk-remember-me" name="remember-me" class="h-4 w-4">
                             <label for="chk-remember-me" class="h-3 select-none">Remember me</label>
                         </div>
-                        <a href="" class="text-blue-600 hover:underline decoration-dashed underline-offset-8 select-none">Forgot password?</a>
+                        <a href="<?= BASE_URL ?>/auth/forgot-password" class="text-blue-600 hover:underline decoration-dashed underline-offset-8 select-none">Forgot password?</a>
                     </div>
                     <button id="login-button" class="bg-primary disabled:bg-gray-300 disabled:cursor-not-allowed text-white p-2 font-medium rounded shadow-2xl outline-none mt-2 h-[40px] flex items-center justify-center gap-3">Login</button>
                 </div>

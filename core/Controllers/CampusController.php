@@ -5,6 +5,7 @@ namespace Core\Controllers;
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
 use Core\Services\CampusService;
+use Core\Services\ActivityLogService;
 use Core\Controllers\CsrfController;
 
 class CampusController
@@ -120,7 +121,11 @@ class CampusController
         }
 
         $campusService = new CampusService();
-        $campusService->createCampus($name, $address);
+        $campusId = $campusService->createCampus($name, $address);
+
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logCreate('Campus', $campusId, ['name' => $name, 'address' => $address]);
+
         echo json_encode([
             "success" => true,
             "message" => "Campus successfully created",
@@ -194,5 +199,23 @@ class CampusController
             "success" => true,
             "message" => $deleted ? "Campus successfully deleted" : "No changes has been saved",
         ]);
+    }
+
+    public function getAllCampuses()
+    {
+        $authGuard = new AdminAuthGuard();
+        if (!$authGuard->hasAccess()) {
+            http_response_code(403);
+            echo json_encode([
+                "error" => "You are not allowed to access this resource"
+            ]);
+            exit;
+        }
+        $campusService = new CampusService();
+
+        $data = $campusService->getAllCampuses();
+
+        header('Content-Type: application/json');
+        echo json_encode($data);
     }
 }

@@ -62,7 +62,6 @@
                         role="menu"
                         aria-label="User menu"
                         class="absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg ring-1 ring-black/5 py-1 hidden z-50">
-                        <a href="<?= BASE_URL ?>/admin/profile" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">Profile</a>
                         <a href="<?= BASE_URL ?>/auth/logout" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">Logout</a>
                     </div>
                 </div>

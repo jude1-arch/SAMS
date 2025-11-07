@@ -90,6 +90,14 @@ class CampusAdminController
                 "lastName" => $lastName,
             ]);
             $pdo->commit();
+            $activityLogService = new \Core\Services\ActivityLogService();
+            $activityLogService->log('CREATE_CAMPUS_ADMIN', 'User', $userId, 'Created new campus admin', [
+                'firstName' => $firstName,
+                'middleName' => $middleName,
+                'lastName' => $lastName,
+                'campusId' => $campusId,
+                'username' => $username,
+            ], session('user,id'));
             echo json_encode([
                 "success" => true,
                 "message" => "Campus admin created successfully",
@@ -202,6 +210,14 @@ class CampusAdminController
                 "lastName" => $lastName,
             ]);
             $pdo->commit();
+            $activityLogService = new \Core\Services\ActivityLogService();
+            $activityLogService->log('UPDATE_CAMPUS_ADMIN', 'User', $id, 'Updated campus admin details', [
+                'firstName' => $firstName,
+                'middleName' => $middleName,
+                'lastName' => $lastName,
+                'campusId' => $campusId,
+                'username' => $username,
+            ], session('user,id'));
             echo json_encode([
                 "success" => true,
                 "message" => "Campus admin updated successfully",
@@ -236,6 +252,8 @@ class CampusAdminController
         }
         $userRepo = new \Core\Repositories\UserRepo();
         $userRepo->deleteByUserId($id);
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('DELETE_CAMPUS_ADMIN', 'User', $id, 'Deleted campus admin', null, session('user,id'));
         echo json_encode([
             "success" => true,
             "message" => "Campus admin deleted successfully",
@@ -262,6 +280,10 @@ class CampusAdminController
         $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
         $userRepo = new \Core\Repositories\UserRepo();
         $userRepo->updatePasswordByUserId($id, $hashedPassword);
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('RESET_CAMPUS_ADMIN_PASSWORD', 'User', $id, 'Reset campus admin password', [
+            'newPassword' => $newPassword,
+        ], session('user,id'));
         echo json_encode([
             "success" => true,
             "message" => "Password reset successfully to '" . $newPassword . "'",
@@ -286,6 +308,8 @@ class CampusAdminController
         }
         $userRepo = new \Core\Repositories\UserRepo();
         $userRepo->deactivateByUserId($id);
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('DEACTIVATE_CAMPUS_ADMIN', 'User', $id, 'Deactivated campus admin', null, session('user,id'));
         echo json_encode([
             "success" => true,
             "message" => "Campus admin deactivated successfully",
@@ -310,6 +334,8 @@ class CampusAdminController
         }
         $userRepo = new \Core\Repositories\UserRepo();
         $userRepo->activateByUserId($id);
+        $activityLogService = new \Core\Services\ActivityLogService();
+        $activityLogService->log('ACTIVATE_CAMPUS_ADMIN', 'User', $id, 'Activated campus admin', null, session('user,id'));
         echo json_encode([
             "success" => true,
             "message" => "Campus admin activated successfully",

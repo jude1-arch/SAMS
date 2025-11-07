@@ -4,6 +4,7 @@ namespace Core\Controllers;
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Services\CampusService;
 use Core\Services\DepartmentService;
 use Core\Services\ProgramService;
 
@@ -25,7 +26,6 @@ class ProgramController
         }
         $title = "Programs";
         $jsFile = 'index';
-        $departments = null;
         if ($this->userRole === 'campus_admin') {
             $description = "Manage degree programs and related courses";
             $jsFile = 'index.campus.admin';
@@ -33,6 +33,8 @@ class ProgramController
             $departments = $departmentService->selectAllByCampusId($this->campusId);
         } else {
             $description = "Degree programs and related courses";
+            $departments = (new DepartmentService())->selectUniqueCodes();
+            $campuses = (new CampusService())->getAllCampuses();
         }
         $csrfController = new CsrfController();
         $csrfToken = $csrfController->generateCsrfToken();
@@ -41,7 +43,8 @@ class ProgramController
             "title" => $title,
             "description" => $description,
             "csrfToken" => $csrfToken['csrfToken'],
-            "departments" => $departments
+            "departments" => $departments,
+            "campuses" => $campuses ?? null,
         ], 'private-layout', ["admin/programs/$jsFile"]);
     }
 
@@ -60,12 +63,14 @@ class ProgramController
         $search = $_GET['search'] ?? '';
         $sortColumn = $_GET['sortColumn'] ?? 'name';
         $sortOrder = $_GET['sortOrder'] ?? 'desc';
+        $campusId = $_GET['campusId'] ?? 0;
+        $departmentCode = $_GET['departmentCode'] ?? '';
 
         $programService = new ProgramService();
         if ($this->userRole === 'campus_admin') {
             $data = $programService->getProgramsByCampusId($page, $limit, $search, $sortColumn, $sortOrder, $this->campusId);
         } else {
-            $data = $programService->getPrograms($page, $limit, $search, $sortColumn, $sortOrder);
+            $data = $programService->getPrograms($page, $limit, $search, $sortColumn, $sortOrder, $campusId, $departmentCode);
         }
 
         header('Content-Type: application/json');

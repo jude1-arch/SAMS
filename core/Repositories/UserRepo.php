@@ -272,4 +272,57 @@ SQL;
         $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
         return $stmt->execute();
     }
+
+    public function storeRememberToken(int $userId, string $token, string $expiresAt)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET remember_token = :token, remember_token_expires_at = :expires_at WHERE id = :user_id");
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        $stmt->bindParam(":expires_at", $expiresAt, PDO::PARAM_STR);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function findByRememberToken(string $token)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT
+                                a.*,
+                                b.name as role,
+                                c.name as campus
+                            FROM users a
+                            JOIN roles b ON b.id = a.role_id
+                            LEFT JOIN students_masterlist d ON d.id = a.student_id
+                            LEFT JOIN campuses c ON c.id = a.campus_id
+                            WHERE a.remember_token = :token 
+                            AND a.remember_token_expires_at > NOW()
+                            AND a.is_active = 1
+                            AND (d.archived_at IS NULL OR d.archived_at IS NULL)");
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    public function clearRememberToken(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET remember_token = NULL, remember_token_expires_at = NULL WHERE id = :user_id");
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function clearRememberTokenByToken(string $token)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET remember_token = NULL, remember_token_expires_at = NULL WHERE remember_token = :token");
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        return $stmt->execute();
+    }
+
+    public function cleanupExpiredRememberTokens()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET remember_token = NULL, remember_token_expires_at = NULL WHERE remember_token_expires_at < NOW()");
+        return $stmt->execute();
+    }
 }

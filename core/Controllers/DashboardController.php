@@ -18,6 +18,12 @@ class DashboardController
         $description = "Overview of key scholarship stats and recent activities.";
         $applicationRepo = new \Core\Repositories\ApplicationRepo();
         $dashboardStats = $applicationRepo->getDashboardStats();
+        if (session('user,role') === 'campus_admin') {
+            $campusId = session('user,campus_id');
+            $departments = (new \Core\Services\DepartmentService())->selectUniqueCodesByCampusId($campusId);
+        } else {
+            $departments = (new \Core\Services\DepartmentService())->selectUniqueCodes();
+        }
         $dashboardStats = [
             'total_applications' => $dashboardStats['total_applications'] ?? 0,
             'approved_scholars' => $dashboardStats['approved_scholars'] ?? 0,
@@ -28,6 +34,7 @@ class DashboardController
             "title" => $title,
             "description" => $description,
             "dashboardStats" => $dashboardStats,
+            "departments" => $departments
         ], 'private-layout', ['admin/dashboard/index']);
     }
 
@@ -52,7 +59,11 @@ class DashboardController
     public function getScholarYearLevelPerDepartmentDistribution()
     {
         $applicationRepo = new \Core\Repositories\ApplicationRepo();
-        $results = $applicationRepo->getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment();
+        $departmentFilter = $_GET['departments'] ?? [];
+        if (!is_array($departmentFilter)) {
+            $departmentFilter = [];
+        }
+        $results = $applicationRepo->getBeneficiariesCountBySemesterIdGroupedByYearLevelAndDepartment($departmentFilter);
         $departments = [];
         foreach ($results as $row) {
             $dept = $row['department_code'];

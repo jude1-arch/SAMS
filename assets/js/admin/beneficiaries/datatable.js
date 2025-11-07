@@ -116,7 +116,19 @@ export const beneficiaryGrid = new Grid({
 export const beneficiaryViewGrid = new Grid({
   columns: [
     {
+      name: "Scholarship",
+      sort: false,
+      width: "190px",
+      formatter: (_, row) => {
+        const data = row.cells[9].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
+    },
+    {
       name: "Student ID Number",
+      width: "220px",
       formatter: (_, row) => {
         const id = row.cells[8].data;
         const data = row.cells[0].data;
@@ -127,43 +139,102 @@ export const beneficiaryViewGrid = new Grid({
     },
     {
       name: "Fullname",
-      width: "200px",
+      width: "250px",
+      formatter: (_, row) => {
+        const data = row.cells[1].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Year Level",
-      width: "250px",
+      width: "150px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[2].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Campus",
+      width: "150px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[3].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Department",
       sort: false,
+      width: "190px",
+      formatter: (_, row) => {
+        const data = row.cells[4].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Program",
       sort: false,
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[5].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Status",
       sort: false,
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[6].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Application Type",
+      width: "220px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[7].data;
+        if (data == "New Application") {
+          return html(`
+              <span class="bg-green-100 border border-green-800 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">New Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+        }
+        return html(`
+              <span class="bg-yellow-100 border border-yellow-800 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">Renewal Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+      },
     },
     {
       name: "id",
       hidden: true,
       sort: false,
     },
+    {
+      name: "submitted_at",
+      hidden: true,
+      sort: false,
+    },
   ],
   server: {
     url: baseUrl + "/api/admin/beneficiaries",
-    then: (data) =>
-      data.data.map((beneficiary) => [
+    then: (data) => {
+      return data.data.map((beneficiary) => [
         beneficiary.student_id_no,
         beneficiary.fullname,
         beneficiary.student_year_level,
@@ -173,7 +244,10 @@ export const beneficiaryViewGrid = new Grid({
         beneficiary.status,
         beneficiary.application_type,
         beneficiary.id,
-      ]),
+        beneficiary.scholarship,
+        beneficiary.submitted_at,
+      ]);
+    },
     total: (data) => data.total,
   },
   sort: {

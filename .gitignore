@@ -1,5 +1,8 @@
 .htaccess
 uploads/*
+!uploads/avatars/
+uploads/avatars/*
+!uploads/avatars/default-avatar.svg
 logs/*
 tailwind.config.js
 rate-limits/*

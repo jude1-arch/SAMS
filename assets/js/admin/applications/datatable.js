@@ -3,6 +3,16 @@ import { Grid, html } from "../../../vendor/gridjs/gridjs.umd.js";
 export const applicationGrid = new Grid({
   columns: [
     {
+      name: "Scholarship",
+      sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[8].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
+    },
+    {
       name: "Student ID Number",
       formatter: (_, row) => {
         const id = row.cells[7].data;
@@ -14,7 +24,7 @@ export const applicationGrid = new Grid({
     },
     {
       name: "Fullname",
-      width: "200px",
+      width: "100%",
     },
     {
       name: "Year Level",
@@ -76,6 +86,8 @@ export const applicationGrid = new Grid({
         application.status,
         application.application_type,
         application.id,
+        application.scholarship,
+        application.submitted_at,
       ]),
     total: (data) => data.total,
   },
@@ -88,7 +100,7 @@ export const applicationGrid = new Grid({
         if (columns.length) {
           const col = columns[0];
           const dir = col.direction === 1 ? "asc" : "desc";
-          const colName = ["type", "name"][col.index];
+          const colName = ["student_id_no", "name"][col.index];
           url.searchParams.set("sortColumn", colName);
           url.searchParams.set("sortOrder", dir);
         }
@@ -134,7 +146,19 @@ export const applicationGrid = new Grid({
 export const applicationViewGrid = new Grid({
   columns: [
     {
+      name: "Scholarship",
+      sort: false,
+      width: "190px",
+      formatter: (_, row) => {
+        const data = row.cells[9].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
+    },
+    {
       name: "Student ID Number",
+      width: "220px",
       formatter: (_, row) => {
         const id = row.cells[8].data;
         const data = row.cells[0].data;
@@ -145,43 +169,102 @@ export const applicationViewGrid = new Grid({
     },
     {
       name: "Fullname",
-      width: "200px",
+      width: "250px",
+      formatter: (_, row) => {
+        const data = row.cells[1].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Year Level",
-      width: "250px",
+      width: "150px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[2].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Campus",
+      width: "150px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[3].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Department",
       sort: false,
+      width: "190px",
+      formatter: (_, row) => {
+        const data = row.cells[4].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Program",
       sort: false,
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[5].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Status",
       sort: false,
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[6].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Application Type",
+      width: "220px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[7].data;
+        if (data == "New Application") {
+          return html(`
+              <span class="bg-green-100 border border-green-800 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">New Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+        }
+        return html(`
+              <span class="bg-yellow-100 border border-yellow-800 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">Renewal Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+      },
     },
     {
       name: "id",
       hidden: true,
       sort: false,
     },
+    {
+      name: "submitted_at",
+      hidden: true,
+      sort: false,
+    },
   ],
   server: {
     url: baseUrl + "/api/admin/applications",
-    then: (data) =>
-      data.data.map((application) => [
+    then: (data) => {
+      return data.data.map((application) => [
         application.student_id_no,
         application.fullname,
         application.student_year_level,
@@ -191,7 +274,10 @@ export const applicationViewGrid = new Grid({
         application.status,
         application.application_type,
         application.id,
-      ]),
+        application.scholarship,
+        application.submitted_at,
+      ]);
+    },
     total: (data) => data.total,
   },
   sort: {
@@ -203,7 +289,7 @@ export const applicationViewGrid = new Grid({
         if (columns.length) {
           const col = columns[0];
           const dir = col.direction === 1 ? "asc" : "desc";
-          const colName = ["type", "name", "campus"][col.index];
+          const colName = ["student_id_no", "name"][col.index];
           url.searchParams.set("sortColumn", colName);
           url.searchParams.set("sortOrder", dir);
         }
@@ -243,5 +329,6 @@ export const applicationViewGrid = new Grid({
     search: {
       placeholder: "Search by scholarship name or description...",
     },
+    noRecordsFound: "No applications found.",
   },
 });

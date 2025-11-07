@@ -712,4 +712,21 @@ SQL;
             throw $e;
         }
     }
+
+    public function findAllIdName()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, name FROM scholarships WHERE is_active = 1 AND semester_id = (SELECT id FROM semesters WHERE is_active = 1 LIMIT 1) ORDER BY name ASC");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findAllIdNameByCampusId($campusId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT id, name FROM scholarships WHERE is_active = 1 AND campus_id = :campusId AND semester_id = (SELECT id FROM semesters WHERE is_active = 1 LIMIT 1) ORDER BY name ASC");
+        $stmt->bindParam(":campusId", $campusId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

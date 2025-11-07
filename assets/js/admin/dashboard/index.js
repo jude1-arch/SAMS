@@ -19,6 +19,54 @@ const ctx3 = document.getElementById("scholarship-type-distribution");
 const ctx4 = document.getElementById(
   "scholar-yearlevel-department-distribution"
 );
+const filterByDepartmentSelect = document.getElementById("department-filter");
+$("#department-filter").selectize({
+  plugins: ["remove_button"],
+  placeholder: "Select departments...",
+  onChange: function () {
+    const select = document.getElementById("department-filter");
+    const selectedDepartments = Array.from(select.selectedOptions).map(
+      (option) => option.value
+    );
+    console.log("Selected Departments:", selectedDepartments);
+    let url = `${baseUrl}/api/admin/dashboard/get-scholar-yearlevel-department-distribution`;
+    if (selectedDepartments.length > 0) {
+      const params = new URLSearchParams();
+      selectedDepartments.forEach((dept) =>
+        params.append("departments[]", dept)
+      );
+      url += `?${params.toString()}`;
+    }
+    if (window.ylddChart) {
+      window.ylddChart.destroy();
+    }
+    ctx4.innerHTML = "";
+    fetch(url)
+      .then((response) => response.json())
+      .then((data) => {
+        window.ylddChart = new Chart(ctx4, {
+          type: "bar",
+          data: data,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              title: {
+                display: false,
+              },
+              legend: {
+                position: "top",
+              },
+            },
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true },
+            },
+          },
+        });
+      });
+  },
+});
 fetch(`${baseUrl}/api/admin/dashboard/get-monthly-applications`)
   .then((response) => response.json())
   .then((data) => {
@@ -149,7 +197,7 @@ fetch(
 )
   .then((response) => response.json())
   .then((data) => {
-    new Chart(ctx4, {
+    window.ylddChart = new Chart(ctx4, {
       type: "bar",
       data: data,
       options: {

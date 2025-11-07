@@ -106,7 +106,8 @@ class StudentRepo extends Database
                                 g.name sibling_order,
                                 h.name indigenous_affiliation,
                                 i.`range` parents_monthly_income,
-                                j.name religion
+                                j.name religion,
+                                a.avatar
                             FROM students_masterlist a
                             JOIN users b ON b.student_id = a.id
                             JOIN civil_statuses c ON c.id = a.civil_status_id
@@ -427,6 +428,60 @@ SQL;
         return $db->lastInsertId();
     }
 
+
+    public function updateStudentProfile(array $data, $idNumber)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE students_masterlist SET 
+                                first_name = :first_name,
+                                middle_name = :middle_name,
+                                last_name = :last_name,
+                                suffix = :suffix,
+                                sex = :sex,
+                                birthdate = :birthdate,
+                                age = :age,
+                                year_level = :year_level,
+                                email = :email,
+                                contact_number = :contact_number,
+                                citizenship = :citizenship,
+                                address = :address,
+                                is_active = :is_active,
+                                civil_status_id = :civil_status_id,
+                                campus_id = :campus_id,
+                                department_id = :department_id,
+                                program_id = :program_id,
+                                sibling_order_id = :sibling_order_id,
+                                indigenous_affiliation_id = :indigenous_affiliation_id,
+                                parents_monthly_income_id = :parents_monthly_income_id,
+                                religion_id = :religion_id
+                              WHERE id_number = :id_number");
+        $stmt->execute([
+            ":first_name" => $data['First Name'],
+            ":middle_name" => $data['Middle Name'],
+            ":last_name" => $data['Last Name'],
+            ":suffix" => $data['Suffix'],
+            ":sex" => $data['Sex (Male/Female)'],
+            ":birthdate" => $data['Date of Birth (YYYY-MM-DD)'],
+            ":age" => $data['Age'],
+            ":year_level" => $data['Year Level (1st/2nd/3rd/4th/Graduate)'],
+            ":email" => $data['Email'],
+            ":contact_number" => $data['Contact Number'],
+            ":citizenship" => $data['Citizenship (Filipino/Dual Citizenship/Foreigner)'],
+            ":address" => $data['Address'],
+            ":is_active" => $data['Is Active (1 for Active, 0 for Inactive)'],
+            ":civil_status_id" => $data['Civil Status ID'],
+            ":campus_id" => $data['Campus ID'],
+            ":department_id" => $data['Department ID'],
+            ":program_id" => $data['Program ID'],
+            ":sibling_order_id" => $data['Sibling Order ID'],
+            ":indigenous_affiliation_id" => $data['Indigenous Affiliation ID'],
+            ":parents_monthly_income_id" => $data['Parents Monthly Income ID'],
+            ":religion_id" => $data['Religion ID'],
+            ":id_number" => $idNumber,
+        ]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function updateStudent(int $id, array $data)
     {
         $db = $this->db();
@@ -487,5 +542,144 @@ SQL;
             ":password" => $newPassword,
             ":id" => $userId,
         ]);
+    }
+
+    public function updateStudentProfileByUserId(int $userId, array $data)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE students_masterlist 
+                              SET email = :email, 
+                                  contact_number = :contact_number, 
+                                  address = :address,
+                                  civil_status_id = :civil_status_id,
+                                  religion_id = :religion_id,
+                                  sibling_order_id = :sibling_order_id,
+                                  indigenous_affiliation_id = :indigenous_affiliation_id,
+                                  parents_monthly_income_id = :parents_monthly_income_id
+                              WHERE id = (SELECT student_id FROM users WHERE id = :user_id)");
+
+        $stmt->bindParam(":email", $data['email'], PDO::PARAM_STR);
+        $stmt->bindParam(":contact_number", $data['contact_number'], PDO::PARAM_STR);
+        $stmt->bindParam(":address", $data['address'], PDO::PARAM_STR);
+        $stmt->bindParam(":civil_status_id", $data['civil_status_id'], PDO::PARAM_INT);
+        $stmt->bindParam(":religion_id", $data['religion_id'], PDO::PARAM_INT);
+        $stmt->bindParam(":sibling_order_id", $data['sibling_order_id'], PDO::PARAM_INT);
+        $stmt->bindParam(":indigenous_affiliation_id", $data['indigenous_affiliation_id'], PDO::PARAM_INT);
+        $stmt->bindParam(":parents_monthly_income_id", $data['parents_monthly_income_id'], PDO::PARAM_INT);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+
+    public function getAvatarByUserId(int $userId)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT avatar FROM students_masterlist 
+                              WHERE id = (SELECT student_id FROM users WHERE id = :user_id)");
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    public function updateAvatar(int $userId, ?string $filename)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE students_masterlist 
+                              SET avatar = :avatar 
+                              WHERE id = (SELECT student_id FROM users WHERE id = :user_id)");
+
+        $stmt->bindParam(":avatar", $filename, PDO::PARAM_STR);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+
+    public function findByStudentIdAndEmail(string $studentId, string $email)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT 
+                                a.id,
+                                a.id_number,
+                                a.first_name,
+                                a.middle_name,
+                                a.last_name,
+                                a.email,
+                                b.id as user_id,
+                                b.username
+                            FROM students_masterlist a
+                            LEFT JOIN users b ON b.student_id = a.id
+                            WHERE a.id_number = :student_id 
+                            AND a.email = :email 
+                            AND a.archived_at IS NULL");
+        $stmt->bindParam(":student_id", $studentId, PDO::PARAM_STR);
+        $stmt->bindParam(":email", $email, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    public function createPasswordReset(int $studentId, string $email, string $token, string $expiresAt)
+    {
+        $db = $this->db();
+
+        $stmt = $db->prepare("DELETE FROM password_resets WHERE student_id = :student_id AND email = :email");
+        $stmt->bindParam(":student_id", $studentId, PDO::PARAM_INT);
+        $stmt->bindParam(":email", $email, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $stmt = $db->prepare("INSERT INTO password_resets (student_id, email, token, expires_at) VALUES (:student_id, :email, :token, :expires_at)");
+        $stmt->bindParam(":student_id", $studentId, PDO::PARAM_INT);
+        $stmt->bindParam(":email", $email, PDO::PARAM_STR);
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        $stmt->bindParam(":expires_at", $expiresAt, PDO::PARAM_STR);
+
+        return $stmt->execute();
+    }
+
+    public function findPasswordResetByToken(string $token)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("SELECT 
+                                pr.*,
+                                s.id_number,
+                                s.first_name,
+                                s.last_name,
+                                s.email,
+                                u.id as user_id,
+                                u.username
+                            FROM password_resets pr
+                            JOIN students_masterlist s ON s.id = pr.student_id
+                            LEFT JOIN users u ON u.student_id = s.id
+                            WHERE pr.token = :token 
+                            AND pr.expires_at > NOW() 
+                            AND pr.is_used = 0");
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    public function markPasswordResetAsUsed(string $token)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE password_resets SET is_used = 1 WHERE token = :token");
+        $stmt->bindParam(":token", $token, PDO::PARAM_STR);
+        return $stmt->execute();
+    }
+
+    public function updatePasswordByUserId(int $userId, string $hashedPassword)
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("UPDATE users SET password = :password WHERE id = :user_id");
+        $stmt->bindParam(":password", $hashedPassword, PDO::PARAM_STR);
+        $stmt->bindParam(":user_id", $userId, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    public function cleanupExpiredPasswordResets()
+    {
+        $db = $this->db();
+        $stmt = $db->prepare("DELETE FROM password_resets WHERE expires_at < NOW() OR is_used = 1");
+        return $stmt->execute();
     }
 }

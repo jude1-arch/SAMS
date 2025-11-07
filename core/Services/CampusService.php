@@ -36,16 +36,17 @@ class CampusService
         return $campus;
     }
 
-    public function createCampus(string $name, string $address)
+    public function createCampus(string $name, string $address): int
     {
         $exists = $this->campusRepo->existsByName($name);
         if ($exists) {
             throw new DuplicateEntryException("Campus already exists");
         }
-        $insert = $this->campusRepo->create($name, $address);
-        if ($insert <= 0) {
+        $insertId = $this->campusRepo->create($name, $address);
+        if ($insertId <= 0) {
             throw new UnableToProcessException();
         }
+        return (int)$insertId;
     }
 
     public function updateCampus(int $id, string $name, string $address)

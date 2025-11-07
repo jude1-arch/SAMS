@@ -75,7 +75,8 @@ class SemesterService
         }
         $scholarshipRepo = new ScholarshipRepo();
         $applicationRepo = new \Core\Repositories\ApplicationRepo();
-        $applicationRepo->archiveAllPendingApplications();
+        $applicationRepo->archiveAllApprovedApplications();
+        $applicationRepo->rejectAllPendingApplications();
         $scholarshipRepo->reCreateRenewalAndActive();
         $this->sendNewInAppNotificationToCampusAdmin();
         return true;

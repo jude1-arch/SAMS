@@ -85,11 +85,11 @@ class ApplicationService
         $this->sendEmailToStudent('submitted', $applicationId, $studentFullname);
     }
 
-    public function getApplications(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
+    public function getApplications(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0)
     {
         $offset = $page * $limit;
-        $applications = $this->applicationRepo->findAllPending($limit, $offset, $search, $sortColumn, $sortOrder);
-        $total = $this->applicationRepo->countPending($search);
+        $applications = $this->applicationRepo->findAllPending($limit, $offset, $search, $sortColumn, $sortOrder, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
+        $total = $this->applicationRepo->countPending($search, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
 
         return [
             "data" => $applications,
@@ -129,6 +129,8 @@ class ApplicationService
         $this->sendApprovedInAppNotificationToStudent($application->student_id_no, $id);
         $studentFullname = join(" ", array_filter([$application->student_first_name, $application->student_middle_name, $application->student_last_name]));
         $this->sendEmailToStudent('approved', $id, $studentFullname, $application->student_id_no);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logApplicationApproval($id, $studentFullname);
         return true;
     }
 
@@ -144,6 +146,8 @@ class ApplicationService
         $this->sendRejectedInAppNotificationToStudent($application->student_id_no, $id);
         $studentFullname = join(" ", array_filter([$application->student_first_name, $application->student_middle_name, $application->student_last_name]));
         $this->sendEmailToStudent('rejected', $id, $studentFullname, $application->student_id_no, $remarks);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logApplicationRejection($id, $studentFullname, $remarks);
         return true;
     }
 

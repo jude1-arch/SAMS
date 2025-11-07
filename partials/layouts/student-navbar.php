@@ -67,7 +67,7 @@ $currentPath = getCurrentPath($_SERVER);
                     <button
                         id="userMenuButton"
                         type="button"
-                        class="text-flex items-center justify-center font-extrabold rounded-full p-2 bg-white shadow-md h-12 w-12 text-lg hover:scale-95 duration-100 transition-transform hover:border"
+                        class="text-flex items-center justify-center font-extrabold rounded-full bg-white shadow-md h-12 w-12 text-lg hover:scale-95 duration-100 transition-transform hover:border"
                         aria-haspopup="menu"
                         aria-expanded="false"
                         aria-controls="userDropdown">
@@ -78,7 +78,18 @@ $currentPath = getCurrentPath($_SERVER);
                         role="menu"
                         aria-label="User menu"
                         class="absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg ring-1 ring-black/5 py-1 hidden z-50">
-                        <a href="<?= BASE_URL ?>/profile" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">My Profile</a>
+                        <nav class="flex flex-col justify-center md:hidden">
+                            <a href="<?= BASE_URL ?>" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">
+                                Home
+                            </a>
+                            <a href="<?= BASE_URL ?>/scholarships" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">
+                                Scholarships
+                            </a>
+                            <a href=" <?= BASE_URL ?>/my-applications" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">
+                                My Applications
+                            </a>
+                        </nav>
+                        <a href=" <?= BASE_URL ?>/my-profile" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">My Profile</a>
                         <a href="<?= BASE_URL ?>/auth/logout" class="block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">Logout</a>
                     </div>
                 </div>

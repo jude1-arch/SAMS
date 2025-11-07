@@ -168,7 +168,7 @@ export const departmentViewGrid = new Grid({
   className: {
     search: "float-right",
   },
-  height: "calc(100vh - 370px)",
+  height: "calc(100vh - 390px)",
   fixedHeader: true,
   language: {
     search: {

@@ -6,6 +6,7 @@ require_once BASE_PATH . '/vendor/autoload.php';
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Services\ActivityLogService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -623,13 +624,36 @@ class SummaryReportController
         $sheet->getStyle('A10:' . $lastCol . $row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
         $row++;
 
+        $preparedBy = $_GET['prepared_by'] ?? '';
+        $preparedByPosition = $_GET['prepared_by_position'] ?? '';
+        $notedBy = $_GET['noted_by'] ?? '';
+        $notedByPosition = $_GET['noted_by_position'] ?? '';
+        if ($preparedBy) {
+            $row += 2;
+            $sheet->setCellValue('A' . $row, 'Prepared by:')->getStyle('A' . $row);
+            $row += 3;
+            $sheet->setCellValue('A' . $row, $preparedBy)->getStyle('A' . $row)->getFont()->setBold(true);
+            $row++;
+            $sheet->setCellValue('A' . $row, $preparedByPosition);
+            $row++;
+        }
+        if ($notedBy) {
+            $row += 2;
+            $sheet->setCellValue('A' . $row, 'Noted by:')->getStyle('A' . $row);
+            $row += 3;
+            $sheet->setCellValue('A' . $row, $notedBy)->getStyle('A' . $row)->getFont()->setBold(true);
+            $row++;
+            $sheet->setCellValue('A' . $row, $notedByPosition);
+        }
+
         $filename = "Consolidated_" . $semester->semester . 'Sem_AY' . $semester->startYear . '-' . $semester->endYear . ".xlsx";
         $sheet->setTitle("Consolidated_" . $semester->semester . 'Sem_AY' . $semester->startYear . '-' . $semester->endYear);
         header("Content-Disposition: attachment; filename=\"$filename\"");
         header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         header("Pragma: no-cache");
         header("Expires: 0");
-
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'Summary Report');
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;
@@ -945,7 +969,8 @@ class SummaryReportController
         header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         header("Pragma: no-cache");
         header("Expires: 0");
-
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'Summary Report');
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;

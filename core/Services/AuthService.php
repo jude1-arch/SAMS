@@ -39,7 +39,7 @@ class AuthService
         }
     }
 
-    public function generateSession(string $username, int $userId, string $firstName, string|null $middleName, string $lastName, string $role, int|null $campusId, string|null $campus, string|null $studentIdNo)
+    public function generateSession(string $username, int $userId, string $firstName, string|null $middleName, string $lastName, string $role, int|null $campusId, string|null $campus, string|null $studentIdNo, string|null $avatar = null)
     {
         session([
             'user' => [
@@ -49,6 +49,7 @@ class AuthService
                     "firstName" => $firstName,
                     "middleName" => $middleName,
                     "lastName" => $lastName,
+                    "photo_avatar" => $avatar
                 ],
                 "campus_id" => $campusId,
                 "role" => $role,
@@ -61,11 +62,59 @@ class AuthService
 
     public function logout()
     {
+        $this->clearRememberMeCookie();
         session_destroy();
         session_write_close();
         session_start();
         session_regenerate_id(true);
         session('auth-logged-out', 'Successfully logged out');
+    }
+
+    public function generateRememberToken(): string
+    {
+        return bin2hex(random_bytes(50));
+    }
+
+    public function setRememberMeCookie(int $userId, bool $rememberMe = false)
+    {
+        if (!$rememberMe) {
+            return;
+        }
+
+        $token = $this->generateRememberToken();
+        $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
+
+        $this->userRepo->storeRememberToken($userId, $token, $expiresAt);
+
+        $cookieExpires = time() + (30 * 24 * 60 * 60);
+        setcookie('remember_token', $token, $cookieExpires, '/', '', false, true);
+    }
+
+    public function checkRememberToken(): ?object
+    {
+        $token = $_COOKIE['remember_token'] ?? null;
+
+        if (!$token) {
+            return null;
+        }
+
+        $user = $this->userRepo->findByRememberToken($token);
+
+        if (!$user) {
+            $this->clearRememberMeCookie();
+            return null;
+        }
+
+        return $user;
+    }
+
+    public function clearRememberMeCookie()
+    {
+        if (isset($_COOKIE['remember_token'])) {
+            $this->userRepo->clearRememberTokenByToken($_COOKIE['remember_token']);
+            setcookie('remember_token', '', time() - 3600, '/');
+            unset($_COOKIE['remember_token']);
+        }
     }
 
     private static function floodControl(int|null $userId, string|null $ipAddress)
@@ -130,6 +179,13 @@ class AuthService
         $studentProfile = $studentRepo->findProfileByStudentId($idNo);
         $studentFullname = join(" ", array_filter([$studentProfile->first_name, $studentProfile->middle_name, $studentProfile->last_name]));
         $this->sendEmailToStudent('activation', $studentFullname, $studentProfile->email, $idNo, $password, $studentProfile->campus_id, $studentProfile->id);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log(
+            'ACCOUNT_ACTIVATION',
+            'User',
+            null,
+            "Account activated for student ID No: $idNo"
+        );
         return true;
     }
 

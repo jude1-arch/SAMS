@@ -19,9 +19,9 @@ if ($applicationsCount === 0) {
         </div>
         <?php if ($applicationsCount > 0): ?>
             <div class="mb-6 space-y-4">
-                <div class="hidden items-center justify-center gap-6 lg:flex">
-                    <div class="flex items-center gap-2"><span class="text-sm font-medium text-muted-foreground">Funding:</span>
-                        <div class="flex gap-1" id="filter-funding">
+                <div class="items-center justify-center gap-6 flex flex-col sm:flex-row sm:gap-8 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-medium text-muted-foreground">Funding:</span>
+                        <div class="flex gap-1 flex-wrap" id="filter-funding">
                             <button data-val="all" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none hover:text-white">
                                 All</button>
                             <button data-val="inhouse" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">
@@ -34,8 +34,8 @@ if ($applicationsCount === 0) {
                                 International</button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2"><span class="text-sm font-medium text-muted-foreground">Category:</span>
-                        <div class="flex gap-1" id="filter-category">
+                    <div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-medium text-muted-foreground">Category:</span>
+                        <div class="flex gap-1 flex-wrap" id="filter-category">
                             <button data-val="all" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-white hover:bg-primary/90 shadow-sm active:scale-[0.98] hover:shadow-md rounded-md h-8 px-3 pointer-events-none hover:text-white">
                                 All</button>
                             <button data-val="academic" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white text-foreground hover:bg-primary hover:text-white hover:border-primary focus:bg-primary focus:text-white focus:border-primary active:bg-primary active:text-white active:border-primary shadow-sm border border-gray-200 rounded-md h-8 px-3">

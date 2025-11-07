@@ -45,7 +45,7 @@ $previousAyIndicator = $applicationDetail->is_past_ay == 1 && $applicationDetail
                                             <i class="fi fi-rr-rocket-lunch pt-1 text-sm"></i>
                                             Explore Scholarships
                                         </a>
-                                        <a href="<?= BASE_URL ?>/profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
+                                        <a href="<?= BASE_URL ?>/my-profile" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-primary/90 border shadow-sm active:scale-[0.98] hover:shadow-mdh-10 px-4 py-2 w-full hover:text-white">
                                             <i class="fi fi-rr-user pt-1 text-sm"></i>
                                             My Profile
                                         </a>
