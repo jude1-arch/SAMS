@@ -15,11 +15,11 @@ class ProgramService
         $this->programRepo = new ProgramRepo();
     }
 
-    public function getPrograms(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
+    public function getPrograms(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, int $campusId = 0, string $departmentCode = "")
     {
         $offset = $page * $limit;
-        $programs = $this->programRepo->findAll($limit, $offset, $search, $sortColumn, $sortOrder);
-        $total = $this->programRepo->count($search);
+        $programs = $this->programRepo->findAll($limit, $offset, $search, $sortColumn, $sortOrder, $campusId, $departmentCode);
+        $total = $this->programRepo->count($search, $campusId, $departmentCode);
 
         return [
             "data" => $programs,
@@ -98,5 +98,15 @@ class ProgramService
     public function selectAllByDepartmentId(int $departmentId)
     {
         return $this->programRepo->selectAllByDepartmentId($departmentId);
+    }
+
+    public function selectUniqueCodes()
+    {
+        return $this->programRepo->selectUniqueCodes();
+    }
+
+    public function selectUniqueCodesByCampusId(int $campusId)
+    {
+        return $this->programRepo->selectUniqueCodesByCampusId($campusId);
     }
 }

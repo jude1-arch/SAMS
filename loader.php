@@ -16,6 +16,7 @@ use Core\Controllers\ScholarshipController;
 use Core\Controllers\Student\ScholarshipController as StudentScholarshipController;
 use Core\Controllers\SemesterController;
 use Core\Controllers\Student\MyApplicationController;
+use Core\Controllers\Student\MyProfileController;
 use Core\Controllers\StudentController;
 use Core\Controllers\SummaryReportController;
 use Core\Router;
@@ -35,6 +36,12 @@ $router->get("/auth/activate-account", [AuthController::class, 'activate']);
 $router->post("/auth/activate-account", [AuthController::class, 'submitActivation']);
 // Verify
 $router->get("/verify-account", [AuthController::class, 'verifyAccount']);
+// Forgot Password
+$router->get("/auth/forgot-password", [AuthController::class, 'forgotPassword']);
+$router->post("/auth/forgot-password", [AuthController::class, 'submitForgotPassword']);
+// Reset Password
+$router->get("/auth/reset-password", [AuthController::class, 'resetPassword']);
+$router->post("/auth/reset-password", [AuthController::class, 'submitResetPassword']);
 
 // Admin Routes
 $router->get("/admin/dashboard", [DashboardController::class, 'dashboard']);
@@ -54,6 +61,7 @@ $router->get("/admin/reports/list-of-scholars", [ListOfScholarsController::class
 // API Admin routes
 // Campuses
 $router->get("/api/admin/campuses", [CampusController::class, 'getCampuses']);
+$router->get("/api/admin/campuses/active", [CampusController::class, 'getAllCampuses']);
 $router->get("/api/admin/campuses/{id}", [CampusController::class, 'getCampusById']);
 $router->post("/api/admin/campuses", [CampusController::class, 'createCampus']);
 $router->put("/api/admin/campuses/{id}", [CampusController::class, 'updateCampus']);
@@ -135,6 +143,13 @@ $router->get("/api/admin/archives/beneficiaries", [\Core\Controllers\ArchiveCont
 $router->get("/api/admin/archives/students", [\Core\Controllers\ArchiveController::class, 'getAllArchivedStudents']);
 $router->put("/api/admin/archives/beneficiaries/{id}/restore", [\Core\Controllers\ArchiveController::class, 'restoreArchivedBeneficiary']);
 $router->put("/api/admin/archives/students/{id}/restore", [\Core\Controllers\ArchiveController::class, 'restoreArchivedStudent']);
+// Activity Logs
+$router->get("/admin/activity-logs", [\Core\Controllers\ActivityLogController::class, 'index']);
+$router->get("/api/admin/activity-logs", [\Core\Controllers\ActivityLogController::class, 'getActivityLogs']);
+$router->get("/api/admin/activity-logs/{id}", [\Core\Controllers\ActivityLogController::class, 'getActivityLogDetails']);
+$router->get("/api/admin/activity-logs/export", [\Core\Controllers\ActivityLogController::class, 'exportActivityLogs']);
+$router->post("/api/admin/activity-logs/cleanup", [\Core\Controllers\ActivityLogController::class, 'cleanupOldLogs']);
+$router->get("/api/admin/activity-logs/filters", [\Core\Controllers\ActivityLogController::class, 'getFilterOptions']);
 // Student Routes
 // Scholarships
 $router->get("/scholarships", [StudentScholarshipController::class, 'index']);
@@ -144,6 +159,11 @@ $router->post("/applications/{id}", [StudentScholarshipController::class, 'submi
 // My Applications
 $router->get("/my-applications", [MyApplicationController::class, 'index']);
 $router->get("/my-applications/{id}", [MyApplicationController::class, 'details']);
+// My Profile
+$router->get("/my-profile", [\Core\Controllers\Student\MyProfileController::class, 'index']);
+$router->post("/api/student/profile/update", [\Core\Controllers\Student\MyProfileController::class, 'updateProfile']);
+$router->post("/api/student/profile/upload-avatar", [\Core\Controllers\Student\MyProfileController::class, 'uploadAvatar']);
+$router->post("/api/student/profile/delete-avatar", [\Core\Controllers\Student\MyProfileController::class, 'deleteAvatar']);
 
 $router->get("/auth/logout", [AuthController::class, 'logout']);
 

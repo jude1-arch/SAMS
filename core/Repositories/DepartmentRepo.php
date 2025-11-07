@@ -61,7 +61,7 @@ class DepartmentRepo extends Database
         return $stmt->fetchColumn() > 0;
     }
 
-    public function findAll(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder)
+    public function findAll(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder, int $campusId = 0)
     {
         $allowedSort = ['code', 'description', 'campus'];
         $sortColumn = in_array($sortColumn, $allowedSort) ? "a.$sortColumn" : 'a.code';
@@ -69,17 +69,27 @@ class DepartmentRepo extends Database
             $sortColumn = 'b.name';
         }
         $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
+        $whereClause = "(a.code LIKE ? OR a.description LIKE ?) AND a.is_active = 1";
+        if ($campusId > 0) {
+            $whereClause .= " AND a.campus_id = ?";
+        }
         $sql = "SELECT a.id, a.code, a.description, b.name campus FROM departments a
                 JOIN campuses b ON b.id = a.campus_id
-                WHERE (a.code LIKE ? OR a.description LIKE ?) AND a.is_active = 1
+                WHERE $whereClause
                 ORDER BY $sortColumn $sortOrder
                 LIMIT ? OFFSET ?";
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(3, $limit, PDO::PARAM_STR);
-        $stmt->bindValue(4, $offset, PDO::PARAM_STR);
+        if ($campusId > 0) {
+            $stmt->bindValue(3, $campusId, PDO::PARAM_INT);
+            $stmt->bindValue(4, $limit, PDO::PARAM_STR);
+            $stmt->bindValue(5, $offset, PDO::PARAM_STR);
+        } else {
+            $stmt->bindValue(3, $limit, PDO::PARAM_STR);
+            $stmt->bindValue(4, $offset, PDO::PARAM_STR);
+        }
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -116,6 +126,40 @@ class DepartmentRepo extends Database
         return $stmt->fetchAll();
     }
 
+    public function selectIdCode()
+    {
+        $sql = "SELECT id, code FROM departments
+                WHERE is_active = 1
+                ORDER BY code";
+        $db = $this->db();
+        $stmt = $db->query($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function selectUniqueCodes()
+    {
+        $sql = "SELECT DISTINCT code FROM departments
+                WHERE is_active = 1
+                ORDER BY code";
+        $db = $this->db();
+        $stmt = $db->query($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function selectUniqueCodesByCampusId(int $campusId)
+    {
+        $sql = "SELECT DISTINCT code FROM departments
+                WHERE is_active = 1 AND campus_id = ?
+                ORDER BY code";
+        $db = $this->db();
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(1, $campusId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function selectAll()
     {
         $sql = "SELECT a.id as department_id, a.code, a.description, b.id as campus_id, b.name as campus FROM departments a
@@ -128,13 +172,19 @@ class DepartmentRepo extends Database
         return $stmt->fetchAll();
     }
 
-    public function count(string $search): int
+    public function count(string $search, int $campusId = 0): int
     {
         $sql = "SELECT COUNT(*) as total FROM departments WHERE (code LIKE ? OR description LIKE ?) AND is_active = 1";
+        if ($campusId > 0) {
+            $sql .= " AND campus_id = ?";
+        }
         $db = $this->db();
         $stmt = $db->prepare($sql);
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
+        if ($campusId > 0) {
+            $stmt->bindValue(3, $campusId, PDO::PARAM_INT);
+        }
         $stmt->execute();
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
     }

@@ -6,6 +6,7 @@ require_once BASE_PATH . '/vendor/autoload.php';
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Services\ActivityLogService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -310,7 +311,8 @@ class ListOfScholarsController
         header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         header("Pragma: no-cache");
         header("Expires: 0");
-
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'List of Scholars/Grantees');
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;

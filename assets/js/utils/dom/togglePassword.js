@@ -2,7 +2,7 @@ export const togglePasswordVisibility = ({
   showPasswordButton,
   passwordField,
 }) => {
-  showPasswordButton.addEventListener("click", () => {
+  showPasswordButton?.addEventListener("click", () => {
     showPasswordButton.children[0].classList.toggle("fi-rr-eye-crossed");
     if (passwordField.type === "password") {
       showPasswordButton.title = "Hide password";

@@ -15,11 +15,11 @@ class DepartmentService
         $this->departmentRepo = new DepartmentRepo();
     }
 
-    public function getDepartments(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
+    public function getDepartments(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, int $campusId = 0)
     {
         $offset = $page * $limit;
-        $departments = $this->departmentRepo->findAll($limit, $offset, $search, $sortColumn, $sortOrder);
-        $total = $this->departmentRepo->count($search);
+        $departments = $this->departmentRepo->findAll($limit, $offset, $search, $sortColumn, $sortOrder, $campusId);
+        $total = $this->departmentRepo->count($search, $campusId);
 
         return [
             "data" => $departments,
@@ -52,6 +52,24 @@ class DepartmentService
     public function selectAllByCampusId(int $campusId)
     {
         $departments = $this->departmentRepo->selectAllByCampusId($campusId);
+        return $departments;
+    }
+
+    public function selectIdCode()
+    {
+        $departments = $this->departmentRepo->selectIdCode();
+        return $departments;
+    }
+
+    public function selectUniqueCodes()
+    {
+        $departments = $this->departmentRepo->selectUniqueCodes();
+        return $departments;
+    }
+
+    public function selectUniqueCodesByCampusId(int $campusId)
+    {
+        $departments = $this->departmentRepo->selectUniqueCodesByCampusId($campusId);
         return $departments;
     }
 

@@ -4,6 +4,7 @@ namespace Core\Controllers;
 
 use Core\Middlewares\AdminAuthGuard;
 use Core\Renderer;
+use Core\Services\CampusService;
 use Core\Services\DepartmentService;
 
 class DepartmentController
@@ -32,11 +33,13 @@ class DepartmentController
         }
         $csrfController = new CsrfController();
         $csrfToken = $csrfController->generateCsrfToken();
+        $campuses = (new CampusService())->getAllCampuses();
 
         Renderer::view("admin/departments/index", [
             "title" => $title,
             "description" => $description,
             "csrfToken" => $csrfToken['csrfToken'],
+            "campuses" => $campuses,
         ], 'private-layout', ["admin/departments/$jsFile"]);
     }
 
@@ -55,12 +58,13 @@ class DepartmentController
         $search = $_GET['search'] ?? '';
         $sortColumn = $_GET['sortColumn'] ?? 'name';
         $sortOrder = $_GET['sortOrder'] ?? 'desc';
+        $campusId = $_GET['campusId'] ?? 0;
 
         $departmentService = new DepartmentService();
         if ($this->userRole === 'campus_admin') {
             $data = $departmentService->getDepartmentsByCampusId($page, $limit, $search, $sortColumn, $sortOrder, $this->campusId);
         } else {
-            $data = $departmentService->getDepartments($page, $limit, $search, $sortColumn, $sortOrder);
+            $data = $departmentService->getDepartments($page, $limit, $search, $sortColumn, $sortOrder, $campusId);
         }
 
         header('Content-Type: application/json');

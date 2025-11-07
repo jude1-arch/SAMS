@@ -68,6 +68,8 @@ class StudentService
                 'message' => 'Failed to create student.'
             ];
         }
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('CREATE', 'Student', (int)$studentId, 'Created new student profile', $data, session('user,id'));
         return [
             'success' => true,
         ];
@@ -91,6 +93,8 @@ class StudentService
                 'message' => 'Failed to update student.'
             ];
         }
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('UPDATE', 'Student', (int)$id, 'Updated student profile', $data, session('user,id'));
         return [
             'success' => true,
         ];
@@ -106,6 +110,8 @@ class StudentService
                 'message' => 'Failed to delete student.'
             ];
         }
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('DELETE', 'Student', (int)$id, 'Deleted student profile', null, session('user,id'));
         return [
             'success' => true,
         ];
@@ -123,6 +129,9 @@ class StudentService
                 'message' => 'Failed to update student status.'
             ];
         }
+        $activityLogService = new ActivityLogService();
+        $action = $newStatus ? 'Activated' : 'Deactivated';
+        $activityLogService->log('STATUS_TOGGLE', 'Student', (int)$id, "{$action} student profile", ['new_status' => $newStatus], session('user,id'));
         return [
             'success' => true,
         ];
@@ -140,6 +149,8 @@ class StudentService
                 'message' => 'Failed to reset student password.'
             ];
         }
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('PASSWORD_RESET', 'Student', (int)$id, 'Reset student password to ' . $defaultPassword, null, session('user,id'));
         return [
             'success' => true,
         ];
@@ -201,15 +212,10 @@ class StudentService
             $refCode = generateRefCode();
             try {
                 $existingIdNumber = $studentRepo->existByIdNumber($data['ID Number']);
-                if ($existingIdNumber) {
-                    throw new DuplicateEntryException('ID Number already exists.');
-                }
-
                 $existingStudent = $studentRepo->existsByUniqueFields($data['ID Number'], $data['First Name'], $data['Last Name']);
-                if ($existingStudent) {
-                    throw new DuplicateEntryException('Student with the same ID number and name already exists.');
+                if ($existingIdNumber || $existingStudent) {
+                    $studentRepo->updateStudentProfile($data, $data['ID Number']);
                 }
-
                 $studentId = $studentRepo->createStudentProfile($data);
                 if ($studentId) {
                     $importedCount++;
@@ -225,7 +231,13 @@ class StudentService
                 $failedData[] = array_merge($data, ['error' => 'An unexpected error occurred.' . ' RefCode: ' . $refCode]);
             }
         }
-
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('BULK_IMPORT', 'Student', null, 'Bulk imported students', [
+            'imported_count' => $importedCount,
+            'failed_count' => count($failedData),
+            'total_count' => $totalCount,
+            'failed_data' => $failedData,
+        ], session('user,id'));
         echo json_encode([
             'success' => true,
             'progress' => 100,
@@ -278,6 +290,8 @@ class StudentService
         $writer = new Xlsx($spreadsheet);
         $filePath = sys_get_temp_dir() . '/student_import_template.xlsx';
         $writer->save($filePath);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('DOWNLOAD_TEMPLATE', 'Student', null, 'Downloaded student import template', null, session('user,id'));
         return $filePath;
     }
 
@@ -336,6 +350,8 @@ class StudentService
         $writer = new Xlsx($spreadsheet);
         $filePath = sys_get_temp_dir() . '/student_reference_tables.xlsx';
         $writer->save($filePath);
+        $activityLogService = new ActivityLogService();
+        $activityLogService->log('DOWNLOAD_REFERENCE_TABLES', 'Student', null, 'Downloaded student reference tables', null, session('user,id'));
         return $filePath;
     }
 }

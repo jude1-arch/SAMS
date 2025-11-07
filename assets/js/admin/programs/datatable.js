@@ -108,13 +108,21 @@ programGrid.plugin.add({
 
 export const programViewGrid = new Grid({
   columns: [
-    "Department",
     {
-      name: "Code",
+      name: "Department Code",
       width: "200px",
     },
-    "Description",
-    "Campus",
+    {
+      name: "Program Code",
+      width: "250px",
+    },
+    {
+      name: "Description",
+    },
+    {
+      name: "Campus",
+      width: "250px",
+    },
     {
       name: "id",
       hidden: true,
@@ -178,6 +186,7 @@ export const programViewGrid = new Grid({
   },
   height: "calc(100vh - 370px)",
   fixedHeader: true,
+
   language: {
     search: {
       placeholder: "Search by code or description...",

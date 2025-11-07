@@ -54,6 +54,14 @@
         <div class="p-3 w-full flex">
             <div class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg w-full">
                 <h3 class="mb-2 text-lg font-semibold">Scholar Year Level Per Department Distribution</h3>
+                <div class="">
+                    Filter by Department:
+                    <select id="department-filter" class="border border-gray-300 rounded-md p-2" multiple>
+                        <?php foreach ($departments as $department): ?>
+                            <option value="<?= htmlspecialchars($department->code) ?>"><?= htmlspecialchars($department->code) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="w-full h-[350px]">
                     <canvas id="scholar-yearlevel-department-distribution"></canvas>
                 </div>

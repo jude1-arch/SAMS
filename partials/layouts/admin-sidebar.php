@@ -134,4 +134,14 @@ $currentPath = getCurrentPath($_SERVER);
     ">
         <i class="fi fi-tr-graduation-cap pt-1"></i> Students
     </a>
+    <?php if (session('user,role') == 'superadmin'): ?>
+        <p class="uppercase text-slate-500 p-4 font-semibold text-sm">system</p>
+        <a
+            href="<?= BASE_URL ?>/admin/activity-logs"
+            class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
+        <?= $currentPath === "/admin/activity-logs" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
+    ">
+            <i class="fi fi-tr-database pt-1"></i> Activity Logs
+        </a>
+    <?php endif ?>
 </aside>

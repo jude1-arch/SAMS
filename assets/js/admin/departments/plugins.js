@@ -11,3 +11,7 @@ export const addDepartmentButton = () => {
       </button>`
   );
 };
+
+export const filterByCampus = () => {
+  return html($("#department-filters-container")[0].innerHTML);
+};

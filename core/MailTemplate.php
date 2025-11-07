@@ -20,7 +20,7 @@ class MailTemplate
 
         $data['year'] = date('Y');
         $data['link'] = $data['link'] ?? '#';
-        $data['linkText'] = $data['linkText'] ?? "View Details";
+        $data['link_text'] = $data['link_text'] ?? "View Details";
         foreach ($data as $key => $value) {
             $safeValue = htmlspecialchars((string)$value);
             $content = str_replace('{{' . $key . '}}', $safeValue, $content);

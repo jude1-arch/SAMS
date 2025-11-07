@@ -13,7 +13,6 @@ $activeTab = $_GET['tab'] ?? 'tab1';
                         <p class="text-sm text-muted-foreground sm:text-base">Applying for</p>
                     <?php endif; ?>
                     <h1 class="mb-2 text-2xl font-bold sm:text-3xl"><?= $scholarshipDetail->name ?></h1>
-                    <button class="underline mt-2">View scholarship details</button>
                 </aside>
             </div>
         </div>

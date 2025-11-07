@@ -71,4 +71,14 @@ class ScholarshipService
         }
         return $this->scholarshipRepo->deactivate($id);
     }
+
+    public function getAllScholarshipsIdName()
+    {
+        return $this->scholarshipRepo->findAllIdName();
+    }
+
+    public function getAllScholarshipsIdNameByCampusId(int $campusId)
+    {
+        return $this->scholarshipRepo->findAllIdNameByCampusId($campusId);
+    }
 }

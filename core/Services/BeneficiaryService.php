@@ -14,11 +14,11 @@ class BeneficiaryService
         $this->beneficiaryRepo = new BeneficiaryRepo();
     }
 
-    public function getBeneficiaries(int $page, int $limit, string $search, string $sortColumn, string $sortOrder)
+    public function getBeneficiaries(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0)
     {
         $offset = $page * $limit;
-        $beneficiaries = $this->beneficiaryRepo->findAllApproved($limit, $offset, $search, $sortColumn, $sortOrder);
-        $total = $this->beneficiaryRepo->countApproved($search);
+        $beneficiaries = $this->beneficiaryRepo->findAllApproved($limit, $offset, $search, $sortColumn, $sortOrder, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
+        $total = $this->beneficiaryRepo->countApproved($search, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
 
         return [
             "data" => $beneficiaries,
