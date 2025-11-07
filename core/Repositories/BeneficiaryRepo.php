@@ -37,11 +37,11 @@ class BeneficiaryRepo extends Database
                 FROM db_sams.scholarships a
                 JOIN db_sams.applications b ON b.scholarship_id = a.id
                 JOIN db_sams.semesters c ON c.id = a.semester_id
-                JOIN db_sams.civil_statuses g ON g.id = b.student_civil_status
-                JOIN db_sams.sibling_orders k ON k.id = b.student_sibling_order
-                JOIN db_sams.indigenous_affiliations l ON l.id = b.student_indigenous_affiliation
-                JOIN db_sams.parents_monthly_incomes m ON m.id = b.student_monthly_income_of_parents
-                JOIN db_sams.religions n ON n.id = b.student_religion
+                LEFT JOIN db_sams.civil_statuses g ON g.id = b.student_civil_status
+                LEFT JOIN db_sams.sibling_orders k ON k.id = b.student_sibling_order
+                LEFT JOIN db_sams.indigenous_affiliations l ON l.id = b.student_indigenous_affiliation
+                LEFT JOIN db_sams.parents_monthly_incomes m ON m.id = b.student_monthly_income_of_parents
+                LEFT JOIN db_sams.religions n ON n.id = b.student_religion
                 LEFT JOIN (
                     SELECT d.scholarship_id,
                         GROUP_CONCAT(DISTINCT e.name SEPARATOR '|') AS requirements
