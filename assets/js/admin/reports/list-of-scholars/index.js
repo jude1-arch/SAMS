@@ -74,6 +74,21 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
   document
+    .getElementById("manage-signatories-pdf-btn")
+    .addEventListener("click", function () {
+      document
+        .getElementById("signatories-pdf-modal")
+        .classList.remove("hidden");
+    });
+
+  document
+    .getElementById("cancel-signatories-pdf-btn")
+    .addEventListener("click", function () {
+      document.getElementById("signatories-pdf-modal").classList.add("hidden");
+      document.getElementById("export-pdf-form").reset();
+    });
+
+  document
     .getElementById("export-excel-form")
     .addEventListener("submit", function (e) {
       e.preventDefault();
@@ -84,6 +99,28 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = `${baseUrl}/api/admin/download/list-of-scholars/${selectedAcademicPeriod}?${paramString}`;
         this.reset();
         document.getElementById("signatories-modal").classList.add("hidden");
+      } else {
+        showAlert({
+          icon: "error",
+          title: "Error",
+          text: "Please select an academic period before exporting.",
+        });
+      }
+    });
+
+  document
+    .getElementById("export-pdf-form")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const paramString = new URLSearchParams(formData).toString();
+      const selectedAcademicPeriod = academicPeriodSelect.value;
+      if (selectedAcademicPeriod) {
+        window.location.href = `${baseUrl}/api/admin/download/list-of-scholars-pdf/${selectedAcademicPeriod}?${paramString}`;
+        this.reset();
+        document
+          .getElementById("signatories-pdf-modal")
+          .classList.add("hidden");
       } else {
         showAlert({
           icon: "error",

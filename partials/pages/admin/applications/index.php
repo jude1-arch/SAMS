@@ -38,20 +38,20 @@
                 </select>
             </div>
         <?php endif; ?>
-        <div class="flex flex-col">
+        <div class="flex flex-col" id="filterByDepartmentContainer" <?php if (session('user,role') === 'head_admin' || session('user,role') === 'superadmin'): ?>style="display: none;" <?php endif; ?>>
             <label>Filter by Department:</label>
             <select
                 id="filterByDepartment"
                 class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-[250px] bg-white">
                 <option value="">All Departments</option>
                 <?php foreach ($departments as $department): ?>
-                    <option value="<?= htmlspecialchars($department->code) ?>">
+                    <option value="<?= htmlspecialchars($department->code) ?>" data-id="<?= htmlspecialchars($department->id) ?>">
                         <?= htmlspecialchars($department->code) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="flex flex-col">
+        <div class="flex flex-col" id="filterByProgramContainer" style="display: none;">
             <label>Filter by Program:</label>
             <select
                 id="filterByProgram"

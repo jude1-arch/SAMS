@@ -6,3 +6,5 @@ uploads/avatars/*
 logs/*
 tailwind.config.js
 rate-limits/*
+/.github
+*.sql

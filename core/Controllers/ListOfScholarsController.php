@@ -10,6 +10,8 @@ use Core\Services\ActivityLogService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 class ListOfScholarsController
 {
@@ -315,6 +317,237 @@ class ListOfScholarsController
         $activityLogService->logFileDownload($filename, 'List of Scholars/Grantees');
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
+        exit;
+    }
+
+    public function downloadListOfScholarsAsPdf($id)
+    {
+        (new AdminAuthGuard())->check();
+
+        $oldMemoryLimit = ini_get('memory_limit');
+        ini_set('memory_limit', '512M');
+        set_time_limit(300);
+
+        $role = session('user,role');
+        $campusId = $role === 'campus_admin' ? session('user,campus_id') : null;
+        $campus = $role === 'campus_admin' ? (new \Core\Repositories\CampusRepo())->findOneById($campusId) : null;
+        $semester = (new \Core\Repositories\SemesterRepo())->findOneById($id);
+
+        if (!$semester) {
+            http_response_code(404);
+            echo "Semester not found.";
+            exit;
+        }
+
+        if ($campusId) {
+            $listOfScholars = (new \Core\Repositories\ApplicationRepo())->getTotalApprovedScholarsByCampusId($campusId, $id);
+        } else {
+            $acadListOfScholars = (new \Core\Repositories\ApplicationRepo())->getAllApprovedAcadScholars($id);
+            $nonAcadListOfScholars = (new \Core\Repositories\ApplicationRepo())->getAllApprovedNonAcadScholars($id);
+        }
+
+        $semesterStr = $semester->semester . ' Semester - Academic Year ' . $semester->startYear . '-' . $semester->endYear;
+
+        $preparedBy = $_GET['prepared_by'] ?? '';
+        $preparedByPosition = $_GET['prepared_by_position'] ?? '';
+        $notedBy = $_GET['noted_by'] ?? '';
+        $notedByPosition = $_GET['noted_by_position'] ?? '';
+        $certifiedBy = $_GET['certified_by'] ?? '';
+        $certifiedByPosition = $_GET['certified_by_position'] ?? '';
+
+        $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+            . 'body{font:' . ($campusId ? '8pt' : '6pt') . ' "Times New Roman";margin:5px}'
+            . 'table{width:100%;border-collapse:collapse;margin-top:3px}'
+            . 'th,td{border:1px solid #000;padding:2px;font-size:' . ($campusId ? '7pt' : '5pt') . '}'
+            . 'th{background:#FEF2CB;font-weight:bold;text-align:center}'
+            . '.h{text-align:center;font-weight:bold;font-size:9pt}'
+            . '.t{font-size:10pt}'
+            . '.c{text-align:center}'
+            . '</style></head><body>'
+            . '<div class="h">CAGAYAN STATE UNIVERSITY</div>'
+            . '<div class="h">' . ($campus ? htmlspecialchars($campus->name) : '') . '</div>'
+            . '<div class="h">' . ($campus ? htmlspecialchars($campus->address) : '') . '</div>'
+            . '<br><div class="h t">OFFICE OF STUDENT DEVELOPMENT & WELFARE</div>'
+            . '<div class="h t">Semestral Report</div>'
+            . '<div class="h t">' . htmlspecialchars($semesterStr) . '</div><br>';
+
+        if ($campusId) {
+            $html .= '<div class="h t">LIST OF SCHOLARS/GRANTEES</div>'
+                . '<table><thead><tr>'
+                . '<th>No.</th><th>Last Name</th><th>First Name</th><th>Middle</th>'
+                . '<th>Sex</th><th>Course</th><th>Yr</th><th>College</th>'
+                . '<th>Scholarship</th><th>Type</th><th>Funding</th><th>Amount</th>'
+                . '</tr></thead><tbody>';
+
+            foreach ($listOfScholars as $index => $scholar) {
+                $html .= '<tr><td class="c">' . ($index + 1) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->last_name ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->first_name ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->middle_name ?? '') . '</td>'
+                    . '<td class="c">' . htmlspecialchars($scholar->sex ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->program ?? '') . '</td>'
+                    . '<td class="c">' . str_replace(['st', 'nd', 'rd', 'th'], '', $scholar->yearLevel ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->department ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->scholarship ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->scholarshipType ?? '') . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->funding ?? '') . '</td>'
+                    . '<td></td></tr>';
+            }
+
+            $html .= '</tbody></table>';
+
+            if ($preparedBy || $notedBy) {
+                $html .= '<br><br><table style="border:none"><tr>';
+                if ($preparedBy) {
+                    $html .= '<td style="border:none;width:50%"><b>Prepared by:</b><br><br><br><b>'
+                        . htmlspecialchars($preparedBy) . '</b><br>' . htmlspecialchars($preparedByPosition) . '</td>';
+                }
+                if ($notedBy) {
+                    $html .= '<td style="border:none;width:50%"><b>Noted by:</b><br><br><br><b>'
+                        . htmlspecialchars($notedBy) . '</b><br>' . htmlspecialchars($notedByPosition) . '</td>';
+                }
+                $html .= '</tr></table>';
+            }
+        } else {
+            $html .= '<div class="h t">LIST OF SCHOLARS/GRANTEES - ACADEMIC GRANTS</div>'
+                . '<table><thead><tr>'
+                . '<th>No.</th><th>Last Name</th><th>First Name</th><th>Middle</th>'
+                . '<th>Sex</th><th>Course</th><th>Yr</th><th>Scholarship</th><th>Funding</th><th>Campus</th>'
+                . '</tr></thead><tbody>';
+
+            foreach ($acadListOfScholars as $index => $scholar) {
+                $html .= '<tr><td class="c">' . ($index + 1) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->last_name) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->first_name) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->middle_name ?? '') . '</td>'
+                    . '<td class="c">' . htmlspecialchars($scholar->sex) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->program) . '</td>'
+                    . '<td class="c">' . str_replace(['st', 'nd', 'rd', 'th'], '', $scholar->yearLevel) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->scholarship) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->funding) . '</td>'
+                    . '<td>' . htmlspecialchars($scholar->campus) . '</td></tr>';
+            }
+
+            $html .= '</tbody></table>';
+
+            if ($preparedBy || $notedBy || $certifiedBy) {
+                $html .= '<div style="margin-top: 30px;"><table style="border: none;"><tr>';
+                if ($preparedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Prepared by:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($preparedBy) . '</strong><br>
+                        ' . htmlspecialchars($preparedByPosition) . '
+                    </td>';
+                }
+                if ($notedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Noted by:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($notedBy) . '</strong><br>
+                        ' . htmlspecialchars($notedByPosition) . '
+                    </td>';
+                }
+                if ($certifiedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Certified True Correct:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($certifiedBy) . '</strong><br>
+                        ' . htmlspecialchars($certifiedByPosition) . '
+                    </td>';
+                }
+                $html .= '</tr></table></div>';
+            }
+
+            $html .= '<div style="page-break-before: always;"></div>
+            <div class="h">CAGAYAN STATE UNIVERSITY</div>
+            <br>
+            <div class="h t">OFFICE OF STUDENT DEVELOPMENT & WELFARE</div>
+            <div class="h t">Semestral Report</div>
+            <div class="h t">' . htmlspecialchars($semesterStr) . '</div>
+            <br>
+            <div class="h t">LIST OF SCHOLARS/GRANTEES - NON-ACADEMIC GRANTS</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 30px;">Seq. No.</th>
+                        <th>Last Name</th>
+                        <th>First Name</th>
+                        <th>Middle Name</th>
+                        <th style="width: 30px;">Sex</th>
+                        <th>Course</th>
+                        <th style="width: 30px;">Year</th>
+                        <th>Name of Scholarship/Financial Assistance</th>
+                        <th>Funding</th>
+                        <th>Campus</th>
+                    </tr>
+                </thead>
+                <tbody>';
+
+            foreach ($nonAcadListOfScholars as $index => $scholar) {
+                $html .= '<tr>
+                    <td class="center">' . ($index + 1) . '</td>
+                    <td>' . htmlspecialchars($scholar->last_name ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->first_name ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->middle_name ?? '') . '</td>
+                    <td class="center">' . htmlspecialchars($scholar->sex ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->program ?? '') . '</td>
+                    <td class="center">' . str_replace(['st', 'nd', 'rd', 'th'], '', $scholar->yearLevel ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->scholarship ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->funding ?? '') . '</td>
+                    <td>' . htmlspecialchars($scholar->campus ?? '') . '</td>
+                </tr>';
+            }
+
+            $html .= '</tbody></table>';
+
+            if ($preparedBy || $notedBy || $certifiedBy) {
+                $html .= '<div style="margin-top: 30px;"><table style="border: none;"><tr>';
+                if ($preparedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Prepared by:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($preparedBy) . '</strong><br>
+                        ' . htmlspecialchars($preparedByPosition) . '
+                    </td>';
+                }
+                if ($notedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Noted by:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($notedBy) . '</strong><br>
+                        ' . htmlspecialchars($notedByPosition) . '
+                    </td>';
+                }
+                if ($certifiedBy) {
+                    $html .= '<td style="border: none; width: 33%;">
+                        <strong>Certified True Correct:</strong><br><br><br>
+                        <strong>' . htmlspecialchars($certifiedBy) . '</strong><br>
+                        ' . htmlspecialchars($certifiedByPosition) . '
+                    </td>';
+                }
+                $html .= '</tr></table></div>';
+            }
+        }
+
+        $html .= '</body></html>';
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', false);
+        $options->set('chroot', realpath(BASE_PATH));
+        $options->set('enable_css_float', false);
+        $options->set('enable_javascript', false);
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', $campusId ? 'landscape' : 'portrait');
+        $dompdf->render();
+
+        if ($campusId) {
+            $filename = $campus->name . " List of Grantees-Scholars - " . $semesterStr . ".pdf";
+        } else {
+            $filename = "List of Grantees-Scholars - " . $semesterStr . ".pdf";
+        }
+
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'List of Scholars/Grantees');
+
+        $dompdf->stream($filename, array("Attachment" => true));
         exit;
     }
 }

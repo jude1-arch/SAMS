@@ -11,6 +11,8 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 class SummaryReportController
 {
@@ -987,5 +989,638 @@ class SummaryReportController
             $result[$name]++;
         }
         return $result;
+    }
+
+    public function downloadSummaryReportAsPdf($id)
+    {
+        (new AdminAuthGuard())->check();
+
+        $oldMemoryLimit = ini_get('memory_limit');
+        ini_set('memory_limit', '512M');
+        set_time_limit(300);
+
+        $reportRepo = new \Core\Repositories\ReportRepo();
+        $role = session('user,role');
+        $campusId = $role === 'campus_admin' ? session('user,campus_id') : null;
+        $campus = $role === 'campus_admin' ? (new \Core\Repositories\CampusRepo())->findOneById($campusId) : null;
+        $semester = (new \Core\Repositories\SemesterRepo())->findOneById($id);
+
+        if (!$semester) {
+            http_response_code(404);
+            echo "Semester not found.";
+            exit;
+        }
+
+        if ($role !== 'campus_admin') {
+            $this->downloadSummaryReportAsPdfHeadAdmin($id);
+            return;
+        }
+
+        $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+        $totalEnrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
+
+        $totalAcademicGrants = count($academicInternational) + count($academicInhouse) + count($academicLocalPrivate) + count($academicLocalGovernment);
+        $totalAccademicGrantsPercentage = $totalEnrollees > 0 ? ($totalAcademicGrants / $totalEnrollees) * 100 : 0;
+
+        $totalAcademicInternationallyFunded = count($academicInternational);
+        $totalAcademicInternationallyFundedPercentage = $totalEnrollees > 0 ? ($totalAcademicInternationallyFunded / $totalEnrollees) * 100 : 0;
+
+        $totalAcademicInhouse = count($academicInhouse);
+        $totalAcademicInhousePercentage = $totalEnrollees > 0 ? ($totalAcademicInhouse / $totalEnrollees) * 100 : 0;
+
+        $totalAcademicLocalPrivate = count($academicLocalPrivate);
+        $totalAcademicLocalPrivatePercentage = $totalEnrollees > 0 ? ($totalAcademicLocalPrivate / $totalEnrollees) * 100 : 0;
+
+        $totalAcademicLocalGovernment = count($academicLocalGovernment);
+        $totalAcademicLocalGovernmentPercentage = $totalEnrollees > 0 ? ($totalAcademicLocalGovernment / $totalEnrollees) * 100 : 0;
+
+        $totalLocallyFunded = $totalAcademicLocalPrivate + $totalAcademicLocalGovernment;
+        $totalLocallyFundedPercentage = $totalEnrollees > 0 ? ($totalLocallyFunded / $totalEnrollees) * 100 : 0;
+
+        $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+        $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+
+        $totalNonAcademicGrants = count($nonAcademicInternational) + count($nonAcademicInhouse) + count($nonAcademicLocalPrivate) + count($nonAcademicLocalGovernment);
+        $totalNonAcademicGrantsPercentage = $totalEnrollees > 0 ? ($totalNonAcademicGrants / $totalEnrollees) * 100 : 0;
+
+        $totalNonAcademicInternationallyFunded = count($nonAcademicInternational);
+        $totalNonAcademicInternationallyFundedPercentage = $totalEnrollees > 0 ? ($totalNonAcademicInternationallyFunded / $totalEnrollees) * 100 : 0;
+
+        $totalNonAcademicInhouse = count($nonAcademicInhouse);
+        $totalNonAcademicInhousePercentage = $totalEnrollees > 0 ? ($totalNonAcademicInhouse / $totalEnrollees) * 100 : 0;
+
+        $totalNonAcademicLocalPrivate = count($nonAcademicLocalPrivate);
+        $totalNonAcademicLocalPrivatePercentage = $totalEnrollees > 0 ? ($totalNonAcademicLocalPrivate / $totalEnrollees) * 100 : 0;
+
+        $totalNonAcademicLocalGovernment = count($nonAcademicLocalGovernment);
+        $totalNonAcademicLocalGovernmentPercentage = $totalEnrollees > 0 ? ($totalNonAcademicLocalGovernment / $totalEnrollees) * 100 : 0;
+
+        $totalNonLocallyFunded = $totalNonAcademicLocalPrivate + $totalNonAcademicLocalGovernment;
+        $totalNonLocallyFundedPercentage = $totalEnrollees > 0 ? ($totalNonLocallyFunded / $totalEnrollees) * 100 : 0;
+
+        $totalNumberOfGrants = $totalAcademicGrants + $totalNonAcademicGrants;
+        $totalNumberOfGrantsPercentage = $totalEnrollees > 0 ? ($totalNumberOfGrants / $totalEnrollees) * 100 : 0;
+
+        $semesterStr = $semester->semester . ' Semester - Academic Year ' . $semester->startYear . '-' . $semester->endYear;
+
+        $preparedBy = $_GET['prepared_by'] ?? '';
+        $preparedByPosition = $_GET['prepared_by_position'] ?? '';
+        $notedBy = $_GET['noted_by'] ?? '';
+        $notedByPosition = $_GET['noted_by_position'] ?? '';
+
+        $html = '<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                * { margin: 0; padding: 0; }
+                body { font-family: "Times New Roman", Times, serif; font-size: 10pt; margin: 10px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+                th, td { border: 1px solid #000; padding: 4px; text-align: left; font-size: 9pt; }
+                th { background-color: #FEF2CB; font-weight: bold; text-align: center; }
+                .header { text-align: center; font-weight: bold; margin-bottom: 2px; font-size: 10pt; }
+                .title { font-size: 12pt; }
+                .bold { font-weight: bold; }
+                .italic { font-style: italic; }
+                .bg-red { background-color: #FF9393; }
+                .bg-green { background-color: #C6E0B4; }
+                .bg-blue { background-color: #B4C6E7; }
+                .signature-section { margin-top: 30px; }
+                .signature-block { display: inline-block; width: 45%; margin-right: 5%; vertical-align: top; }
+            </style>
+        </head>
+        <body>
+            <div class="header">Republic of the Philippines</div>
+            <div class="header">CAGAYAN STATE UNIVERSITY</div>
+            <div class="header">' . ($campus ? htmlspecialchars($campus->name) : '') . '</div>
+            <div class="header">' . ($campus ? htmlspecialchars($campus->address) : '') . '</div>
+            <br>
+            <div class="header title">OFFICE OF STUDENT DEVELOPMENT & WELFARE</div>
+            <div class="header title">Semestral Report</div>
+            <div class="header title">' . htmlspecialchars($semesterStr) . '</div>
+            <br>
+            <table>
+                <thead>
+                    <tr>
+                        <th>STRATEGIC FUNCTIONS</th>
+                        <th>' . $semester->semester . ' Semester AY' . $semester->startYear . '-' . $semester->endYear . '</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>';
+
+        $html .= '<tr class="bg-red bold"><td>ACADEMIC GRANTS TO STUDENTS</td><td>' . number_format($totalAcademicGrants) . '</td><td>' . number_format($totalAccademicGrantsPercentage, 2) . '%</td></tr>';
+        $html .= '<tr class="italic bold"><td>INTERNATIONALLY FUNDED</td><td>' . number_format($totalAcademicInternationallyFunded) . '</td><td>' . number_format($totalAcademicInternationallyFundedPercentage, 2) . '%</td></tr>';
+
+        $academicInternationalScholarships = array_count_values(array_column($academicInternational, 'name'));
+        foreach ($academicInternationalScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="italic bold"><td>INHOUSE</td><td>' . number_format($totalAcademicInhouse) . '</td><td>' . number_format($totalAcademicInhousePercentage, 2) . '%</td></tr>';
+
+        $academicInhouseScholarships = array_count_values(array_column($academicInhouse, 'name'));
+        foreach ($academicInhouseScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="italic bold"><td>LOCALLY FUNDED</td><td>' . number_format($totalLocallyFunded) . '</td><td>' . number_format($totalLocallyFundedPercentage, 2) . '%</td></tr>';
+        $html .= '<tr class="bold"><td>Government Based</td><td>' . number_format($totalAcademicLocalGovernment) . '</td><td>' . number_format($totalAcademicLocalGovernmentPercentage, 2) . '%</td></tr>';
+
+        $academicLocalGovernmentScholarships = array_count_values(array_column($academicLocalGovernment, 'name'));
+        foreach ($academicLocalGovernmentScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="bold"><td>Private Based</td><td>' . number_format($totalAcademicLocalPrivate) . '</td><td>' . number_format($totalAcademicLocalPrivatePercentage, 2) . '%</td></tr>';
+
+        $academicLocalPrivateScholarships = array_count_values(array_column($academicLocalPrivate, 'name'));
+        foreach ($academicLocalPrivateScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="bg-red bold"><td>NON-ACADEMIC GRANTS TO STUDENTS</td><td>' . number_format($totalNonAcademicGrants) . '</td><td>' . number_format($totalNonAcademicGrantsPercentage, 2) . '%</td></tr>';
+        $html .= '<tr class="italic bold"><td>INTERNATIONALLY FUNDED</td><td>' . number_format($totalNonAcademicInternationallyFunded) . '</td><td>' . number_format($totalNonAcademicInternationallyFundedPercentage, 2) . '%</td></tr>';
+
+        $nonAcademicInternationalScholarships = array_count_values(array_column($nonAcademicInternational, 'name'));
+        foreach ($nonAcademicInternationalScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="italic bold"><td>INHOUSE</td><td>' . number_format($totalNonAcademicInhouse) . '</td><td>' . number_format($totalNonAcademicInhousePercentage, 2) . '%</td></tr>';
+
+        $nonAcademicInhouseScholarships = array_count_values(array_column($nonAcademicInhouse, 'name'));
+        foreach ($nonAcademicInhouseScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="italic bold"><td>LOCALLY FUNDED</td><td>' . number_format($totalNonLocallyFunded) . '</td><td>' . number_format($totalNonLocallyFundedPercentage, 2) . '%</td></tr>';
+        $html .= '<tr class="italic bold"><td>Government Based</td><td>' . number_format($totalNonAcademicLocalGovernment) . '</td><td>' . number_format($totalNonAcademicLocalGovernmentPercentage, 2) . '%</td></tr>';
+
+        $nonAcademicLocalGovernmentScholarships = array_count_values(array_column($nonAcademicLocalGovernment, 'name'));
+        foreach ($nonAcademicLocalGovernmentScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="bold"><td>Private Based</td><td>' . number_format($totalNonAcademicLocalPrivate) . '</td><td>' . number_format($totalNonAcademicLocalPrivatePercentage, 2) . '%</td></tr>';
+
+        $nonAcademicLocalPrivateScholarships = array_count_values(array_column($nonAcademicLocalPrivate, 'name'));
+        foreach ($nonAcademicLocalPrivateScholarships as $name => $count) {
+            $percentage = $totalEnrollees > 0 ? ($count / $totalEnrollees) * 100 : 0;
+            $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($name) . '</td><td>' . number_format($count) . '</td><td>' . number_format($percentage, 2) . '%</td></tr>';
+        }
+
+        $html .= '<tr class="bg-green bold"><td>TOTAL NUMBER OF GRANTEES/SCHOLARS</td><td>' . number_format($totalNumberOfGrants) . '</td><td>' . number_format($totalNumberOfGrantsPercentage, 2) . '%</td></tr>';
+        $html .= '<tr class="bg-blue bold"><td>TOTAL NUMBER OF ENROLEES</td><td>' . number_format($totalEnrollees) . '</td><td>100.00%</td></tr>';
+
+        $html .= '</tbody></table>';
+
+        if ($preparedBy || $notedBy) {
+            $html .= '<div class="signature-section"><table style="border: none;"><tr>';
+            if ($preparedBy) {
+                $html .= '<td style="border: none; width: 50%;">
+                    <strong>Prepared by:</strong><br><br><br>
+                    <strong>' . htmlspecialchars($preparedBy) . '</strong><br>
+                    ' . htmlspecialchars($preparedByPosition) . '
+                </td>';
+            }
+            if ($notedBy) {
+                $html .= '<td style="border: none; width: 50%;">
+                    <strong>Noted by:</strong><br><br><br>
+                    <strong>' . htmlspecialchars($notedBy) . '</strong><br>
+                    ' . htmlspecialchars($notedByPosition) . '
+                </td>';
+            }
+            $html .= '</tr></table></div>';
+        }
+
+        $html .= '</body></html>';
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', false);
+        $options->set('chroot', realpath(BASE_PATH));
+        $options->set('enable_css_float', false);
+        $options->set('enable_javascript', false);
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $filename = ($campus ? $campus->name . " " : "") . "Semestral Report - " . $semesterStr . ".pdf";
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'Summary Report');
+
+        $dompdf->stream($filename, array("Attachment" => true));
+        exit;
+    }
+    public function downloadSummaryReportAsPdfHeadAdmin($id)
+    {
+        (new AdminAuthGuard())->check();
+
+        $oldMemoryLimit = ini_get('memory_limit');
+        ini_set('memory_limit', '512M');
+        set_time_limit(300);
+
+        $reportRepo = new \Core\Repositories\ReportRepo();
+        $semester = (new \Core\Repositories\SemesterRepo())->findOneById($id);
+        $semesterStr = $semester->semester . ' Semester - Academic Year ' . $semester->startYear . '-' . $semester->endYear;
+        $campusRepo = new \Core\Repositories\CampusRepo();
+        $campuses = $campusRepo->getIdNamesForSelect();
+
+        $perMainCategoryCounts = [];
+        $perCategoryCounts = [];
+        $perScholarshipCounts = [];
+        $campusEnrollees = [];
+
+        foreach ($campuses as $campus) {
+            $campusName = $campus->name;
+            $campusId = $campus->id;
+            $enrollees = $reportRepo->countAllEnrolleesByCampusId($campusId);
+            $campusEnrollees[$campusName] = $enrollees;
+
+            $academicInternational = $reportRepo->getAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $academicInhouse = $reportRepo->getAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $academicLocalPrivate = $reportRepo->getAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $academicLocalGovernment = $reportRepo->getAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+
+            $nonAcademicInternational = $reportRepo->getNonAcademicInternationalGrantsByAcademicPeriod($id, $campusId);
+            $nonAcademicInhouse = $reportRepo->getNonAcademicInhouseGrantsByAcademicPeriod($id, $campusId);
+            $nonAcademicLocalPrivate = $reportRepo->getNonAcademicLocalPrivateGrantsByAcademicPeriod($id, $campusId);
+            $nonAcademicLocalGovernment = $reportRepo->getNonAcademicLocalGovernmentGrantsByAcademicPeriod($id, $campusId);
+
+            $perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campusName] = count($academicInternational) + count($academicInhouse) + count($academicLocalPrivate) + count($academicLocalGovernment);
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$campusName] = count($academicInternational);
+            foreach (array_count_values(array_column($academicInternational, 'name')) as $name => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = count($academicInhouse);
+            foreach (array_count_values(array_column($academicInhouse, 'name')) as $name => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = count($academicLocalPrivate) + count($academicLocalGovernment);
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$campusName] = count($academicLocalGovernment);
+            foreach (array_count_values(array_column($academicLocalGovernment, 'name')) as $name => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$campusName] = count($academicLocalPrivate);
+            foreach (array_count_values(array_column($academicLocalPrivate, 'name')) as $name => $count) {
+                $perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$name][$campusName] = $count;
+            }
+
+            $perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campusName] = count($nonAcademicInternational) + count($nonAcademicInhouse) + count($nonAcademicLocalPrivate) + count($nonAcademicLocalGovernment);
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$campusName] = count($nonAcademicInternational);
+            foreach (array_count_values(array_column($nonAcademicInternational, 'name')) as $name => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campusName] = count($nonAcademicInhouse);
+            foreach (array_count_values(array_column($nonAcademicInhouse, 'name')) as $name => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campusName] = count($nonAcademicLocalPrivate) + count($nonAcademicLocalGovernment);
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$campusName] = count($nonAcademicLocalGovernment);
+            foreach (array_count_values(array_column($nonAcademicLocalGovernment, 'name')) as $name => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$name][$campusName] = $count;
+            }
+
+            $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$campusName] = count($nonAcademicLocalPrivate);
+            foreach (array_count_values(array_column($nonAcademicLocalPrivate, 'name')) as $name => $count) {
+                $perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$name][$campusName] = $count;
+            }
+        }
+
+        $preparedBy = $_GET['prepared_by'] ?? '';
+        $preparedByPosition = $_GET['prepared_by_position'] ?? '';
+        $notedBy = $_GET['noted_by'] ?? '';
+        $notedByPosition = $_GET['noted_by_position'] ?? '';
+
+        $html = '<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                * { margin: 0; padding: 0; }
+                body { font-family: "Times New Roman", Times, serif; font-size: 8pt; margin: 10px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+                th, td { border: 1px solid #000; padding: 3px; text-align: left; font-size: 7pt; }
+                th { background-color: #FEF2CB; font-weight: bold; text-align: center; }
+                .header { text-align: center; font-weight: bold; margin-bottom: 2px; font-size: 10pt; }
+                .title { font-size: 11pt; }
+                .bold { font-weight: bold; }
+                .italic { font-style: italic; }
+                .bg-red { background-color: #FF9393; }
+                .bg-green { background-color: #C6E0B4; }
+                .bg-blue { background-color: #B4C6E7; }
+                .right-align { text-align: right; }
+            </style>
+        </head>
+        <body>
+            <div class="header">Republic of the Philippines</div>
+            <div class="header">CAGAYAN STATE UNIVERSITY</div>
+            <br>
+            <div class="header title">OFFICE OF STUDENT DEVELOPMENT & WELFARE</div>
+            <div class="header title">Summary Report</div>
+            <div class="header title">' . htmlspecialchars($semesterStr) . '</div>
+            <br>
+            <table>
+                <thead>
+                    <tr>
+                        <th>STRATEGIC FUNCTIONS</th>';
+
+        foreach ($campuses as $campus) {
+            $html .= '<th>' . htmlspecialchars($campus->name) . '</th>';
+        }
+        $html .= '<th>Total</th><th>Percentage</th></tr></thead><tbody>';
+
+        $html .= '<tr class="bg-red bold"><td>ACADEMIC GRANTS TO STUDENTS</td>';
+        foreach ($campuses as $campus) {
+            $count = $perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        $html .= '<tr class="italic bold"><td>INTERNATIONALLY FUNDED</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'])) {
+            foreach ($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INTERNATIONALLY FUNDED'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="italic bold"><td>INHOUSE</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'])) {
+            foreach ($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['INHOUSE'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="italic bold"><td>LOCALLY FUNDED</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        $html .= '<tr class="bold"><td>Government Based</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'])) {
+            foreach ($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Government Based'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="bold"><td>Private Based</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'])) {
+            foreach ($perScholarshipCounts['ACADEMIC GRANTS TO STUDENTS']['Private Based'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="bg-red bold"><td>NON-ACADEMIC GRANTS TO STUDENTS</td>';
+        foreach ($campuses as $campus) {
+            $count = $perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        $html .= '<tr class="italic bold"><td>INTERNATIONALLY FUNDED</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'])) {
+            foreach ($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INTERNATIONAL'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="italic bold"><td>INHOUSE</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'])) {
+            foreach ($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['INHOUSE'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="italic bold"><td>LOCALLY FUNDED</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['LOCALLY FUNDED']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        $html .= '<tr class="italic bold"><td>Government Based</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'])) {
+            foreach ($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['GOVERNMENT BASED'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $html .= '<tr class="bold"><td>Private Based</td>';
+        foreach ($campuses as $campus) {
+            $count = $perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($count) . '</td>';
+        }
+        $total = array_sum($perCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED']);
+        $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+
+        if (isset($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'])) {
+            foreach ($perScholarshipCounts['NON-ACADEMIC GRANTS TO STUDENTS']['PRIVATE BASED'] as $scholarshipName => $scholarshipCounts) {
+                $html .= '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars($scholarshipName) . '</td>';
+                foreach ($campuses as $campus) {
+                    $count = $scholarshipCounts[$campus->name] ?? 0;
+                    $html .= '<td class="right-align">' . number_format($count) . '</td>';
+                }
+                $total = array_sum($scholarshipCounts);
+                $percentage = array_sum($campusEnrollees) > 0 ? ($total / array_sum($campusEnrollees)) * 100 : 0;
+                $html .= '<td class="right-align">' . number_format($total) . '</td><td class="right-align">' . number_format($percentage, 2) . '%</td></tr>';
+            }
+        }
+
+        $overallTotal = array_sum($perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS']) + array_sum($perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS']);
+        $html .= '<tr class="bg-green bold"><td>TOTAL NUMBER OF GRANTEES/SCHOLARS</td>';
+        foreach ($campuses as $campus) {
+            $acadCount = $perMainCategoryCounts['ACADEMIC GRANTS TO STUDENTS'][$campus->name] ?? 0;
+            $nonAcadCount = $perMainCategoryCounts['NON-ACADEMIC GRANTS TO STUDENTS'][$campus->name] ?? 0;
+            $html .= '<td class="right-align">' . number_format($acadCount + $nonAcadCount) . '</td>';
+        }
+        $overallTotalPercentage = array_sum($campusEnrollees) > 0 ? ($overallTotal / array_sum($campusEnrollees)) * 100 : 0;
+        $html .= '<td class="right-align">' . number_format($overallTotal) . '</td><td class="right-align">' . number_format($overallTotalPercentage, 2) . '%</td></tr>';
+
+        $html .= '<tr class="bg-blue bold"><td>TOTAL NUMBER OF ENROLEES</td>';
+        foreach ($campuses as $campus) {
+            $html .= '<td class="right-align">' . number_format($campusEnrollees[$campus->name]) . '</td>';
+        }
+        $totalEnrollees = array_sum($campusEnrollees);
+        $html .= '<td class="right-align">' . number_format($totalEnrollees) . '</td><td class="right-align">100.00%</td></tr>';
+
+        $html .= '</tbody></table>';
+
+        if ($preparedBy || $notedBy) {
+            $html .= '<div style="margin-top: 30px;"><table style="border: none;"><tr>';
+            if ($preparedBy) {
+                $html .= '<td style="border: none; width: 50%;">
+                    <strong>Prepared by:</strong><br><br><br>
+                    <strong>' . htmlspecialchars($preparedBy) . '</strong><br>
+                    ' . htmlspecialchars($preparedByPosition) . '
+                </td>';
+            }
+            if ($notedBy) {
+                $html .= '<td style="border: none; width: 50%;">
+                    <strong>Noted by:</strong><br><br><br>
+                    <strong>' . htmlspecialchars($notedBy) . '</strong><br>
+                    ' . htmlspecialchars($notedByPosition) . '
+                </td>';
+            }
+            $html .= '</tr></table></div>';
+        }
+
+        $html .= '</body></html>';
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', false);
+        $options->set('chroot', realpath(BASE_PATH));
+        $options->set('enable_css_float', false);
+        $options->set('enable_javascript', false);
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'landscape');
+        $dompdf->render();
+
+        $filename = "Consolidated_" . $semester->semester . 'Sem_AY' . $semester->startYear . '-' . $semester->endYear . ".pdf";
+        $activityLogService = new ActivityLogService();
+        $activityLogService->logFileDownload($filename, 'Summary Report');
+
+        $dompdf->stream($filename, array("Attachment" => true));
+        exit;
     }
 }
