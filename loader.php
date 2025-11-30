@@ -128,8 +128,10 @@ $router->get("/api/admin/students/import/progress", [StudentController::class, '
 // Reports
 $router->get("/api/admin/summary-report/{id}", [SummaryReportController::class, 'getSummaryReport']);
 $router->get("/api/admin/download/summary-report/{id}", [SummaryReportController::class, 'downloadSummaryReportAsExcel']);
+$router->get("/api/admin/download/summary-report-pdf/{id}", [SummaryReportController::class, 'downloadSummaryReportAsPdf']);
 $router->get("/api/admin/list-of-scholars/{id}", [ListOfScholarsController::class, 'getListOfScholars']);
 $router->get("/api/admin/download/list-of-scholars/{id}", [ListOfScholarsController::class, 'downloadListOfScholarsAsExcel']);
+$router->get("/api/admin/download/list-of-scholars-pdf/{id}", [ListOfScholarsController::class, 'downloadListOfScholarsAsPdf']);
 $router->get("/api/admin/dashboard/get-monthly-applications", [DashboardController::class, 'getMonthlyApplications']);
 $router->get("/api/admin/dashboard/get-application-status-distribution", [DashboardController::class, 'getApplicationStatusDistribution']);
 $router->get("/api/admin/dashboard/get-scholarship-type-distribution", [DashboardController::class, 'getScholarshipTypeDistribution']);
