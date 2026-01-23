@@ -86,6 +86,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
   document
+    .getElementById("manage-signatories-pdf-btn")
+    ?.addEventListener("click", function () {
+      document
+        .getElementById("signatories-pdf-modal")
+        .classList.remove("hidden");
+    });
+  document
+    .getElementById("cancel-signatories-pdf-btn")
+    ?.addEventListener("click", function () {
+      document.getElementById("signatories-pdf-modal").classList.add("hidden");
+      document.getElementById("export-pdf-form").reset();
+    });
+
+  document
     .getElementById("export-excel-form")
     .addEventListener("submit", function (e) {
       e.preventDefault();
@@ -104,8 +118,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       }
     });
+<<<<<<< HEAD
     
     document
+=======
+
+  document
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
     .getElementById("export-pdf-form")
     .addEventListener("submit", function (e) {
       e.preventDefault();

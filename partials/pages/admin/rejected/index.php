@@ -36,18 +36,23 @@
                 </select>
             </div>
         <?php endif; ?>
-        <div class="flex flex-col">
+        <div class="flex flex-col" id="filterByDepartmentContainer" <?php if (session('user,role') === 'head_admin' || session('user,role') === 'superadmin'): ?>style="display: none;" <?php endif; ?>>
             <label>Filter by Department:</label>
             <select id="filterByDepartment" class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-[250px] bg-white filterByDepartment" onchange="loadProgramsInDropdown(this.value, document.getElementById('filterByCampus').value); console.log(this.value);">
                 <option value="">All Departments</option>
+<<<<<<< HEAD
                 <?php foreach ($departments as $department) : ?>
                     <option value="<?= htmlspecialchars($department->code) ?>">
+=======
+                <?php foreach ($departments as $department): ?>
+                    <option value="<?= htmlspecialchars($department->code) ?>" data-id="<?= htmlspecialchars($department->id) ?>">
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
                         <?= htmlspecialchars($department->code) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="flex flex-col">
+        <div class="flex flex-col" id="filterByProgramContainer" style="display: none;">
             <label>Filter by Program:</label>
             <select id="filterByProgram" class="border p-2 rounded-md focus-visible:ring-4 focus:ring-4 w-[250px] bg-white filterByProgram">
                 <option value="">All Programs</option>

@@ -991,7 +991,11 @@ class SummaryReportController
         return $result;
     }
 
+<<<<<<< HEAD
      public function downloadSummaryReportAsPdf($id)
+=======
+    public function downloadSummaryReportAsPdf($id)
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
     {
         (new AdminAuthGuard())->check();
 

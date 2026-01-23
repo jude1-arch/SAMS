@@ -6,7 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
   beneficiaryViewGrid.render(beneficiaryTable);
   bindBeneficiaryEvents();
   
+<<<<<<< HEAD
    const filterByApplicationType = $("#filterByApplicationType").selectize();
+=======
+  const filterByApplicationType = $("#filterByApplicationType").selectize();
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
   const filterByScholarship = $("#filterByScholarship").selectize();
   const filterByCampus = $("#filterByCampus").selectize();
   const filterByDepartment = $("#filterByDepartment").selectize();

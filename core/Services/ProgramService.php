@@ -95,7 +95,11 @@ class ProgramService
         return $this->programRepo->deleteById($id);
     }
 
+<<<<<<< HEAD
      public function selectAllByDepartmentId($departmentId)
+=======
+    public function selectAllByDepartmentId($departmentId)
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
     {
         return $this->programRepo->selectAllByDepartmentId($departmentId);
     }

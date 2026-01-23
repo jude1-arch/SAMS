@@ -5,8 +5,12 @@ import { applicationTable } from "./variables.js";
 document.addEventListener("DOMContentLoaded", () => {
   applicationViewGrid.render(applicationTable);
   bindApplicationEvents();
+<<<<<<< HEAD
 
 
+=======
+  
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
   const filterByApplicationType = $("#filterByApplicationType").selectize();
   const filterByScholarship = $("#filterByScholarship").selectize();
   const filterByCampus = $("#filterByCampus").selectize();

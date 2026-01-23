@@ -270,7 +270,11 @@ class ProgramRepo extends Database
     public function selectAllByDepartmentId($departmentId)
     {
         $db = $this->db();
+<<<<<<< HEAD
           $stmt = $db->prepare("SELECT id, description name, code FROM programs WHERE department_id = ? AND is_active = 1");
+=======
+        $stmt = $db->prepare("SELECT id, description name, code FROM programs WHERE department_id = ? AND is_active = 1");
+>>>>>>> 59a3d2134048898fbbdbd23e95e8790795303433
         $stmt->bindValue(1, $departmentId, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
