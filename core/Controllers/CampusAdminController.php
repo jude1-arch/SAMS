@@ -38,6 +38,15 @@ class CampusAdminController
         $password = $_POST['password'] ?? '';
 
         $fieldErrors = [];
+        if (preg_match('/\d/', $firstName)) {
+        $fieldErrors['first-name-err'] = 'First Name cannot contain numbers.';
+        }
+        if (preg_match('/\d/', $middleName)) {
+            $fieldErrors['middle-name-err'] = 'Middle Name cannot contain numbers.';
+        }
+        if (preg_match('/\d/', $lastName)) {
+            $fieldErrors['last-name-err'] = 'Last Name cannot contain numbers.';
+        }
         if (empty($firstName)) {
             $fieldErrors['first-name-err'] = "First name is required";
         }
@@ -54,6 +63,10 @@ class CampusAdminController
             $fieldErrors['password-err'] = "Password is required";
         } elseif (strlen($password) < 8) {
             $fieldErrors['password-err'] = "Password must be at least 8 characters long";
+        } elseif (!preg_match('/[A-Za-z0-9]/', $password)) {  // Check for at least one letter or number
+            $fieldErrors['password-err'] = "Password must contain at least one letter or number";
+        } elseif (!preg_match('/[^\w\s]/', $password)) {  // Check for at least one special character
+            $fieldErrors['password-err'] = "Password must contain at least one special character";
         }
         $userRepo = new \Core\Repositories\UserRepo();
         if ($userRepo->existsByUsername($username)) {
@@ -166,6 +179,16 @@ class CampusAdminController
         $username = trim($data['e-username'] ?? '');
 
         $fieldErrors = [];
+
+        if (preg_match('/\d/', $firstName)) {
+        $fieldErrors['e-first-name-err'] = 'First Name cannot contain numbers.';
+        }
+        if (preg_match('/\d/', $middleName)) {
+            $fieldErrors['e-middle-name-err'] = 'Middle Name cannot contain numbers.';
+        }
+        if (preg_match('/\d/', $lastName)) {
+            $fieldErrors['e-last-name-err'] = 'Last Name cannot contain numbers.';
+        }
         if (empty($firstName)) {
             $fieldErrors['e-first-name-err'] = "First name is required";
         }

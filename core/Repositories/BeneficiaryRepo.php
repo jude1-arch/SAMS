@@ -151,30 +151,34 @@ class BeneficiaryRepo extends Database
         $allowedSort = ['student_id_no'];
         $sortColumn = in_array($sortColumn, $allowedSort) ? "$sortColumn" : 'student_id_no';
         $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
-        $stmt = $db->prepare("SELECT
-                                a.id,
-                                a.student_id_no,
-                                CONCAT_WS(' ',
-                                    a.student_first_name, 
-                                    NULLIF(a.student_middle_name, ''), 
-                                    a.student_last_name
-                                ) AS fullname,
-                                a.student_year_level,
-                                a.student_department,
-                                a.student_program,
-                                a.status,
-                                IF(a.is_renewal = 1, 'Renewal', 'New Application') application_type,
-                                b.name scholarship
-                            FROM applications a
-                            JOIN scholarships b ON b.id = a.scholarship_id
-                            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Approved' AND a.archived_at IS NULL AND b.campus_id = ?
-                            ORDER BY $sortColumn $sortOrder
-                            LIMIT ? OFFSET ?");
+        $stmt = $db->prepare("
+        SELECT
+            a.id,
+            a.student_id_no,
+            CONCAT_WS(' ',
+                a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) AS fullname,
+            a.student_year_level,
+            a.student_department,
+            a.student_program,
+            a.status,
+            IF(a.is_renewal = 1, 'Renewal', 'New Application') AS application_type,
+            b.name AS scholarship,
+            DATE_FORMAT(a.created_at, '%Y-%m-%d') AS submitted_at
+        FROM applications a
+        JOIN scholarships b ON b.id = a.scholarship_id
+        WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
+            CONCAT_WS(' ', a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) LIKE ?) 
+            AND a.status = 'Approved' 
+            AND a.archived_at IS NULL 
+            AND b.campus_id = ?
+        ORDER BY $sortColumn $sortOrder
+        LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
@@ -238,23 +242,65 @@ class BeneficiaryRepo extends Database
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
     }
 
-    public function countApprovedByCampusId(string $search, int $campusId): int
-    {
-        $sql = "SELECT COUNT(a.id) as total FROM applications a JOIN scholarships b ON b.id = a.scholarship_id
-                WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?)
-         AND a.status = 'Approved' AND a.archived_at IS NULL AND b.campus_id = ?";
-        $db = $this->db();
-        $stmt = $db->prepare($sql);
-        $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(4, $campusId, PDO::PARAM_INT);
-        $stmt->execute();
-        return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    public function countApprovedByCampusId(string $search, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0): int
+{
+    $sql = "SELECT COUNT(a.id) as total 
+            FROM applications a 
+            JOIN scholarships b ON b.id = a.scholarship_id
+            JOIN students_masterlist d ON d.id_number = a.student_id_no
+            JOIN departments e ON e.id = d.department_id
+            JOIN programs f ON f.id = d.program_id
+            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
+                   CONCAT_WS(' ', a.student_first_name, NULLIF(a.student_middle_name, ''), a.student_last_name) LIKE ?)
+            AND a.status = 'Approved' 
+            AND a.archived_at IS NULL";
+    
+    // Add conditions based on the parameters
+    if ($applicationType > 0) {
+        $sql .= " AND a.is_renewal = ?";
     }
+    if ($scholarshipId > 0) {
+        $sql .= " AND b.id = ?";
+    }
+    if ($campusId > 0) {
+        $sql .= " AND b.campus_id = ?";
+    }
+    if ($departmentId > 0) {
+        $sql .= " AND e.code = ?";
+    }
+    if ($programId > 0) {
+        $sql .= " AND f.code = ?";
+    }
+
+    // Prepare and bind the parameters
+    $db = $this->db();
+    $stmt = $db->prepare($sql);
+    
+    // Binding the search value for all conditions
+    $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
+    $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
+    $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
+    
+    // Bind the additional parameters if they are provided
+    $bindIndex = 4;
+    if ($applicationType > 0) {
+        $stmt->bindValue($bindIndex++, $applicationType, PDO::PARAM_INT);
+    }
+    if ($scholarshipId > 0) {
+        $stmt->bindValue($bindIndex++, $scholarshipId, PDO::PARAM_INT);
+    }
+    if ($campusId > 0) {
+        $stmt->bindValue($bindIndex++, $campusId, PDO::PARAM_INT);
+    }
+    if ($departmentId > 0) {
+        $stmt->bindValue($bindIndex++, $departmentId, PDO::PARAM_INT);
+    }
+    if ($programId > 0) {
+        $stmt->bindValue($bindIndex++, $programId, PDO::PARAM_INT);
+    }
+
+    // Execute the query and return the count
+    $stmt->execute();
+    return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
+}
 }

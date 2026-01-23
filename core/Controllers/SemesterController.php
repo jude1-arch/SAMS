@@ -23,7 +23,7 @@ class SemesterController
             header("Location: " . BASE_URL . "/auth/login");
             exit;
         }
-        $title = "Semesters";
+        $title = "Periods";
         $jsFile = 'index';
         $years = null;
         if ($this->userRole === 'head_admin') {
@@ -163,36 +163,44 @@ class SemesterController
     }
 
     private function validateFields(string $semester, string $startYear, string $endYear, string $suffix = "")
-    {
-        $fieldErrors = [];
-        if (empty($semester) || empty($startYear) || empty($endYear)) {
-            if (empty($semester)) {
-                $fieldErrors[$suffix . 'semester-err'] = "Semester is required";
-            } else if ($semester !== '1st' || $semester !== '2nd') {
-                $fieldErrors[$suffix . 'semester-err'] = "Invalid selected semester";
-            }
-            if (empty($startYear)) {
-                $fieldErrors[$suffix . 'start-year-err'] = "Start Year is required";
-            }
-            if (empty($endYear)) {
-                $fieldErrors[$suffix . 'end-year-err'] = "End Year is required";
-            }
-        }
-        if (!empty($startYear) && !empty($endYear) && $startYear === $endYear) {
+{
+    $fieldErrors = [];
+
+    // First check if start year and end year are missing
+    if (empty($startYear)) {
+        $fieldErrors[$suffix . 'start-year-err'] = "Start Year is required";
+    }
+    if (empty($endYear)) {
+        $fieldErrors[$suffix . 'end-year-err'] = "End Year is required";
+    }
+
+    // Only check for semester if start and end year are provided
+    if (empty($semester)) {
+        $fieldErrors[$suffix . 'semester-err'] = "Semester is required";
+    } else if ($semester !== '1st' && $semester !== '2nd' && $semester !== 'Summer') {
+        $fieldErrors[$suffix . 'semester-err'] = "Invalid selected semester";
+    }
+
+    // Validate that start year is not the same as end year, and start year is not greater than end year
+    if (!empty($startYear) && !empty($endYear)) {
+        if ($startYear === $endYear) {
             $fieldErrors[$suffix . 'start-year-err'] = "Start Year cannot be the same as End Year";
             $fieldErrors[$suffix . 'end-year-err'] = "End Year cannot be the same as Start Year";
-        } else  if (!empty($startYear) && !empty($endYear) && $startYear > $endYear) {
+        } else if ($startYear > $endYear) {
             $fieldErrors[$suffix . 'start-year-err'] = "Start Year cannot be greater than End Year";
             $fieldErrors[$suffix . 'end-year-err'] = "End Year cannot be less than Start Year";
         }
-        if (count($fieldErrors) > 0) {
-            http_response_code(422);
-            echo json_encode([
-                "success" => false,
-                "error" => "Validation error. Please check your form and try again",
-                "field_errors" => $fieldErrors,
-            ]);
-            exit;
-        }
     }
+
+    // If there are any validation errors, return them
+    if (count($fieldErrors) > 0) {
+        http_response_code(422);
+        echo json_encode([
+            "success" => false,
+            "error" => "Validation error. Please check your form and try again",
+            "field_errors" => $fieldErrors,
+        ]);
+        exit;
+    }
+}
 }

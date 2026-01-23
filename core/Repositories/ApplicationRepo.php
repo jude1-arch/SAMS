@@ -534,45 +534,74 @@ class ApplicationRepo extends Database
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    public function findAllPendingByCampusId(int $limit, int $offset, string $search, string $sortColumn, string $sortOrder, int $campusId)
-    {
-        $db = $this->db();
-        $allowedSort = ['student_id_no'];
-        $sortColumn = in_array($sortColumn, $allowedSort) ? "$sortColumn" : 'student_id_no';
-        $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
-        $stmt = $db->prepare("SELECT
-                                a.id,
-                                a.student_id_no,
-                                CONCAT_WS(' ',
-                                    a.student_first_name, 
-                                    NULLIF(a.student_middle_name, ''), 
-                                    a.student_last_name
-                                ) AS fullname,
-                                a.student_year_level,
-                                a.student_department,
-                                a.student_program,
-                                a.status,
-                                IF(a.is_renewal = 1, 'Renewal', 'New Application') application_type,
-                                b.name scholarship
-                            FROM applications a
-                            JOIN scholarships b ON b.id = a.scholarship_id
-                            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Pending' AND a.archived_at IS NULL AND b.campus_id = ?
-                            ORDER BY $sortColumn $sortOrder
-                            LIMIT ? OFFSET ?");
-        $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(4, $campusId, PDO::PARAM_INT);
-        $stmt->bindValue(5, $limit, PDO::PARAM_STR);
-        $stmt->bindValue(6, $offset, PDO::PARAM_STR);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    public function findAllPendingByCampusId(
+    int $limit, 
+    int $offset, 
+    string $search, 
+    string $sortColumn, 
+    string $sortOrder, 
+    int $campusId
+) {
+    // Ensure that campusId is an integer
+    $campusId = (int)$campusId;  // This ensures we handle unexpected string inputs
+
+    $db = $this->db();
+
+    // Define allowed columns to prevent SQL injection for sorting
+    $allowedSort = ['student_id_no', 'fullname', 'submitted_at'];
+    
+    // Validate if the sortColumn is valid
+    if (!in_array($sortColumn, $allowedSort)) {
+        $sortColumn = 'student_id_no';  // Default to 'student_id_no' if invalid column
     }
+
+    // Ensure sortOrder is either 'ASC' or 'DESC'
+    $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
+
+    // Prepare the SQL query
+    $stmt = $db->prepare("
+        SELECT
+            a.id,
+            a.student_id_no,
+            CONCAT_WS(' ',
+                a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) AS fullname,
+            a.student_year_level,
+            a.student_department,
+            a.student_program,
+            a.status,
+            IF(a.is_renewal = 1, 'Renewal', 'New Application') AS application_type,
+            b.name AS scholarship,
+            DATE_FORMAT(a.created_at, '%Y-%m-%d') AS submitted_at
+        FROM applications a
+        JOIN scholarships b ON b.id = a.scholarship_id
+        WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
+            CONCAT_WS(' ', a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) LIKE ?) 
+            AND a.status = 'Pending' 
+            AND a.archived_at IS NULL 
+            AND b.campus_id = ?
+        ORDER BY $sortColumn $sortOrder
+        LIMIT ? OFFSET ?");
+
+    // Bind values to the prepared statement
+    $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);  // Search term
+    $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);  // Search term
+    $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);  // Search term
+    $stmt->bindValue(4, $campusId, PDO::PARAM_INT);  // Campus ID
+    $stmt->bindValue(5, (int)$limit, PDO::PARAM_INT);  // Limit should be an integer
+    $stmt->bindValue(6, (int)$offset, PDO::PARAM_INT);  // Offset should be an integer
+
+    // Execute the query and return results
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
 
     public function countPending(string $search, $applicationType = 0, $scholarshipId = 0, $campusId = 0, $departmentId = 0, $programId = 0): int
     {
@@ -627,25 +656,72 @@ class ApplicationRepo extends Database
         return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
     }
 
-    public function countPendingByCampusId(string $search, int $campusId): int
-    {
-        $sql = "SELECT COUNT(a.id) as total FROM applications a JOIN scholarships b ON b.id = a.scholarship_id
-                WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?)
-         AND a.status = 'Pending' AND a.archived_at IS NULL AND b.campus_id = ?";
-        $db = $this->db();
-        $stmt = $db->prepare($sql);
-        $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
-        $stmt->bindValue(4, $campusId, PDO::PARAM_INT);
-        $stmt->execute();
-        return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    public function countPendingByCampusId(string $search, $applicationType = 0, $scholarshipId = 0, $departmentId = 0, $programId = 0): int
+{
+    // Start the query
+    $sql = "SELECT COUNT(a.id) as total FROM applications a 
+            JOIN scholarships b ON b.id = a.scholarship_id
+            JOIN students_masterlist d ON d.id_number = a.student_id_no
+            JOIN departments e ON e.id = d.department_id
+            JOIN programs f ON f.id = d.program_id
+            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
+                    CONCAT_WS(' ',
+                        a.student_first_name, 
+                        NULLIF(a.student_middle_name, ''), 
+                        a.student_last_name
+                    ) LIKE ?)
+            AND a.status = 'Pending' AND a.archived_at IS NULL";
+    
+    // Apply the additional filters if provided
+    if ($applicationType > 0) {
+        $sql .= " AND a.is_renewal = ?";
     }
+    if ($scholarshipId > 0) {
+        $sql .= " AND b.id = ?";
+    }
+    if ($departmentId > 0) {
+        $sql .= " AND e.code = ?";
+    }
+    if ($programId > 0) {
+        $sql .= " AND f.code = ?";
+    }
+
+    // Prepare the query and bind the values
+    $db = $this->db();
+    $stmt = $db->prepare($sql);
+    
+    // Log SQL query for debugging purposes
+    error_log("SQL Query: " . $sql);
+
+    // Bind the basic search parameters
+    $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
+    $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
+    $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);
+
+    // Bind additional filters if present
+    $bindIndex = 4;
+    if ($applicationType > 0) {
+        $stmt->bindValue($bindIndex++, $applicationType, PDO::PARAM_INT);
+    }
+    if ($scholarshipId > 0) {
+        $stmt->bindValue($bindIndex++, $scholarshipId, PDO::PARAM_INT);
+    }
+    if ($departmentId > 0) {
+        $stmt->bindValue($bindIndex++, $departmentId, PDO::PARAM_INT);
+    }
+    if ($programId > 0) {
+        $stmt->bindValue($bindIndex++, $programId, PDO::PARAM_INT);
+    }
+
+    // Execute and fetch the result
+    $stmt->execute();
+    
+    // Log the executed parameters for debugging
+    error_log("Bindings: Search: $search, ApplicationType: $applicationType, ScholarshipId: $scholarshipId, DepartmentId: $departmentId, ProgramId: $programId");
+
+    return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
+}
+
 
     public function getStudentProfileByIdAndIsPending(int $id)
     {

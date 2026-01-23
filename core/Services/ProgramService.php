@@ -95,7 +95,7 @@ class ProgramService
         return $this->programRepo->deleteById($id);
     }
 
-    public function selectAllByDepartmentId(int $departmentId)
+     public function selectAllByDepartmentId($departmentId)
     {
         return $this->programRepo->selectAllByDepartmentId($departmentId);
     }

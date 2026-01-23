@@ -151,7 +151,7 @@ export const initDataTable = () => {
         },
       },
       {
-        title: "Action",
+        title: "Actions",
         orderable: false,
         render: function (data, type, row) {
           const id = row[8];

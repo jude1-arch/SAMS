@@ -5,7 +5,7 @@ partials('drawers/right-side-drawer', ['drawerId' => 'addScholarship', "width" =
     <div class="flex -mx-2 gap-y-4 flex-wrap h-full">
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="name" class="text-neutral-700 font-bold">Scholarship Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="name" name="name" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="name" name="name" autocomplete="off" maxlength="70">
             <span id="name-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-1/2 px-2 flex flex-col gap-1">
@@ -42,7 +42,7 @@ partials('drawers/right-side-drawer', ['drawerId' => 'addScholarship', "width" =
             <label>Requirements</label>
             <div id="requirementsContainer" class="flex flex-wrap gap-y-2">
                 <div class="mb-2 w-full flex flex-col gap-1">
-                    <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" name="requirements" autocomplete="off">
+                    <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" name="requirements" autocomplete="off" maxlength="50">
                     <span id="requirements-1-err" class="text-red-600"></span>
                 </div>
             </div>
@@ -68,17 +68,17 @@ partials('drawers/right-side-drawer', ['drawerId' => 'addScholarship', "width" =
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="deadline" class="text-neutral-700 font-bold">Deadline</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="date" min="<?= date('Y-m-d') ?>" id="deadline" name="deadline" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="date" min="<?= date('Y-m-d') ?>" id="deadline" name="deadline" autocomplete="off" value="<?= date('Y-m-d') ?>">
             <span id="deadline-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="amount" class="text-neutral-700 font-bold">Amount</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="amount" name="amount" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="amount" name="amount" autocomplete="off" maxlength="15">
             <span id="amount-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="sponsor" class="text-neutral-700 font-bold">Sponsor</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="sponsor" name="sponsor" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="sponsor" name="sponsor" autocomplete="off" maxlength="50">
             <span id="sponsor-err" class="text-red-600"></span>
         </div>
     </div>

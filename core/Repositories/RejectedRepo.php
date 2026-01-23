@@ -152,31 +152,35 @@ class RejectedRepo extends Database
         $allowedSort = ['student_id_no'];
         $sortColumn = in_array($sortColumn, $allowedSort) ? "$sortColumn" : 'student_id_no';
         $sortOrder = strtolower($sortOrder) === 'desc' ? 'DESC' : 'ASC';
-        $stmt = $db->prepare("SELECT
-                                a.id,
-                                a.student_id_no,
-                                CONCAT_WS(' ',
-                                    a.student_first_name, 
-                                    NULLIF(a.student_middle_name, ''), 
-                                    a.student_last_name
-                                ) AS fullname,
-                                a.student_year_level,
-                                a.student_department,
-                                a.student_program,
-                                a.status,
-                                IF(a.is_renewal = 1, 'Renewal', 'New Application') application_type,
-                                b.name scholarship,
-                                a.rejection_remarks
-                            FROM applications a
-                            JOIN scholarships b ON b.id = a.scholarship_id
-                            WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
-                                    CONCAT_WS(' ',
-                                        a.student_first_name, 
-                                        NULLIF(a.student_middle_name, ''), 
-                                        a.student_last_name
-                                    ) LIKE ?) AND a.status = 'Rejected' AND b.campus_id = ?
-                            ORDER BY $sortColumn $sortOrder
-                            LIMIT ? OFFSET ?");
+        $stmt = $db->prepare("
+        SELECT
+            a.id,
+            a.student_id_no,
+            CONCAT_WS(' ',
+                a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) AS fullname,
+            a.student_year_level,
+            a.student_department,
+            a.student_program,
+            a.status,
+            IF(a.is_renewal = 1, 'Renewal', 'New Application') AS application_type,
+            b.name AS scholarship,
+            DATE_FORMAT(a.created_at, '%Y-%m-%d') AS submitted_at,
+            a.rejection_remarks
+        FROM applications a
+        JOIN scholarships b ON b.id = a.scholarship_id
+        WHERE (b.name LIKE ? OR a.student_id_no LIKE ? OR
+            CONCAT_WS(' ', a.student_first_name, 
+                NULLIF(a.student_middle_name, ''), 
+                a.student_last_name
+            ) LIKE ?) 
+            AND a.status = 'Rejected' 
+            AND a.archived_at IS NULL 
+            AND b.campus_id = ?
+        ORDER BY $sortColumn $sortOrder
+        LIMIT ? OFFSET ?");
         $stmt->bindValue(1, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(2, "%$search%", PDO::PARAM_STR);
         $stmt->bindValue(3, "%$search%", PDO::PARAM_STR);

@@ -3,9 +3,21 @@ import { Grid, html } from "../../../vendor/gridjs/gridjs.umd.js";
 export const rejectedGrid = new Grid({
   columns: [
     {
-      name: "Student ID Number",
+      name: "Scholarship",
+      sort: false,
+      width: "190px",
       formatter: (_, row) => {
-        const id = row.cells[8].data;
+        const data = row.cells[8].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
+    },
+    {
+      name: "Student ID Number",
+      width: "220px",
+      formatter: (_, row) => {
+        const id = row.cells[9].data;
         const data = row.cells[0].data;
         return html(`
               <a href="javascript:void(0)" class="text-blue-600" onclick="onClickViewRejected(${id})">${data}</a>
@@ -14,38 +26,94 @@ export const rejectedGrid = new Grid({
     },
     {
       name: "Fullname",
-      width: "200px",
+      width: "250px",
+      formatter: (_, row) => {
+        const data = row.cells[1].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Year Level",
       width: "150px",
       sort: false,
+      formatter: (_, row) => {
+        const data = row.cells[2].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Department",
       sort: false,
-      width: "200px",
+      width: "190px",
+      formatter: (_, row) => {
+        const data = row.cells[3].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Program",
       sort: false,
-      width: "200px",
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[4].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Status",
       sort: false,
+      width: "150px",
+      formatter: (_, row) => {
+        const data = row.cells[5].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Reason",
       sort: false,
+      width: "250px",
+      formatter: (_, row) => {
+        const data = row.cells[6].data;
+        return html(`
+              <span class="whitespace-normal">${data}</span>
+          `);
+      },
     },
     {
       name: "Application Type",
+      width: "220px",
       sort: false,
-      width: "200px",
+      formatter: (_, row) => {
+        const data = row.cells[7].data;
+        if (data == "New Application") {
+          return html(`
+              <span class="bg-green-100 border border-green-800 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">New Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+        }
+        return html(`
+              <span class="bg-yellow-100 border border-yellow-800 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full">Renewal Application</span>
+              <p class="text-sm text-gray-500 mt-4">Submitted on: ${row.cells[10].data}</p>
+          `);
+      },
     },
     {
       name: "id",
+      hidden: true,
+      sort: false,
+    },
+    {
+      name: "submitted_at",
       hidden: true,
       sort: false,
     },
@@ -62,7 +130,9 @@ export const rejectedGrid = new Grid({
         rejected.status,
         rejected.rejection_remarks,
         rejected.application_type,
+        rejected.scholarship,
         rejected.id,
+        rejected.submitted_at,
       ]),
     total: (data) => data.total,
   },
@@ -75,7 +145,7 @@ export const rejectedGrid = new Grid({
         if (columns.length) {
           const col = columns[0];
           const dir = col.direction === 1 ? "asc" : "desc";
-          const colName = ["type", "name"][col.index];
+          const colName = ["type", "name", "campus"][col.index];
           url.searchParams.set("sortColumn", colName);
           url.searchParams.set("sortOrder", dir);
         }

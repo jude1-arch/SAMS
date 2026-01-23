@@ -56,41 +56,46 @@ class ApplicationController
             "scholarships" => $scholarships ?? [],
             "departments" => $departments ?? [],
             "programs" => $programs ?? [],
+            "campuses" => $campuses ?? [],
         ], 'private-layout', ["admin/applications/$jsFile"]);
     }
 
     public function getApplications()
-    {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess()) {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You are not allowed to access this resource"
-            ]);
-            exit;
-        }
-        $page = isset($_GET['page']) ? (int)$_GET['page'] : 0;
-        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
-        $search = $_GET['search'] ?? '';
-        $sortColumn = $_GET['sortColumn'] ?? 'name';
-        $sortOrder = $_GET['sortOrder'] ?? 'desc';
-        $applicationType = $_GET['applicationType'] ?? 0;
-        $scholarshipId = $_GET['scholarshipId'] ?? 0;
-        $campusId = $_GET['campus'] ?? 0;
-        $departmentId = $_GET['department'] ?? 0;
-        $programId = $_GET['program'] ?? 0;
-
-        $applicationService = new ApplicationService();
-
-        if ($this->userRole === 'campus_admin') {
-            $data = $applicationService->getApplicationsByCampusId($page, $limit, $search, $sortColumn, $sortOrder, $this->campusId);
-        } else {
-            $data = $applicationService->getApplications($page, $limit, $search, $sortColumn, $sortOrder, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
-        }
-
-        header('Content-Type: application/json');
-        echo json_encode($data);
+{
+    $authGuard = new AdminAuthGuard();
+    if (!$authGuard->hasAccess()) {
+        http_response_code(403);
+        echo json_encode([
+            "error" => "You are not allowed to access this resource"
+        ]);
+        exit;
     }
+
+    // Retrieve filters from the request
+    $page = isset($_GET['page']) ? (int)$_GET['page'] : 0;
+    $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+    $search = $_GET['search'] ?? '';
+    $sortColumn = $_GET['sortColumn'] ?? 'name';
+    $sortOrder = $_GET['sortOrder'] ?? 'desc';
+    $applicationType = $_GET['applicationType'] ?? 0;
+    $scholarshipId = $_GET['scholarshipId'] ?? 0;
+    $campusId = $_GET['campus'] ?? 0;
+    $departmentId = $_GET['department'] ?? 0;
+    $programId = $_GET['program'] ?? 0;
+
+    $applicationService = new ApplicationService();
+
+    // Check role and call appropriate service method
+    if ($this->userRole === 'campus_admin') {
+        $data = $applicationService->getApplicationsByCampusId($page, $limit, $search, $sortColumn, $sortOrder, $applicationType, $scholarshipId, $departmentId, $programId, $this->campusId);
+    } else {
+        $data = $applicationService->getApplications($page, $limit, $search, $sortColumn, $sortOrder, $applicationType, $scholarshipId, $campusId, $departmentId, $programId);
+    }
+
+    header('Content-Type: application/json');
+    echo json_encode($data);
+}
+
 
 
     public function getApplicationDetail($id)

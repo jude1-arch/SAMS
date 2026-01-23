@@ -5,12 +5,12 @@ partials('drawers/right-side-drawer', ['drawerId' => 'addCampus']);
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-1 w-full">
             <label for="name" class="text-neutral-700 font-bold">Campus Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="name" name="name" autocomplete="off" autofocus placeholder="e.g. Andrews Campus">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="name" name="name" autocomplete="off" autofocus placeholder="e.g. Andrews Campus" maxlength="30">
             <span id="name-err" class="text-red-600"></span>
         </div>
         <div class="flex flex-col gap-1 w-full">
             <label for="address" class="text-neutral-700 font-bold">Campus Address</label>
-            <textarea class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full resize-none" name="address" id="address" rows="3" placeholder="e.g. Caritan Sur, Tuguegarao City, Cagayan 3500"></textarea>
+            <textarea class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full resize-none" name="address" id="address" rows="3" placeholder="e.g. Caritan Sur, Tuguegarao City, Cagayan 3500" maxlength="50"></textarea>
             <span id="address-err" class="text-red-600"></span>
         </div>
     </div>

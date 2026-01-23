@@ -72,45 +72,61 @@ class DepartmentController
     }
 
     public function createDepartment()
-    {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You don't have the privilege to create a department"
-            ]);
-            exit;
-        }
-        $code = trim($_POST['code']);
-        $description = trim($_POST['description']);
-        $fieldErrors = [];
-        if (empty($code) || empty($description)) {
-            if (empty($code)) {
-                $fieldErrors['code-err'] = "Department Code is required";
-            } else if (strlen($code) > 100) {
-                $fieldErrors['code-err'] = "Department Code cannot exceed 50 characters";
-            }
-            if (empty($description)) {
-                $fieldErrors['description-err'] = "Department Description is required";
-            } else if (strlen($description) > 255) {
-                $fieldErrors['description-err'] = "Department Description cannot exceed 100 characters";
-            }
-            http_response_code(422);
-            echo json_encode([
-                "success" => false,
-                "error" => "Validation error. Please check your form and try again",
-                "field_errors" => $fieldErrors,
-            ]);
-            exit;
-        }
-
-        $departmentService = new DepartmentService();
-        $departmentService->createDepartment($code, $description, $this->campusId);
+{
+    $authGuard = new AdminAuthGuard();
+    
+    // Check if the user has the required access
+    if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
+        http_response_code(403);
         echo json_encode([
-            "success" => true,
-            "message" => "Department successfully created",
+            "error" => "You don't have the privilege to create a department"
         ]);
+        exit;
     }
+
+    $code = trim($_POST['code']);
+    $description = trim($_POST['description']);
+    $fieldErrors = [];
+
+    // Validate Department Code
+    if (empty($code)) {
+        $fieldErrors['code-err'] = "Department Code is required";
+    } else if (strlen($code) > 100) {
+        $fieldErrors['code-err'] = "Department Code cannot exceed 100 characters";
+    } else if (preg_match('/\d/', $code)) {  // Check if the code contains numbers
+        $fieldErrors['code-err'] = "Department Code cannot contain numbers";
+    }
+
+    // Validate Department Description
+    if (empty($description)) {
+        $fieldErrors['description-err'] = "Department Description is required";
+    } else if (strlen($description) > 255) {
+        $fieldErrors['description-err'] = "Department Description cannot exceed 255 characters";
+    } else if (preg_match('/\d/', $description)) {  // Check if the description contains numbers
+        $fieldErrors['description-err'] = "Department Description cannot contain numbers";
+    }
+
+    // If there are any validation errors, return them
+    if (!empty($fieldErrors)) {
+        http_response_code(422);
+        echo json_encode([
+            "success" => false,
+            "error" => "Validation error. Please check your form and try again",
+            "field_errors" => $fieldErrors,
+        ]);
+        exit;
+    }
+
+    // If validation passes, create the department
+    $departmentService = new DepartmentService();
+    $departmentService->createDepartment($code, $description, $this->campusId);
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Department successfully created",
+    ]);
+}
+
 
     public function getDepartmentById($id)
     {
@@ -130,50 +146,64 @@ class DepartmentController
         echo json_encode($data);
     }
 
-    public function updateDepartment($id)
-    {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You don't have the privilege to update this department"
-            ]);
-            exit;
-        }
-
-        $rawData = file_get_contents("php://input");
-
-        $data = json_decode($rawData, true);
-        $code = trim($data['e-code']);
-        $description = trim($data['e-description']);
-        $fieldErrors = [];
-        if (empty($code) || empty($description)) {
-            if (empty($code)) {
-                $fieldErrors['e-code-err'] = "Department Code is required";
-            } else if (strlen($code) > 100) {
-                $fieldErrors['e-code-err'] = "Department Code cannot exceed 50 characters";
-            }
-            if (empty($description)) {
-                $fieldErrors['e-description-err'] = "Department Description is required";
-            } else if (strlen($description) > 255) {
-                $fieldErrors['e-description-err'] = "Department Description cannot exceed 100 characters";
-            }
-            http_response_code(422);
-            echo json_encode([
-                "success" => false,
-                "error" => "Validation error. Please check your form and try again",
-                "field_errors" => $fieldErrors,
-            ]);
-            exit;
-        }
-
-        $departmentService = new DepartmentService();
-        $updated = $departmentService->updateDepartment($id, $code, $description, $this->campusId);
+   public function updateDepartment($id)
+{
+    $authGuard = new AdminAuthGuard();
+    
+    // Check if the user has the required access
+    if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
+        http_response_code(403);
         echo json_encode([
-            "success" => true,
-            "message" => $updated ? "Department successfully updated" : "No changes has been saved",
+            "error" => "You don't have the privilege to update this department"
         ]);
+        exit;
     }
+
+    $rawData = file_get_contents("php://input");
+    $data = json_decode($rawData, true);
+
+    $code = trim($data['e-code']);
+    $description = trim($data['e-description']);
+    $fieldErrors = [];
+
+    // Validate Department Code
+    if (empty($code)) {
+        $fieldErrors['e-code-err'] = "Department Code is required";
+    } else if (strlen($code) > 100) {
+        $fieldErrors['e-code-err'] = "Department Code cannot exceed 10 characters";
+    } else if (preg_match('/\d/', $code)) {  // Check if the code contains numbers
+        $fieldErrors['e-code-err'] = "Department Code cannot contain numbers";
+    }
+
+    // Validate Department Description
+    if (empty($description)) {
+        $fieldErrors['e-description-err'] = "Department Description is required";
+    } else if (strlen($description) > 255) {
+        $fieldErrors['e-description-err'] = "Department Description cannot exceed 50 characters";
+    } else if (preg_match('/\d/', $description)) {  // Check if the description contains numbers
+        $fieldErrors['e-description-err'] = "Department Description cannot contain numbers";
+    }
+
+    // If there are validation errors, return them
+    if (!empty($fieldErrors)) {
+        http_response_code(422);
+        echo json_encode([
+            "success" => false,
+            "error" => "Validation error. Please check your form and try again",
+            "field_errors" => $fieldErrors,
+        ]);
+        exit;
+    }
+
+    // If validation passes, proceed to update the department
+    $departmentService = new DepartmentService();
+    $updated = $departmentService->updateDepartment($id, $code, $description, $this->campusId);
+
+    echo json_encode([
+        "success" => true,
+        "message" => $updated ? "Department successfully updated" : "No changes have been saved",
+    ]);
+}
 
     public function deleteDepartment($id)
     {

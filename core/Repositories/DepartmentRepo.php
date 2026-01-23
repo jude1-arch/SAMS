@@ -7,7 +7,9 @@ use PDO;
 
 class DepartmentRepo extends Database
 {
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     public function findOneById(int $id)
     {
@@ -139,7 +141,7 @@ class DepartmentRepo extends Database
 
     public function selectUniqueCodes()
     {
-        $sql = "SELECT DISTINCT code FROM departments
+        $sql = "SELECT DISTINCT id, code FROM departments
                 WHERE is_active = 1
                 ORDER BY code";
         $db = $this->db();
@@ -150,7 +152,7 @@ class DepartmentRepo extends Database
 
     public function selectUniqueCodesByCampusId(int $campusId)
     {
-        $sql = "SELECT DISTINCT code FROM departments
+        $sql = "SELECT DISTINCT id, code FROM departments
                 WHERE is_active = 1 AND campus_id = ?
                 ORDER BY code";
         $db = $this->db();

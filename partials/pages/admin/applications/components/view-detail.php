@@ -2,12 +2,12 @@
 partials('drawers/right-side-drawer', ['drawerId' => 'viewApplication', "width" => 'min-w-[350px] w-1/2 max-w-[600px]']);
 ?>
 <div class="flex -mx-2 gap-y-4 flex-wrap h-full">
-    <?php if (session('user,role') !== 'campus_admin'): ?>
+    <!-- <?php if (session('user,role') !== 'campus_admin'): ?>
         <div class="mb-2 w-1/2 px-2">
             <label>Campus</label>
             <div data-type="display-input" id="v-campus" class="bg-gray-200 h-[34px] w-full rounded py-1 px-2 flex items-center"></div>
         </div>
-    <?php endif ?>
+    <?php endif ?> -->
     <label class="w-full font-medium px-2 text-lg border-t pt-4">Scholarship Detail</label>
     <div class="mb-2 w-full px-2">
         <label>Scholarship Name</label>

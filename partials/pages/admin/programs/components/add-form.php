@@ -15,12 +15,12 @@ partials('drawers/right-side-drawer', ['drawerId' => 'addProgram']);
         </div>
         <div class="flex flex-col gap-1 w-full">
             <label for="code" class="text-neutral-700 font-bold">Program Code</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="code" name="code" autocomplete="off" autofocus placeholder="e.g. BSIT">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="code" name="code" autocomplete="off" autofocus placeholder="e.g. BSIT" maxlength="10">
             <span id="code-err" class="text-red-600"></span>
         </div>
         <div class="flex flex-col gap-1 w-full">
             <label for="description" class="text-neutral-700 font-bold">Program Description</label>
-            <textarea class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full resize-none" name="description" id="description" rows="3" placeholder="e.g. Bachelor of Science in Information Technology"></textarea>
+            <textarea class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full resize-none" name="description" id="description" rows="3" placeholder="e.g. Bachelor of Science in Information Technology" maxlength="50"></textarea>
             <span id="description-err" class="text-red-600"></span>
         </div>
     </div>

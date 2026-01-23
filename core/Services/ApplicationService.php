@@ -106,16 +106,51 @@ class ApplicationService
         return $application;
     }
 
-    public function getApplicationsByCampusId(int $page, int $limit, string $search, string $sortColumn, string $sortOrder, int $campusId)
-    {
-        $offset = $page * $limit;
-        $applications = $this->applicationRepo->findAllPendingByCampusId($limit, $offset, $search, $sortColumn, $sortOrder, $campusId);
-        $total = $this->applicationRepo->countPendingByCampusId($search, $campusId);
-        return [
-            "data" => $applications,
-            "total" => $total
-        ];
-    }
+    public function getApplicationsByCampusId(
+    int $page, 
+    int $limit, 
+    string $search, 
+    string $sortColumn, 
+    string $sortOrder, 
+    $applicationType = 0, 
+    $scholarshipId = 0, 
+    $departmentId = 0, 
+    $programId = 0,
+    $campusId = 0 // Add campusId parameter
+) {
+    // Ensure that campusId is an integer
+    $campusId = (int)$campusId; // Casting to int to avoid issues with data types
+
+    $offset = $page * $limit;
+
+    // Now pass campusId as part of the parameters to the repository
+    $applications = $this->applicationRepo->findAllPendingByCampusId(
+        $limit, 
+        $offset, 
+        $search, 
+        $sortColumn, 
+        $sortOrder, 
+        $campusId, // Pass the campusId here
+        $applicationType, 
+        $scholarshipId, 
+        $departmentId, 
+        $programId
+    );
+    
+    // Fetch the total number of applications
+    $total = $this->applicationRepo->countPendingByCampusId(
+        $search, 
+        $applicationType, 
+        $scholarshipId, 
+        $departmentId, 
+        $programId
+    );
+    
+    return [
+        "data" => $applications,
+        "total" => $total
+    ];
+}
 
     public function approveApplication(int $id)
     {

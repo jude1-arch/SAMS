@@ -128,6 +128,15 @@ class StudentController
         $programId = trim($data['e-program'] ?? '');
 
         $fieldErrors = [];
+        if (preg_match('/\d/', $firstName)) {
+        $fieldErrors['e-first-name-err'] = 'First Name cannot contain numbers.';
+    }
+    if (preg_match('/\d/', $middleName)) {
+        $fieldErrors['e-middle-name-err'] = 'Middle Name cannot contain numbers.';
+    }
+    if (preg_match('/\d/', $lastName)) {
+        $fieldErrors['e-last-name-err'] = 'Last Name cannot contain numbers.';
+    }
 
         if ($firstName == '') {
             $fieldErrors['e-first-name-err'] = 'First Name is required.';

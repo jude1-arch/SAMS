@@ -5,7 +5,7 @@ partials('drawers/right-side-drawer', ['drawerId' => 'editScholarship', "width" 
     <div class="flex -mx-2 gap-y-4 flex-wrap h-full">
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-name" class="text-neutral-700 font-bold">Scholarship Name</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-name" name="e-name" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-name" name="e-name" autocomplete="off" maxlength="70">
             <span id="e-name-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-1/2 px-2 flex flex-col gap-1">
@@ -69,12 +69,12 @@ partials('drawers/right-side-drawer', ['drawerId' => 'editScholarship', "width" 
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-amount" class="text-neutral-700 font-bold">Amount</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-amount" name="e-amount" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-amount" name="e-amount" autocomplete="off" maxlength="15">
             <span id="e-amount-err" class="text-red-600"></span>
         </div>
         <div class="mb-2 w-full px-2 flex flex-col gap-1">
             <label for="e-sponsor" class="text-neutral-700 font-bold">Sponsor</label>
-            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-sponsor" name="e-sponsor" autocomplete="off">
+            <input class="border px-2 py-1 rounded-md focus-visible:ring-4 w-full" type="text" id="e-sponsor" name="e-sponsor" autocomplete="off" maxlength="50">
             <span id="e-sponsor-err" class="text-red-600"></span>
         </div>
     </div>

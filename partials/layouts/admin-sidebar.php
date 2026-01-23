@@ -46,7 +46,7 @@ $currentPath = getCurrentPath($_SERVER);
         class="w-full flex gap-4 items-center px-5 py-2 hover:bg-primary/10 duration-300
         <?= $currentPath === "/admin/master-files/semesters" ? " bg-primary/10 font-bold text-primary border-r-4 border-primary" : "" ?>
     ">
-        <i class="fi fi-tr-calendar-days pt-1"></i> Semesters
+        <i class="fi fi-tr-calendar-days pt-1"></i> Periods
     </a>
     <a
         href="<?= BASE_URL ?>/admin/master-files/scholarship-listings"

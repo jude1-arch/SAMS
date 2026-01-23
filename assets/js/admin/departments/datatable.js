@@ -17,7 +17,7 @@ export const departmentGrid = new Grid({
       hidden: true,
     },
     {
-      name: "Action",
+      name: "Actions",
       width: "180px",
       sort: false,
       formatter: (_, row) => {

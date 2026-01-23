@@ -78,61 +78,77 @@ class ProgramController
     }
 
     public function createProgram()
-    {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You don't have the privilege to create a program"
-            ]);
-            exit;
-        }
-        $department = trim($_POST['department'] ?? "");
-        $code = trim($_POST['code']);
-        $description = trim($_POST['description']);
-        $fieldErrors = [];
-        if (empty($department)) {
-            $fieldErrors['department-err'] = "Department is required";
-        } else {
-            $departmentService = new DepartmentService();
-            $departments = $departmentService->selectAllByCampusId($this->campusId);
-            if (!in_array($department, array_map(
-                fn($e) => $e->id,
-                $departments
-            ))) {
-                $fieldErrors['department-err'] = "Invalid selected department";
-            }
-        }
-        if (empty($code) || empty($description)) {
-
-            if (empty($code)) {
-                $fieldErrors['code-err'] = "Program Code is required";
-            } else if (strlen($code) > 50) {
-                $fieldErrors['code-err'] = "Program Code cannot exceed 50 characters";
-            }
-            if (empty($description)) {
-                $fieldErrors['description-err'] = "Program Description is required";
-            } else if (strlen($description) > 100) {
-                $fieldErrors['description-err'] = "Program Description cannot exceed 100 characters";
-            }
-        }
-        if (count($fieldErrors) > 0) {
-            http_response_code(422);
-            echo json_encode([
-                "success" => false,
-                "error" => "Validation error. Please check your form and try again",
-                "field_errors" => $fieldErrors,
-            ]);
-            exit;
-        }
-
-        $programService = new ProgramService();
-        $programService->createProgram($code, $description, $department);
+{
+    $authGuard = new AdminAuthGuard();
+    
+    // Check if the user has the required access
+    if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
+        http_response_code(403);
         echo json_encode([
-            "success" => true,
-            "message" => "Program successfully created",
+            "error" => "You don't have the privilege to create a program"
         ]);
+        exit;
     }
+
+    $department = trim($_POST['department'] ?? "");
+    $code = trim($_POST['code']);
+    $description = trim($_POST['description']);
+    $fieldErrors = [];
+
+    // Validate department
+    if (empty($department)) {
+        $fieldErrors['department-err'] = "Department is required";
+    } else {
+        $departmentService = new DepartmentService();
+        $departments = $departmentService->selectAllByCampusId($this->campusId);
+        if (!in_array($department, array_map(
+            fn($e) => $e->id,
+            $departments
+        ))) {
+            $fieldErrors['department-err'] = "Invalid selected department";
+        }
+    }
+
+    // Validate Program Code and Description (must not contain any numbers)
+    if (empty($code)) {
+        $fieldErrors['code-err'] = "Program Code is required";
+    } else if (strlen($code) > 50) {
+        $fieldErrors['code-err'] = "Program Code cannot exceed 50 characters";
+    } else if (preg_match('/\d/', $code)) {  // Check if Program Code contains any numbers
+        $fieldErrors['code-err'] = "Program Code cannot contain any numbers";
+    }
+
+    if (empty($description)) {
+        $fieldErrors['description-err'] = "Program Description is required";
+    } else if (strlen($description) > 100) {
+        $fieldErrors['description-err'] = "Program Description cannot exceed 100 characters";
+    } else if (preg_match('/\d/', $description)) {  // Check if Program Description contains any numbers
+        $fieldErrors['description-err'] = "Program Description cannot contain any numbers";
+    }
+
+    // If there are any validation errors, return them
+    if (count($fieldErrors) > 0) {
+        http_response_code(422);
+        echo json_encode([
+            "success" => false,
+            "error" => "Validation error. Please check your form and try again",
+            "field_errors" => $fieldErrors,
+        ]);
+        exit;
+    }
+
+    // If validation passes, create the program
+    $programService = new ProgramService();
+    $programService->createProgram($code, $description, $department);
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Program successfully created",
+    ]);
+}
+
+
+
 
     public function getProgramById($id)
     {
@@ -153,63 +169,78 @@ class ProgramController
     }
 
     public function updateProgram($id)
-    {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You don't have the privilege to update this program"
-            ]);
-            exit;
-        }
-
-        $rawData = file_get_contents("php://input");
-
-        $data = json_decode($rawData, true);
-        $department = $data['e-department'] ?? "";
-        $code = trim($data['e-code']);
-        $description = trim($data['e-description']);
-        $fieldErrors = [];
-        if (empty($department)) {
-            $fieldErrors['e-department-err'] = "Department is required";
-        } else {
-            $departmentService = new DepartmentService();
-            $departments = $departmentService->selectAllByCampusId($this->campusId);
-            if (!in_array($department, array_map(
-                fn($e) => $e->id,
-                $departments
-            ))) {
-                $fieldErrors['e-department-err'] = "Invalid selected department";
-            }
-        }
-        if (empty($code) || empty($description)) {
-            if (empty($code)) {
-                $fieldErrors['e-code-err'] = "Program Code is required";
-            } else if (strlen($code) > 100) {
-                $fieldErrors['e-code-err'] = "Program Code cannot exceed 50 characters";
-            }
-            if (empty($description)) {
-                $fieldErrors['e-description-err'] = "Program Description is required";
-            } else if (strlen($description) > 255) {
-                $fieldErrors['e-description-err'] = "Program Description cannot exceed 100 characters";
-            }
-        }
-        if (count($fieldErrors) > 0) {
-            http_response_code(422);
-            echo json_encode([
-                "success" => false,
-                "error" => "Validation error. Please check your form and try again",
-                "field_errors" => $fieldErrors,
-            ]);
-            exit;
-        }
-        $programService = new ProgramService();
-        $updated = $programService->updateProgram($id, $code, $description, $department);
+{
+    $authGuard = new AdminAuthGuard();
+    
+    // Check if the user has the required access
+    if (!$authGuard->hasAccess() && $this->userRole !== 'campus_admin') {
+        http_response_code(403);
         echo json_encode([
-            "success" => true,
-            "message" => $updated ? "Program successfully updated" : "No changes has been saved",
+            "error" => "You don't have the privilege to update this program"
         ]);
+        exit;
     }
+
+    $rawData = file_get_contents("php://input");
+    $data = json_decode($rawData, true);
+    $department = $data['e-department'] ?? "";
+    $code = trim($data['e-code']);
+    $description = trim($data['e-description']);
+    $fieldErrors = [];
+
+    // Validate department
+    if (empty($department)) {
+        $fieldErrors['e-department-err'] = "Department is required";
+    } else {
+        $departmentService = new DepartmentService();
+        $departments = $departmentService->selectAllByCampusId($this->campusId);
+        if (!in_array($department, array_map(
+            fn($e) => $e->id,
+            $departments
+        ))) {
+            $fieldErrors['e-department-err'] = "Invalid selected department";
+        }
+    }
+
+    // Validate Program Code and Description (must not contain any numbers)
+    if (empty($code)) {
+        $fieldErrors['e-code-err'] = "Program Code is required";
+    } else if (strlen($code) > 100) {
+        $fieldErrors['e-code-err'] = "Program Code cannot exceed 100 characters";
+    } else if (preg_match('/\d/', $code)) {  // Check if Program Code contains any numbers
+        $fieldErrors['e-code-err'] = "Program Code cannot contain any numbers";
+    }
+
+    if (empty($description)) {
+        $fieldErrors['e-description-err'] = "Program Description is required";
+    } else if (strlen($description) > 255) {
+        $fieldErrors['e-description-err'] = "Program Description cannot exceed 255 characters";
+    } else if (preg_match('/\d/', $description)) {  // Check if Program Description contains any numbers
+        $fieldErrors['e-description-err'] = "Program Description cannot contain any numbers";
+    }
+
+    // If there are any validation errors, return them
+    if (count($fieldErrors) > 0) {
+        http_response_code(422);
+        echo json_encode([
+            "success" => false,
+            "error" => "Validation error. Please check your form and try again",
+            "field_errors" => $fieldErrors,
+        ]);
+        exit;
+    }
+
+    // If validation passes, update the program
+    $programService = new ProgramService();
+    $updated = $programService->updateProgram($id, $code, $description, $department);
+
+    echo json_encode([
+        "success" => true,
+        "message" => $updated ? "Program successfully updated" : "No changes have been saved",
+    ]);
+}
+
+
 
     public function deleteProgram($id)
     {

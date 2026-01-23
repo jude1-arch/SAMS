@@ -17,7 +17,7 @@ export const campusGrid = new Grid({
       hidden: true,
     },
     {
-      name: "Action",
+      name: "Actions",
       width: "150px",
       sort: false,
       formatter: (_, row) => {

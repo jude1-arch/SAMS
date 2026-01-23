@@ -214,8 +214,11 @@ class ScholarshipController
         $fieldErrors = [];
         if (empty($name) || empty($description) || empty($details) || empty($deadline) || $amount <= 0  || empty($sponsor) || empty($type) || empty($offerType)) {
             if (empty($name)) {
-                $fieldErrors[$suffix . 'name-err'] = "Scholarship Name is required";
-            }
+        $fieldErrors[$suffix . 'name-err'] = "Scholarship Name is required";
+        } elseif (!preg_match("/^[a-zA-Z\s]+$/", $name)) {
+            // Regular expression to check if name contains only letters and spaces
+            $fieldErrors[$suffix . 'name-err'] = "Scholarship Name must not contain numbers or special characters";
+        }
             if (empty($description)) {
                 $fieldErrors[$suffix . 'description-err'] = "Description is required";
             }
@@ -225,12 +228,20 @@ class ScholarshipController
             if (empty($deadline)) {
                 $fieldErrors[$suffix . 'deadline-err'] = "Deadline is required";
             }
-            if ($amount <= 0) {
-                $fieldErrors[$suffix . 'amount-err'] = "Amount must be greater than 0";
-            }
+            if (empty($amount)) {
+            $fieldErrors[$suffix . 'amount-err'] = "Amount is required";
+        } elseif (!is_numeric($amount)) {
+            // Check if amount is numeric
+            $fieldErrors[$suffix . 'amount-err'] = "Amount must be a valid number";
+        } elseif ($amount <= 0) {
+            $fieldErrors[$suffix . 'amount-err'] = "Amount must be greater than 0";
+        }
             if (empty($sponsor)) {
                 $fieldErrors[$suffix . 'sponsor-err'] = "Sponsor is required";
-            }
+            }elseif (!preg_match("/^[a-zA-Z\s]+$/", $sponsor)) {
+            // Regular expression to check if sponsor contains only letters and spaces
+            $fieldErrors[$suffix . 'sponsor-err'] = "Sponsor name must not contain numbers or special characters";
+        }
             if (empty($type)) {
                 $fieldErrors[$suffix . 'type-err'] = "Type is required";
             }
@@ -239,14 +250,14 @@ class ScholarshipController
             }
         }
         if ($requirements && count($requirements) === 0) {
-            $fieldErrors[$suffix . 'requirements-err'] = "At least one requirement is required";
-        } else if ($requirements) {
-            foreach ($requirements as $key => $value) {
-                if (trim($value) == "") {
-                    $fieldErrors[$suffix . 'requirements-' . ($key + 1) . '-err'] = "This field is required";
-                }
-            }
+        $fieldErrors[$suffix . 'requirements-err'] = "At least one requirement is required";
+    } else if ($requirements) {
+        foreach ($requirements as $key => $value) {
+            if (trim($value) == "") {
+                $fieldErrors[$suffix . 'requirements-' . ($key + 1) . '-err'] = "This field is required";
+            } 
         }
+    }
         if (count($fieldErrors) > 0) {
             http_response_code(422);
             echo json_encode([

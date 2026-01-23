@@ -160,17 +160,20 @@ export const initStudentsDatatable = () => {
               <button title="Delete" onclick="onClickDeleteStudent(${id}, '${username}')" class="hover:bg-red-100 text-red-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
                 <i class="fi fi-rr-trash-xmark pt-0.5 text-lg"></i>
               </button>
-              ${
-                hasAccount == "Yes"
-                  ? `
-              <button title="Reset Password" onclick="onClickResetPassword(${id}, '${username}')" class="hover:bg-indigo-100 text-indigo-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
-                <i class="fi fi-tr-password-lock pt-0.5 text-lg"></i>
-              </button>
-                `
-                  : ""
-              }
+            
+
             </div>
           `;
+  // ${
+  //               hasAccount == "Yes"
+  //                 ? `
+  //             <button title="Reset Password" onclick="onClickResetPassword(${id}, '${username}')" class="hover:bg-indigo-100 text-indigo-600 duration-300 flex items-center justify-center gap-3 rounded-full w-max px-3 py-2">
+  //               <i class="fi fi-tr-password-lock pt-0.5 text-lg"></i>
+  //             </button>
+  //               `
+  //                 : ""
+  //             }
+
         },
       },
     ],

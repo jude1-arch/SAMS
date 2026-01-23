@@ -11,10 +11,12 @@ use Core\Controllers\CsrfController;
 class CampusController
 {
     private $userRole = null;
+
     public function __construct()
     {
         $this->userRole = session('user,role');
     }
+
     public function index()
     {
         $authGuard = new AdminAuthGuard();
@@ -100,17 +102,30 @@ class CampusController
         $name = trim($_POST['name']);
         $address = trim($_POST['address']);
         $fieldErrors = [];
-        if (empty($name) || empty($address)) {
+
+        // Validate Campus Name and Address
+        if (empty($name) || $this->containsNumbers($name)) {
             if (empty($name)) {
                 $fieldErrors['name-err'] = "Campus Name is required";
-            } else if (strlen($name) > 100) {
-                $fieldErrors['name-err'] = "Campus Name cannot exceed 100 characters";
+            } else {
+                $fieldErrors['name-err'] = "Campus Name cannot contain numbers";
             }
+        } else if (strlen($name) > 50) { // Limit to 50 characters
+            $fieldErrors['name-err'] = "Campus Name cannot exceed 50 characters";
+        }
+
+        if (empty($address) || $this->containsNumbers($address)) {
             if (empty($address)) {
                 $fieldErrors['address-err'] = "Campus Address is required";
-            } else if (strlen($address) > 255) {
-                $fieldErrors['name-err'] = "Campus Address cannot exceed 255 characters";
+            } else {
+                $fieldErrors['address-err'] = "Campus Address cannot contain numbers";
             }
+        } else if (strlen($address) > 70) { // Limit to 70 characters
+            $fieldErrors['address-err'] = "Campus Address cannot exceed 70 characters";
+        }
+
+        // Return validation errors if there are any
+        if (!empty($fieldErrors)) {
             http_response_code(422);
             echo json_encode([
                 "success" => false,
@@ -152,20 +167,34 @@ class CampusController
             ]);
             exit;
         }
+
         $name = trim($data['e-name']);
         $address = trim($data['e-address']);
         $fieldErrors = [];
-        if (empty($name) || empty($address)) {
+
+        // Validate Campus Name and Address
+        if (empty($name) || $this->containsNumbers($name)) {
             if (empty($name)) {
                 $fieldErrors['e-name-err'] = "Campus Name is required";
-            } else if (strlen($name) > 100) {
-                $fieldErrors['e-name-err'] = "Campus Name cannot exceed 100 characters";
+            } else {
+                $fieldErrors['e-name-err'] = "Campus Name cannot contain numbers";
             }
+        } else if (strlen($name) > 50) { // Limit to 50 characters
+            $fieldErrors['e-name-err'] = "Campus Name cannot exceed 50 characters";
+        }
+
+        if (empty($address) || $this->containsNumbers($address)) {
             if (empty($address)) {
                 $fieldErrors['e-address-err'] = "Campus Address is required";
-            } else if (strlen($address) > 255) {
-                $fieldErrors['e-name-err'] = "Campus Address cannot exceed 255 characters";
+            } else {
+                $fieldErrors['e-address-err'] = "Campus Address cannot contain numbers";
             }
+        } else if (strlen($address) > 70) { // Limit to 70 characters
+            $fieldErrors['e-address-err'] = "Campus Address cannot exceed 70 characters";
+        }
+
+        // Return validation errors if there are any
+        if (!empty($fieldErrors)) {
             http_response_code(422);
             echo json_encode([
                 "success" => false,
@@ -179,27 +208,64 @@ class CampusController
         $updated = $campusService->updateCampus($id, $name, $address);
         echo json_encode([
             "success" => true,
-            "message" => $updated ? "Campus successfully updated" : "No changes has been saved",
+            "message" => $updated ? "Campus successfully updated" : "No changes have been saved",
         ]);
     }
 
-    public function deleteCampus($id)
+    private function containsNumbers($string)
     {
-        $authGuard = new AdminAuthGuard();
-        if (!$authGuard->hasAccess()) {
-            http_response_code(403);
-            echo json_encode([
-                "error" => "You don't have the privilege to delete this campus"
-            ]);
-            exit;
-        }
-        $campusService = new CampusService();
-        $deleted = $campusService->deleteCampus($id);
-        echo json_encode([
-            "success" => true,
-            "message" => $deleted ? "Campus successfully deleted" : "No changes has been saved",
-        ]);
+        return preg_match('/\d/', $string); // Returns true if the string contains any digits.
     }
+
+public function deleteCampus($id)
+{
+    $authGuard = new AdminAuthGuard();
+    
+    // Check if the user has the required access
+    if (!$authGuard->hasAccess()) {
+        http_response_code(403);
+        echo json_encode([
+            "error" => "You don't have the privilege to delete this campus"
+        ]);
+        exit;
+    }
+
+    $campusService = new CampusService();
+
+    try {
+        // Attempt to delete the campus
+        $deleted = $campusService->deleteCampus($id);
+
+        if ($deleted) {
+            echo json_encode([
+                "success" => true,
+                "message" => "Campus successfully deleted",
+            ]);
+        } else {
+            echo json_encode([
+                "success" => false,
+                "message" => "No changes have been saved", // Handle cases where nothing was deleted
+            ]);
+        }
+    } catch (\PDOException $e) {
+        // Log the exception message for debugging purposes
+        file_put_contents('error_log.txt', date('Y-m-d H:i:s') . ' - ' . $e->getMessage() . "\n", FILE_APPEND);
+
+        // Check if the error is related to a foreign key constraint violation
+        if ($e->getCode() === '23000' && strpos($e->getMessage(), '1451') !== false) {
+            http_response_code(400); // Return Bad Request response for foreign key violation
+            echo json_encode([
+                "error" => "Cannot delete this campus because it is referenced by another record"
+            ]);
+        } else {
+            // Handle any other PDOException errors (e.g., connection errors, unexpected issues)
+            http_response_code(500); // Internal Server Error
+            echo json_encode([
+                "error" => "An internal server error occurred. Please try again later."
+            ]);
+        }
+    }
+}
 
     public function getAllCampuses()
     {
