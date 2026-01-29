@@ -1,0 +1,49 @@
+php_value date.timezone "Asia/Manila"
+php_value auto_prepend_file "C:/xampp/htdocs/project-csu/bootstrap.php"
+SetEnv DEFAULT_CAMPUS_ADMIN_PASSWORD "admin1234"
+    
+SetEnv APP_NAME "Scholarship Application and Management System"
+SetEnv PUBLIC_NAME "CSU Scholarship Portal"
+SetEnv APP_DEBUG "false"
+SetEnv APP_MAINTENANCE "false"
+SetEnv DB_HOST "localhost"
+SetEnv DB_USER "root"
+SetEnv DB_PASSWORD ""
+SetEnv DB_PORT "3306"
+SetEnv DB_NAME "db_sams"
+SetEnv MAX_FAILED_LOGIN_ATTEMPT 5
+SetEnv FAILED_LOGIN_ATTEMPT_EXPIRES 5
+SetEnv BASE_PATH "C:/xampp/htdocs/project-csu"
+SetEnv PROJECT_ROOT "/project-csu"
+SetEnv BASE_URL "http://localhost/project-csu"
+SetEnv MAX_ALLOWED_FILE_SIZE 5242880
+SetEnv ALLOWED_FILE_TYPES "image/jpeg;application/pdf;image/png"
+
+SetEnv SMTP_HOST "smtp.gmail.com"
+SetEnv SMTP_PORT 587
+SetEnv SMTP_AUTH true
+SetEnv SMTP_USERNAME csu.andrews.scholarships@gmail.com
+SetEnv SMTP_PASSWORD "wbpt csfc ppxu amhd"
+SetEnv SMTP_FROM_EMAIL csu.andrews.scholarships@gmail.com
+SetEnv SMTP_FROM_NAME "CSU Scholarship Portal"
+
+AddType text/javascript .js
+
+
+RewriteEngine On
+RewriteBase /project-csu/
+
+RewriteRule ^$ public/index.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/project-csu/public/
+RewriteRule ^(.*)$ public/index.php [QSA,L]
+
+ErrorDocument 400 /error-pages/400.php
+ErrorDocument 401 /error-pages/401.php
+ErrorDocument 403 /error-pages/403.php
+ErrorDocument 404 /error-pages/404.php
+ErrorDocument 429 /error-pages/429.php
+ErrorDocument 500 /error-pages/500.php
+ErrorDocument 503 /error-pages/503.php
